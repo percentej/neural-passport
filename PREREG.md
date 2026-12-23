@@ -109,6 +109,22 @@ wrong-skill, random ×5, no translation, at α = 1 (no ablations, no receiver-gr
   component p-values, where the sign-flip p-values are exact).
 - Order of runs: H6, H7, then H5, then E5 (H5 and E5 unchanged).
 
+## H8 (added 2026-12-24 ~03:35, after H3/H4 passed; a second, different skill never run before): generality
+
+All results so far use one skill whose answer depends on a word's MEANING (category). H8 asks whether the last-layer
+transplant also moves a skill that depends on SPELLING.
+- Skill "Glim": prompt `Every word has a Glim class: A, B, C or D.\nWord: <w>\nGlim class:`; a word's group is the
+  range of its first letter (A–C, D–K, L–P, Q–Z; 115 / 99 / 117 / 101 of the same 432 words), mapped to letters by
+  each seed's permutation (same RULE_OF as the Zorb seeds). Per group: 48 test, 16 donor, 32 pool words (fixed
+  RandomState(54321) split); 192 test words, chance 0.25.
+- Method: exactly H4 (cross family, Qwen2.5-0.5B → SmolLM2-360M, organ after the last layer, task-anchored read map
+  on unlabelled Glim prompts of the non-test words, vocabulary write map), light arms (untouched, transfer,
+  wrong-skill, random ×5, no translation; α = 1 and α*). Both models float32 on CPU (the GPU is busy with H6/H7/H5).
+- Precondition and fallback as H3/H4 (donor organ ≥ 0.60 at layer 23, else 22, else "untestable", reported).
+- **H8 passes** only if the four-control rule holds (all word-bootstrap 95% CIs > 0, seeds 3–5 pooled) AND the DiD
+  word-bootstrap 95% CI is above 0. Single test at 0.05, outside the other families. Seeds 3–5 cannot give a
+  seed-level p below 0.125, so a pass here is reported as "passes at the word level, 3 seeds".
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,
