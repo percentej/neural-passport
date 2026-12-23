@@ -132,6 +132,13 @@ below the 0.60 precondition. Exploratory follow-up, NOT a pre-registered test: t
 precondition disabled (NP_MIN_ACC=0, organ at layer 23, output results/vocab_qwen_glim_explore/), to see whether
 the transplant carries the donor's partial skill. Reported only as exploration.
 
+## E6 (exploratory, logged 2026-12-24 ~05:30 before running): depth sweep
+
+Where must the organ sit? Cross family (Qwen2.5-0.5B → SmolLM2-360M), seed 3 only, CPU float32, the H4 method with the
+organ after donor layer 14, 17, 20 or 22 (receiver layer at the same relative depth; layer 23 = H4 seed 3), arms:
+untouched, transfer, wrong-skill, random ×5, no translation, plus the two ablations (task read + Procrustes write;
+plain read + vocabulary write), α = 1 and α*. Descriptive only, no pass/fail.
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,

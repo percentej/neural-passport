@@ -107,7 +107,8 @@ def phase_donor():
     ho = set(C["heldout_texts"]); is_ho = np.concatenate([[i in ho] * len(p[0]) for i, p in enumerate(P)])
     meta_p = os.path.join(OUT, "donor_meta.json")
     meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {}
-    for DL in ([meta["donor_layer"]] if "donor_layer" in meta else [L - 1, L - 2]):     # pre-registered fallback order
+    layers = [int(os.environ["NP_DLAYER"])] if os.environ.get("NP_DLAYER") else [L - 1, L - 2]   # NP_DLAYER: exploratory depth sweep
+    for DL in ([meta["donor_layer"]] if "donor_layer" in meta else layers):     # pre-registered fallback order
         Xc = cap_positions(tok, m, C["texts"], [p[0] for p in P], DL); neutral = Xc[~is_ho]
         org = FT.Organ(m, DL); ok_all = True
         for seed in SEEDS:
@@ -168,6 +169,7 @@ def phase_receiver():
     tok_d = AutoTokenizer.from_pretrained(os.path.join(ROOT, DONOR))
     dm = json.load(open(os.path.join(OUT, "donor_meta.json")))
     L = m.config.num_hidden_layers; RL = L - 1 if dm["donor_layer"] == dm["donor_layers"] - 1 else L - 2
+    if os.environ.get("NP_DLAYER"): RL = round((dm["donor_layer"] + 1) / dm["donor_layers"] * L) - 1   # same relative depth
     C = json.load(open(os.path.join(EXP1, "corpus.json"))); ho = set(C["heldout_texts"])
     is_ho = np.concatenate([[i in ho] * len(p) for i, p in enumerate(dm["pos_d"])])
     Yc = cap_positions(tok, m, C["texts"], dm["pos_r"], RL); Yz = cap_positions(tok, m, PROMPTS_REST, dm["posz_r"], RL)
@@ -193,12 +195,13 @@ def phase_receiver():
         arms = {n: (*mv(W), W) for n, W in src.items()}
         Z = np.zeros((m.config.hidden_size,) * 2, np.float32); kk = min(d, Z.shape[0]); Z[:kk, :kk] = D["true_W"][:kk, :kk]
         arms["no translation (truncated/padded copy)"] = (Z, None, D["true_W"])
-        if not LIGHT:
+        if not LIGHT or os.environ.get("NP_ABLATIONS") == "1":
             arms["ablation: plain read + vocabulary write"] = (*mv(D["true_W"], P=MP["P_plain"], M=pl), D["true_W"])
             arms["ablation: task read + Procrustes write"] = (*mv(D["true_W"], Q=MP["Q_proc"]), D["true_W"])
-            true_pool = [(w, S["rule"][ci]) for w, ci in S["pool"]]
-            Wg, _, _ = FT.grow(tok, m, labids, true_pool[:64], RL, neutral_r, 700 + seed + 64)
-            arms["reference: receiver-grown organ, 64 own labels"] = (Wg, None, None)
+            if not LIGHT:
+                true_pool = [(w, S["rule"][ci]) for w, ci in S["pool"]]
+                Wg, _, _ = FT.grow(tok, m, labids, true_pool[:64], RL, neutral_r, 700 + seed + 64)
+                arms["reference: receiver-grown organ, 64 own labels"] = (Wg, None, None)
         pu = FT.predict(tok, m, labids, TW)
         res = {"untouched": {"test": ST.correct_vec(pu, ST.TEST, S["rule"]).tolist(), "pred": [int(x) for x in pu]}, "arms": {}}
         log(f"seed {seed}: untouched {np.mean(res['untouched']['test']):.3f}")
