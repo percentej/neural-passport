@@ -117,3 +117,12 @@ KeyError: 'no translation (padded copy)'
 [    85s]    grow step 50: loss 0.027
 [   112s]    grow step 100: loss 0.020
 [   142s]    grow step 150: loss 0.001
+[   187s] layer 23 seed 3 donor true organ: test acc 0.966 (untouched 0.240), ordinary-text ratio 0.0034
+[   188s]    grow step 0: loss 1.714
+[   220s]    grow step 50: loss 0.025
+[   250s]    grow step 100: loss 0.001
+[   282s]    grow step 150: loss 0.004
+[   322s] layer 23 seed 3 donor wrong organ: test acc 0.971 (untouched 0.240), ordinary-text ratio 0.0031
+[   338s]    grow step 0: loss 1.548
+[   369s]    grow step 50: loss 0.037
+[   401s]    grow step 100: loss 0.005

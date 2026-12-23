@@ -118,7 +118,85 @@ for H1–H4 and E5).
 
 # 5 Results
 
-RESULTS_SECTIONS_PLACEHOLDER
+All numbers below are copied from the result files named in each subsection; none is estimated.
+
+## 5.1 Steering directions across families (exploration, no seeds)
+
+Mean-difference directions for sentiment and topic, mapped from Qwen2.5-0.5B layer 12 to SmolLM2-360M layer 16 with a
+200-sentence ridge map or anchor coordinates, reached 18–25% of the receiver's own-direction effect for sentiment, but
+a *topic* direction sent through the same ridge map moved sentiment by a similar amount with the opposite sign, and
+random directions reached up to 3.42 (vs 2.07–2.87 for transfer at α = 2). Topic transfer was inside the random range.
+The pre-set criterion (beat wrong-axis and random clearly) was not met (`results/step1/`).
+
+## 5.2 Soft prompts versus answer distillation (3 seeds)
+
+The donor learned the Zorb rule as an 8-token soft prompt (test accuracy 0.889 / 0.957 / 0.899). Mapped into the
+receiver with a ridge map or anchor coordinates, the prompt gave 0.221 and 0.252, indistinguishable from the
+wrong-skill prompt (0.213 / 0.264), norm-matched random prompts (0.229) and the unmapped, zero-padded prompt (0.288).
+Sending the donor's *answers* instead, 512 bytes of text, and training a LoRA (Hu et al., 2021) on the receiver gave
+0.942, against 0.974 for the same number of true labels and 0.038 for the wrong-skill donor's answers
+(`results/step3/step3_table.md`). Output-level transfer works; parameter-level transfer of the prompt does not.
+
+## 5.3 Switched rank-one weight edits across families (experiment 1, 3 seeds)
+
+Following CRT, we wrote per-category switched edits into the receiver, translated with a Procrustes map fitted on
+12,000 matched positions of donor-written text (held-out R² 0.52–0.54, against −1.28 to −1.59 for a 200-sentence ridge
+map). At the label-free strength, transfer scored 0.202 vs 0.210 untouched and 0.271 for the wrong-skill edits: **not
+met**. Even installing the receiver's *own* skill delta through the same mechanism reached only 0.438, so this
+installation route carries only part of the skill (`results/exp1/exp1_table.md`).
+
+## 5.4 Transported organs across families (experiment 2, 3 seeds)
+
+The rank-8 organ after Qwen layer 14 reached 0.966 / 0.971 / 0.971 inside the donor (untouched 0.250). Transported to
+receiver layer 22 (held-out R² 0.519), at α = 1 it scored 0.208, against 0.210 untouched, 0.234 wrong-skill, 0.233
+random and 0.229 untranslated: **not met**, every difference within ±0.03. No strength in {0.25, …, 4} separated it
+from the controls (Figure 2, left). The same organ type grown in the receiver from 64 of its own labels reached 0.986
+(`results/exp2/exp2_table.md`). Both models can host the organ; the translation between them is what fails.
+
+## 5.5 Which side of the organ breaks? (diagnostic, 3 seeds)
+
+We tested the two halves of the organ separately by adding its output at the answer position only (a limited test:
+even the donor's own untranslated organ reaches only 0.409 this way). **Read side** (receiver states translated into
+the donor, donor organ applied there): a map fitted on ordinary text gave 0.285 = null, but a *task-anchored* map,
+fitted without labels on ordinary text plus Zorb prompts of the 224 non-test words, gave 0.404 against the 0.409
+reference: the read side can be translated. **Write side** (the donor organ's output translated into the receiver):
+0.252–0.258 against wrong-skill 0.237–0.248 and random 0.240–0.243 with both maps, at every strength
+(`results/diag/diag_table.md`). The failure is localised to what the organ writes.
+
+## 5.6 The same organ within one family (experiment 3, seeds 0–2)
+
+With SmolLM2-1.7B as donor (organ accuracy in the donor 0.990 / 0.981 / 0.952) and the identical protocol, the
+translator fit improved to R² 0.592 and the transported organ scored 0.250 against 0.210 untouched, 0.130 wrong-skill,
+0.215 random and 0.194 untranslated. Three of the four comparisons had CIs above zero; transfer − random was +0.035,
+95% CI [−0.002, +0.074]: **not met**, by 0.002 (`results/exp3_smollm17/exp3_table.md`).
+
+## 5.7 Pre-registered replication on fresh seeds (H1, seeds 3–5)
+
+Repeating experiment 3 exactly on three new seeds, each with a new rule and new data splits, the transported organ
+scored 0.478 against 0.377 untouched, 0.359 wrong-skill, 0.370 random and 0.397 untranslated. All four differences were
+above zero (+0.101 [+0.064, +0.138], +0.118 [+0.082, +0.157], +0.108 [+0.073, +0.144], +0.080 [+0.046, +0.115];
+one-sided p < 0.001 each), so H1 **passed its pre-registered rule and survives Holm correction**
+(`results/NIGHT_RESULTS.md`). The receiver-grown reference reached 0.997.
+
+Two exploratory checks (not pre-registered; `explore_h1.py`) qualify this result substantially.
+
+*Seed-level variation.* The gain came from seeds 4 and 5 (transfer − random +0.262 and +0.129); in seed 3 the organ
+*lowered* accuracy (−0.066). The pre-registered bootstrap resamples test words, not training runs. Treating seeds as
+the unit, transfer beat random in 5 of the 6 same-family seeds (0–5), exact one-sided sign-flip p = 0.109.
+
+*A rule-independent push.* The answer patterns show that every trained organ, once moved, pushes animal words to the
+letter C, whatever rule it was trained on: in seeds 3–5, 77 / 87 / 52% of animal answers were C for the true organ and
+96 / 79 / 60% for the wrong-rule organ, against 4–15% for random organs and 10% untouched. In seeds 4 and 5 the true
+rule happens to map animals to C, which inflates the headline accuracy; in seed 3 it maps them to B, and the same push
+costs accuracy. Random organs cannot control for such a push because they were never trained on the task.
+
+*Rule content beyond the shared push.* Comparing the moved true-rule organ T with the moved wrong-rule organ W on both
+rules cancels anything the two trained organs share: DiD = [acc(T, true) − acc(W, true)] + [acc(W, wrong) −
+acc(T, wrong)]. DiD was +0.346, +0.048 and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107, +0.224]),
+i.e. each organ carries some of *its own* rule into the receiver. With three seeds the smallest attainable seed-level
+p is 0.125, so we pre-registered a new test on six fresh seeds (H5, Section 5.10) before running it.
+
+MORE_RESULTS_PLACEHOLDER
 
 # 6 Discussion
 
