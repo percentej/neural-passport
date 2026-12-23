@@ -148,3 +148,22 @@ zsh ./run_exp3.sh                                       # donor (bf16, MPS) -> r
 zsh ./run_exp3_rest.sh                                  # receiver + report only; waits for swap < 1900 MB (memory watchdog)
 ```
 Table: results/exp3_smollm17/exp3_table.md (same family next to experiment 2).
+
+## Overnight run (2026-12-24): pre-registered hypotheses H1-H8 and E5
+
+Hypotheses, success rules and every deviation: `PREREG.md` (git history shows each rule committed before its run).
+All runs on Apple MPS unless noted (stability gates: `python stability_check.py <model> <ref dtype> <mps dtype>`).
+The memory watchdog's swap rule was paused for the night with `./watchdog_night.sh pause` (restore: `./watchdog_night.sh restore`;
+it also restores itself after 9 h); its 6 GB-per-Python and free-memory rules stayed active.
+
+```
+./night_queue.sh        # H1 (family_test.py, seeds 3-5, NP_TAG=_repl) -> H3 (vocab_test.py, smollm17) -> H4 (vocab_test.py, qwen) -> H2 (family_test.py dose)
+./night_queue2b.sh      # H6, H7 (vocab_test.py, seeds 6-11, light) -> H5 (family_test.py, seeds 6-11, light) -> E5 (label_curve.py) -> analyses -> figures
+./run_h8.sh             # H8: second skill "Glim" (spelling), glim_test.py, CPU float32
+./run_h8x.sh            # exploratory H8 follow-up with the donor precondition disabled
+python analyze_night.py     # H1-H4 + Holm  -> results/NIGHT_RESULTS.md
+python analyze_family2.py   # H5-H7 + Holm  -> results/FAMILY2_RESULTS.md
+python explore_h1.py        # exploratory checks of H1 (seed-level test, answer patterns, difference-in-differences)
+python paper/make_figures.py
+```
+Each phase resumes per seed if interrupted. Preprint draft: `paper/preprint.md`.
