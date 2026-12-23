@@ -1,0 +1,6 @@
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Error while downloading from https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/resolve/31b70e2e869a7173562077fd711b654946d38674/model.safetensors: The read operation timed out
+Trying to resume download...
+Error while downloading from https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B-Instruct/resolve/31b70e2e869a7173562077fd711b654946d38674/model.safetensors: peer closed connection without sending complete message body (received 826786747 bytes, expected 1136882272)
+Trying to resume download...
+Fetching 8 files: 100%|██████████| 8/8 [43:40<00:00, 327.54s/it]Fetching 8 files: 100%|██████████| 8/8 [43:40<00:00, 327.54s/it]
+DONE /Users/tejgokani/neural-passport/smollm17

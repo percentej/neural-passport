@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brain transplant between two AIs</title>
+<style>
+  :root { --text:#e6edf3; --dim:#93a1ae; --acc:#3fd0c0; --gold:#f5c542; --card:rgba(14,18,23,.92); --line:#26303a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#07090c; color:var(--text); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  canvas#c { position:fixed; inset:0; display:block; }
+  .card { position:fixed; background:var(--card); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(6px); }
+  #top { top:14px; left:14px; padding:10px 14px; max-width:520px; }
+  #top h1 { margin:0; font-size:18px; } #top h1 b { color:var(--acc); font-weight:600; }
+  #top .hint { color:var(--dim); font-size:12.5px; margin-top:2px; }
+  #words { display:flex; flex-wrap:nowrap; overflow-x:auto; align-items:center; gap:6px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--line); }
+  #words .lbl { font-size:12px; color:var(--dim); }
+  .chips { display:flex; flex-wrap:nowrap; gap:6px; }
+  .chip, button { background:#10151b; color:var(--text); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .chip.on { border-color:var(--acc); color:var(--acc); }
+  #wordIn { background:#0c1015; color:var(--text); border:1px solid var(--line); border-radius:99px; padding:3px 10px; font:inherit; font-size:12.5px; width:110px; flex:none; }
+  #story { left:50%; transform:translateX(-50%); bottom:12px; width:min(820px, calc(100vw - 28px)); padding:10px 18px 10px; }
+  #story .num { color:var(--acc); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  #story h2 { margin:0 0 4px; font-size:19px; }
+  #story p { margin:0 0 10px; color:#cfd8e1; }
+  #story p b { color:var(--text); } #story p .gold { color:var(--gold); font-weight:600; }
+  #nav { display:flex; align-items:center; gap:8px; }
+  #nav .dots { flex:1; display:flex; gap:6px; justify-content:center; }
+  #nav .dot { width:8px; height:8px; border-radius:50%; background:#2a343e; cursor:pointer; } #nav .dot.on { background:var(--acc); }
+  #nav button.main { background:var(--acc); color:#03201c; border-color:var(--acc); font-weight:600; padding:6px 16px; }
+  #drawer { top:14px; right:14px; bottom:14px; width:380px; padding:16px 18px; overflow:auto; transform:translateX(420px); transition:transform .25s; z-index:5; }
+  #drawer.open { transform:none; }
+  #drawer h3 { margin:0 0 2px; font-size:18px; } #drawer .kind { color:var(--acc); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+  #drawer p { color:#cfd8e1; margin:8px 0; }
+  #drawer .close { position:absolute; top:10px; right:10px; border-radius:8px; }
+  #drawer details { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
+  #drawer summary { cursor:pointer; color:var(--dim); font-size:13px; }
+  #drawer .mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; color:var(--dim); line-height:1.6; }
+  .bars .row { display:flex; align-items:center; gap:8px; font-size:13px; margin:3px 0; }
+  .bars .row .name { width:150px; color:#cfd8e1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bars .row .track { flex:1; height:10px; background:#1a2129; border-radius:5px; overflow:hidden; }
+  .bars .row .fill { height:100%; border-radius:5px; }
+  .bars .row .val { width:52px; text-align:right; color:var(--dim); font-variant-numeric:tabular-nums; }
+  #score { left:50%; top:50%; transform:translate(-50%,-62%); width:min(620px, calc(100vw - 28px)); padding:18px 22px; display:none; }
+  #score h2 { margin:0 0 4px; font-size:19px; } #score .sub { color:var(--dim); font-size:13px; margin-bottom:12px; }
+  #score .bars .row .name { width:260px; } #score .grp { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.08em; margin:12px 0 4px; }
+  #legend { left:14px; bottom:16px; padding:8px 12px; font-size:12px; color:var(--dim); max-width:230px; }
+  #legend div { margin:2px 0; } #legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  #tip { position:fixed; pointer-events:none; background:#0d1217; border:1px solid var(--line); border-radius:8px; padding:4px 8px; font-size:12px; display:none; z-index:6; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(7,9,12,.7); z-index:10; font-size:16px; }
+  #loading.hide { display:none; }
+  .spin { width:18px; height:18px; border:2px solid #2a343e; border-top-color:var(--acc); border-radius:50%; animation:s 1s linear infinite; margin-right:10px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  a { color:var(--acc); }
+  @media (max-width: 1100px) { #legend { display:none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top" class="card">
+  <h1>Brain transplant between <b>two AIs</b></h1>
+  <div class="hint">Drag to turn · scroll to zoom · <b>click anything</b> for details · <a href="/lab">nerd view</a></div>
+</div>
+
+<div id="legend" class="card">
+  <div><i style="background:#5aa9ff"></i>Big brain (the donor)</div>
+  <div><i style="background:#ff8fb1"></i>Small brain (the receiver)</div>
+  <div><i style="background:#ffe680"></i>Glowing dots: neurons working hard</div>
+  <div><i style="background:#f5c542"></i>Gold ring: the skill part (the “organ”)</div>
+  <div>Discs: layers, input at the bottom, answer at the top</div>
+</div>
+
+<div id="story" class="card">
+  <div id="words"><span class="lbl">Ask about:</span><div class="chips" id="chips"></div><input id="wordIn" placeholder="or type a word"><button id="wordGo">Ask</button></div>
+  <div class="num" id="sNum"></div>
+  <h2 id="sTitle"></h2>
+  <p id="sText"></p>
+  <div id="nav"><button id="back">← Back</button><button id="replay">↻ Replay</button><div class="dots" id="dots"></div><button class="main" id="next">Next →</button></div>
+</div>
+
+<div id="score" class="card"></div>
+<div id="drawer" class="card"><button class="close" id="close">✕</button><div id="dBody"></div></div>
+<div id="tip"></div>
+<div id="loading"><div class="spin"></div><span id="loadText">Waking up both AI brains…</span></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "/vendor/OrbitControls.js";
+
+const $ = id => document.getElementById(id);
+const pct = x => (100 * x).toFixed(x < 0.1 ? 1 : 0) + "%";
+const PROMPT = w => `Every word has a Zorb class: A, B, C or D.\nWord: ${w}\nZorb class:`;
+const BARC = [0x5aa9ff, 0xffb347, 0x3fd0c0, 0xff6b8b];
+const BARC_CSS = ["#5aa9ff", "#ffb347", "#3fd0c0", "#ff6b8b"];
+const SPEC = {
+  d: { key: "qwen", name: "Big brain", model: "Qwen2.5-0.5B-Instruct", L: 24, x: -8, rad: 3.2, tint: 0x5aa9ff,
+       organ: "Zorb organ (true skill, seed 0)", organLayer: 14, hidden: 896, heads: 14, mlp: 4864, params: "494 million" },
+  r: { key: "smollm", name: "Small brain", model: "SmolLM2-360M-Instruct", L: 32, x: 8, rad: 2.6, tint: 0xff8fb1,
+       organ: "transplanted organ — task translator", organLayer: 22, hidden: 960, heads: 15, mlp: 2560, params: "362 million" } };
+const H = 15, Y0 = 1.2, NB = 96;
+const layerY = (T, i) => Y0 + (i + 0.5) * H / SPEC[T].L;
+const organY = T => layerY(T, SPEC[T].organLayer) + 0.5 * H / SPEC[T].L;
+let META = null, WORD = null, DATA = {}, STEP = 0, TOKEN = 0;
+const CACHE = {};
+
+// ------------------------------------------------------------ scene
+const renderer = new THREE.WebGLRenderer({ canvas: $("c"), antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x07090c); scene.fog = new THREE.FogExp2(0x07090c, 0.011);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+camera.position.set(0, 15, 56);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 6, 0); controls.enableDamping = true; controls.autoRotateSpeed = 0.6;
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(10, 30, 20); scene.add(sun);
+const grid = new THREE.GridHelper(80, 40, 0x1b2530, 0x10161c); scene.add(grid);
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+
+// text sprites
+function drawText(cv, text, { px = 44, color = "#e6edf3", sub = null, subColor = "#93a1ae" } = {}) {
+  const g = cv.getContext("2d"); g.font = `600 ${px}px -apple-system, sans-serif`;
+  let w = g.measureText(text).width; if (sub) { g.font = `400 ${px * 0.55}px -apple-system, sans-serif`; w = Math.max(w, g.measureText(sub).width); }
+  cv.width = Math.ceil(w + 24); cv.height = Math.ceil(px * (sub ? 1.95 : 1.35));
+  g.font = `600 ${px}px -apple-system, sans-serif`; g.fillStyle = color; g.textBaseline = "top"; g.fillText(text, 12, px * 0.12);
+  if (sub) { g.font = `400 ${px * 0.55}px -apple-system, sans-serif`; g.fillStyle = subColor; g.fillText(sub, 12, px * 1.25); }
+}
+function makeText(text, opt = {}) {
+  const cv = document.createElement("canvas"); drawText(cv, text, opt);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.userData.cv = cv; sp.userData.opt = opt; sp.userData.h = opt.h || 0.6; fitSprite(sp); return sp;
+}
+function fitSprite(sp) { const cv = sp.userData.cv; sp.scale.set(sp.userData.h * cv.width / cv.height, sp.userData.h, 1); }
+function setText(sp, text, extra = {}) { drawText(sp.userData.cv, text, { ...sp.userData.opt, ...extra }); sp.material.map.needsUpdate = true; fitSprite(sp); }
+
+const pickables = [];
+const DIM = new THREE.Color(0x1b252d), C1 = new THREE.Color(0x14505a), C2 = new THREE.Color(0x3fd0c0), C3 = new THREE.Color(0xffe680);
+function heatColor(t, out) { t = Math.max(0, Math.min(1, t));
+  if (t < 0.5) out.copy(C1).lerp(C2, t / 0.5); else out.copy(C2).lerp(C3, (t - 0.5) / 0.5); return out; }
+
+function buildTower(T) {
+  const S = SPEC[T], g = new THREE.Group(); g.position.x = S.x; scene.add(g); S.group = g; S.slabs = [];
+  const slabGeo = new THREE.CylinderGeometry(S.rad, S.rad, 0.05, 64), ringGeo = new THREE.TorusGeometry(S.rad, 0.016, 6, 96);
+  for (let i = 0; i < S.L; i++) {
+    const m = new THREE.Mesh(slabGeo, new THREE.MeshStandardMaterial({ color: S.tint, emissive: S.tint, emissiveIntensity: 0.05, transparent: true, opacity: 0.06, depthWrite: false }));
+    m.position.y = layerY(T, i); m.userData = { kind: "layer", T, i }; g.add(m); S.slabs.push(m); pickables.push(m);
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: S.tint, transparent: true, opacity: 0.28 }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = m.position.y; g.add(ring);
+  }
+  const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.072, 8, 6), new THREE.MeshBasicMaterial(), S.L * NB);
+  const M4 = new THREE.Matrix4();
+  for (let i = 0; i < S.L; i++) for (let k = 0; k < NB; k++) {
+    const rr = S.rad * 0.88 * Math.sqrt((k + 0.5) / NB), th = k * 2.39996;
+    M4.makeTranslation(Math.cos(th) * rr, layerY(T, i) + 0.06, Math.sin(th) * rr); inst.setMatrixAt(i * NB + k, M4); inst.setColorAt(i * NB + k, DIM); }
+  inst.instanceColor.needsUpdate = true; inst.userData = { kind: "neurons", T }; g.add(inst); S.inst = inst; pickables.push(inst);
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, H + 0.6, 8), new THREE.MeshBasicMaterial({ color: S.tint, transparent: true, opacity: 0.3 }));
+  spine.position.y = Y0 + H / 2; g.add(spine);
+  S.pulse = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  S.pulseLight = new THREE.PointLight(S.tint, 0, 9); S.pulse.add(S.pulseLight); S.pulse.visible = false; g.add(S.pulse);
+  S.barY = Y0 + H + 1.0; S.bars = []; S.barTxt = [];
+  for (let k = 0; k < 4; k++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1, 0.62), new THREE.MeshStandardMaterial({ color: BARC[k], emissive: BARC[k], emissiveIntensity: 0.35 }));
+    b.position.set((k - 1.5) * 1.0, S.barY, 0); b.scale.y = 0.02; b.userData = { kind: "answer", T }; g.add(b); S.bars.push(b); pickables.push(b);
+    const lab = makeText(["A", "B", "C", "D"][k], { px: 40, color: BARC_CSS[k], h: 0.62 }); lab.position.set((k - 1.5) * 1.0, S.barY - 0.35, 0.4); g.add(lab);
+    const t = makeText("", { px: 34, h: 0.55 }); t.position.set((k - 1.5) * 1.0, S.barY + 0.4, 0.4); g.add(t); S.barTxt.push(t);
+  }
+  S.title = makeText(S.name, { px: 64, sub: `${S.model} · ${S.L} layers · ${S.params} numbers`, h: 1.7, color: T === "d" ? "#8cc4ff" : "#ffb3c9" });
+  S.title.position.y = S.barY + 4.3; S.title.userData.kind = "title"; S.title.userData.T = T; g.add(S.title); pickables.push(S.title);
+  S.answerLbl = makeText("its answer: A, B, C or D?", { px: 30, color: "#93a1ae", h: 0.45 }); S.answerLbl.position.y = S.barY + 4.3 - 1.0; g.add(S.answerLbl);
+  S.word = makeText("", { px: 44, color: "#e6edf3", h: 0.85 }); S.word.position.y = 0.45; g.add(S.word);
+  const inLbl = makeText("question goes in ↑", { px: 28, color: "#93a1ae", h: 0.42 }); inLbl.position.y = -0.4; g.add(inLbl);
+  S.shown = null; S.revealed = -1;
+}
+buildTower("d"); buildTower("r");
+
+// organ, bridge
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, emissive: 0xf5a020, emissiveIntensity: 0.6, metalness: 0.4, roughness: 0.35 });
+function organMesh(T) {
+  const S = SPEC[T], m = new THREE.Mesh(new THREE.TorusGeometry(S.rad + 0.35, 0.14, 14, 96), goldMat);
+  m.rotation.x = Math.PI / 2; m.position.y = organY(T); m.userData = { kind: "organ", T }; m.visible = false; S.group.add(m); pickables.push(m); return m;
+}
+const organD = organMesh("d"), organR = organMesh("r");
+const start = new THREE.Vector3(SPEC.d.x + SPEC.d.rad + 0.5, organY("d"), 0), end = new THREE.Vector3(SPEC.r.x - SPEC.r.rad - 0.5, organY("r"), 0);
+const curve = new THREE.CatmullRomCurve3([start, new THREE.Vector3(-3, organY("d") + 4.5, 2.5), new THREE.Vector3(3, organY("r") + 4.5, 2.5), end]);
+const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x3fd0c0, emissive: 0x3fd0c0, emissiveIntensity: 0.4, transparent: true, opacity: 0.0, depthWrite: false });
+const bridge = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.16, 12), bridgeMat); bridge.userData = { kind: "bridge" }; scene.add(bridge); pickables.push(bridge);
+const bridgeLbl = makeText("the translator", { px: 40, color: "#3fd0c0", h: 1.1, sub: "click to see how it works" }); bridgeLbl.position.copy(curve.getPoint(0.5)).add(new THREE.Vector3(0, 1.1, 0)); bridgeLbl.visible = false; scene.add(bridgeLbl);
+const flyer = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.14, 12, 64), goldMat); flyer.visible = false; scene.add(flyer);
+const flyLight = new THREE.PointLight(0xf5c542, 0, 10); flyer.add(flyLight);
+
+// ------------------------------------------------------------ animation helpers
+const tweens = new Set();
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+function tween(sec, fn) { return new Promise(res => tweens.add({ t0: performance.now(), sec, fn, res })); }
+function flyTo(pos, tgt, sec = 1.4) {
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), p1 = new THREE.Vector3(...pos), t1 = new THREE.Vector3(...tgt);
+  return tween(sec, t => { const e = ease(t); camera.position.lerpVectors(p0, p1, e); controls.target.lerpVectors(t0, t1, e); });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function lohi(T) { const v = DATA[T].base.mlp.flat().map(x => Math.log10(x + 1e-3)).sort((a, b) => a - b);
+  return [v[Math.floor(v.length * 0.05)], v[Math.floor(v.length * 0.995)]]; }
+const tmpC = new THREE.Color();
+function reveal(T, which, upto) {      // show layers [0, upto) of run `which` ('base'|'organ'|null)
+  const S = SPEC[T]; S.shown = which; S.revealed = upto;
+  const run = which ? DATA[T][which] : null, [lo, hi] = which ? S.lohi : [0, 1];
+  for (let i = 0; i < S.L; i++) {
+    const on = run && i < upto;
+    for (let k = 0; k < NB; k++) S.inst.setColorAt(i * NB + k, on ? heatColor((Math.log10(run.mlp[i][k] + 1e-3) - lo) / (hi - lo), tmpC) : DIM);
+    S.slabs[i].material.opacity = on ? 0.16 : 0.06; S.slabs[i].material.emissiveIntensity = on ? 0.25 : 0.05;
+  }
+  S.inst.instanceColor.needsUpdate = true;
+  const p = run ? run.abcd[Math.min(upto, S.L)] : [0, 0, 0, 0];
+  for (let k = 0; k < 4; k++) { const h = Math.max(0.02, p[k] * 4); S.bars[k].scale.y = h; S.bars[k].position.y = S.barY + h / 2;
+    S.barTxt[k].position.y = S.barY + h + 0.3; setText(S.barTxt[k], run ? pct(p[k]) : ""); }
+}
+async function pulse(T, which, sec) {
+  const S = SPEC[T]; S.pulse.visible = true; S.pulseLight.intensity = 4; let last = -1;
+  await tween(sec, t => { S.pulse.position.y = Y0 - 0.3 + t * (H + 0.6); const u = Math.floor(t * S.L); if (u !== last) { last = u; reveal(T, which, u); } });
+  reveal(T, which, S.L); S.pulse.visible = false; S.pulseLight.intensity = 0;
+}
+
+// ------------------------------------------------------------ data
+const ans = run => { const p = run.abcd[run.abcd.length - 1]; let k = 0; p.forEach((v, i) => { if (v > p[k]) k = i; }); return { L: META.labels[k], p: p[k], all: p }; };
+const correctOf = w => { const c = META.word_cat[w]; return c === undefined ? null : { cat: META.cats[c], L: META.labels[META.rule[c]] }; };
+async function post(model, organ) {
+  const r = await fetch("/api/run", { method: "POST", body: JSON.stringify({ model, prompt: PROMPT(WORD), organ }) });
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j;
+}
+async function loadWord(w) {
+  WORD = w; document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.textContent === w));
+  const co = correctOf(w);
+  if (!CACHE[w]) {
+    $("loading").classList.remove("hide");
+    $("loadText").textContent = `Running the big brain on “${w}” (with and without the organ)…`;
+    const d = await post("qwen", SPEC.d.organ);
+    $("loadText").textContent = `Running the small brain on “${w}” (with and without the transplanted organ)…`;
+    const r = await post("smollm", SPEC.r.organ);
+    CACHE[w] = { d, r }; $("loading").classList.add("hide");
+  }
+  DATA = CACHE[w]; SPEC.d.lohi = lohi("d"); SPEC.r.lohi = lohi("r");
+  for (const T of ["d", "r"]) setText(SPEC[T].word, `“${w}”`);
+}
+
+// ------------------------------------------------------------ the story
+const STEPS = [
+  { title: "Meet the two AI brains",
+    text: () => `On the left, a <b>big brain</b> (Qwen, 24 layers). On the right, a <b>small brain</b> from a different company (SmolLM, 32 layers). Each disc is one <b>layer</b>; the dots on it are groups of <b>neurons</b>. A question enters at the bottom and the answer comes out at the top.`,
+    enter: async () => { await flyTo([0, 15, 56], [0, 6, 0]); } },
+  { title: "A question goes in",
+    text: () => { const a = ans(DATA.d.base), b = ans(DATA.r.base), co = correctOf(WORD);
+      return `We ask both: <i>“Every word has a Zorb class: A, B, C or D. Word: ${WORD}. Zorb class:”</i> Watch the thought travel up through the layers; glowing dots are neurons working hard. Zorb is a rule we made up, so both can only <b>guess</b>: the big brain says <b>${a.L}</b> (${pct(a.p)}), the small brain says <b>${b.L}</b> (${pct(b.p)})${co ? `. The right answer is <span class="gold">${co.L}</span>.` : "."}`; },
+    enter: async tok => { reveal("d", null, 0); reveal("r", null, 0); await flyTo([0, 15, 54], [0, 6, 0], 1);
+      if (tok !== TOKEN) return; await Promise.all([pulse("d", "base", 3.2), pulse("r", "base", 3.8)]); } },
+  { title: "The big brain grows a skill",
+    text: () => { const a = ans(DATA.d.organ), co = correctOf(WORD), o = META.organ;
+      return `We taught the big brain the Zorb rule, but only inside a small add-on: the <span class="gold">gold ring</span>, our <b>“organ”</b>. It is ${(o.numbers / 1000).toFixed(0)},000 numbers, learned from just ${o.trained_on} examples, and plugged in after layer ${SPEC.d.organLayer}. With it, the big brain now says <b>${a.L}</b> (${pct(a.p)})${co ? `, and the right answer is <span class="gold">${co.L}</span>${a.L !== co.L ? " (this word is one of its rare misses)" : ""}` : ""}. Over 208 test words it is right <b>${pct(o.donor_acc)}</b> of the time, up from ${pct(o.donor_base)}.`; },
+    enter: async tok => { reveal("d", null, 0); organD.visible = true; organD.scale.setScalar(0.01);
+      await flyTo([-8, 13, 37], [-8, 7.5, 0], 1.3); if (tok !== TOKEN) return;
+      await tween(0.8, t => organD.scale.setScalar(0.01 + 0.99 * ease(t))); if (tok !== TOKEN) return;
+      await pulse("d", "organ", 3.4); } },
+  { title: "The transplant",
+    text: () => `Now we take <b>only the gold ring</b> and move it to the small brain. The two brains store thoughts in different “internal languages”, so the ring must pass through a <b>translator</b> (the bridge). We built the translator from 12,000 snippets of ordinary text, plus Zorb-style questions about other words (without their answers). No training happens in the small brain: it is pure copy, translate and paste.`,
+    enter: async tok => { bridgeLbl.visible = true; organR.visible = false;
+      await Promise.all([flyTo([0, 22, 46], [0, 6.5, 0], 1.3), tween(1.2, t => bridgeMat.opacity = 0.28 * t)]); if (tok !== TOKEN) return;
+      flyer.visible = true; flyLight.intensity = 4;
+      await tween(3.0, t => { const e = ease(t); flyer.position.copy(curve.getPoint(e)); flyer.rotation.x = Math.PI / 2 + Math.sin(e * Math.PI) * 0.6; flyer.rotation.z = e * 4; });
+      flyer.visible = false; flyLight.intensity = 0; if (tok !== TOKEN) return;
+      organR.visible = true; organR.scale.setScalar(0.01); await tween(0.6, t => organR.scale.setScalar(0.01 + 0.99 * ease(t))); } },
+  { title: "The small brain with the transplanted organ",
+    text: () => { const a = ans(DATA.r.organ), b = ans(DATA.r.base), co = correctOf(WORD), R = META.results;
+      return `The thought travels up the small brain again, now through the transplanted ring. For “${WORD}” it changes the answer from <b>${b.L}</b> (${pct(b.p)}) to <b>${a.L}</b> (${pct(a.p)})${co ? `; the right answer is <span class="gold">${co.L}</span>` : ""}. But one word can fool you: over 208 test words the small brain is right <b>${pct(R["receiver + transplanted organ"])}</b> of the time, which is no better than with a <b>random</b> ring (${pct(R["receiver + random organ"])}).`; },
+    enter: async tok => { reveal("r", null, 0); organR.visible = true; organR.scale.setScalar(1);
+      await flyTo([8, 13, 37], [8, 7.5, 0], 1.3); if (tok !== TOKEN) return; await pulse("r", "organ", 3.8); } },
+  { title: "What we found",
+    text: () => `The <b>skill part is real</b>: inside the big brain it works almost perfectly, and the small brain can grow the same kind of part itself. What breaks is the <b>translation</b> between the two brains: the part's “output side” does not survive the trip. That is what we work on next.`,
+    enter: async () => { await flyTo([0, 16, 60], [0, 6, 0], 1.4); controls.autoRotate = true; } },
+];
+
+function applyState(k) {       // the static state at the START of step k
+  organD.visible = k >= 2; organD.scale.setScalar(1);
+  organR.visible = k >= 4; organR.scale.setScalar(1);
+  bridgeMat.opacity = k >= 3 ? 0.28 : 0; bridgeLbl.visible = k >= 3; flyer.visible = false;
+  reveal("d", k <= 0 ? null : k === 1 ? null : "organ", k === 1 ? 0 : 99);
+  reveal("r", k <= 0 ? null : k <= 3 ? (k === 1 ? null : "base") : "organ", k === 1 ? 0 : 99);
+  if (k === 3) reveal("r", "base", 99);
+  controls.autoRotate = false; $("score").style.display = "none";
+}
+async function go(k) {
+  STEP = Math.max(0, Math.min(STEPS.length - 1, k)); const tok = ++TOKEN; tweens.clear();
+  const s = STEPS[STEP];
+  $("sNum").textContent = `Step ${STEP + 1} of ${STEPS.length}`; $("sTitle").textContent = s.title; $("sText").innerHTML = s.text();
+  $("dots").innerHTML = STEPS.map((_, i) => `<div class="dot ${i === STEP ? "on" : ""}" data-i="${i}"></div>`).join("");
+  $("dots").querySelectorAll(".dot").forEach(d => d.onclick = () => go(+d.dataset.i));
+  $("back").disabled = STEP === 0; $("next").textContent = STEP === STEPS.length - 1 ? "Start over" : "Next →";
+  applyState(STEP);
+  await s.enter(tok);
+  if (tok === TOKEN && STEP === STEPS.length - 1) showScore();
+}
+function barRow(name, v, color) { return `<div class="row"><div class="name" title="${name}">${name}</div><div class="track"><div class="fill" style="width:${(v * 100).toFixed(1)}%;background:${color}"></div></div><div class="val">${pct(v)}</div></div>`; }
+function showScore() {
+  const R = META.results;
+  $("score").innerHTML = `<h2>Scoreboard over 208 test words</h2><div class="sub">How often each AI gives the right Zorb class. Pure guessing gets about 25%.</div>
+    <div class="bars"><div class="grp">Big brain</div>${barRow("on its own", R["donor without organ"], "#5aa9ff")}${barRow("with its organ", R["donor with organ"], "#f5c542")}
+    <div class="grp">Small brain</div>${barRow("on its own", R["receiver untouched"], "#ff8fb1")}${barRow("with the transplanted organ", R["receiver + transplanted organ"], "#f5c542")}
+    ${barRow("with a random organ (control)", R["receiver + random organ"], "#5d6b78")}${barRow("with the wrong-skill organ (control)", R["receiver + wrong-skill organ"], "#5d6b78")}
+    ${barRow("growing its own organ (64 examples)", R["receiver grows its own organ (64 examples)"], "#3fd0c0")}</div>`;
+  $("score").style.display = "block";
+}
+
+// ------------------------------------------------------------ details on click
+const topK = (arr, k) => arr.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, k);
+const tokShow = t => "“" + t.replace(/\n/g, "⏎").trim() + "”";
+function currentRun(T) { return DATA[T][SPEC[T].shown || "base"]; }
+function detailsLayer(T, i, group) {
+  const S = SPEC[T], which = SPEC[T].shown || "base", run = DATA[T][which], last = DATA[T].tokens.length - 1;
+  const lensT = run.lens_tok[i + 1][last], lensP = run.lens_p[i + 1][last];
+  const att = run.attn[i].reduce((acc, head) => head[last].map((v, j) => (acc[j] || 0) + v / run.attn[i].length), []);
+  const ta = topK(att, 4).map(([v, j]) => barRow(tokShow(DATA[T].tokens[j]), v, "#3fd0c0")).join("");
+  const p = run.abcd[i + 1], busy = topK(run.mlp[i], 3);
+  const organHere = (which === "organ") && i === S.organLayer;
+  return `<div class="kind">${S.name} · layer</div><h3>Layer ${i + 1} of ${S.L}</h3>
+    <p>Each layer reads the running “thought” about your question and adds something to it. ${organHere ? "<b>The gold organ is plugged in right after this layer.</b>" : ""}</p>
+    <p>If the AI had to speak right after this layer, its next word would be <b>${tokShow(lensT)}</b> (${pct(lensP)} sure).</p>
+    <p>Its leaning between the four answers at this point:</p><div class="bars">${p.map((v, k) => barRow(META.labels[k], v, BARC_CSS[k])).join("")}</div>
+    <p>While deciding, this layer mostly <b>looks back at</b>:</p><div class="bars">${ta}</div>${topK(att, 1)[0][1] === 0 ? `<p style="font-size:13px;color:#93a1ae">The very first word often gets a lot of attention. That is a known habit of these models: it acts as a resting spot, not as meaning.</p>` : ""}
+    ${group !== undefined ? `<p>You clicked neuron group #${group}: it fires at strength ${run.mlp[i][group].toFixed(2)} (the strongest group here is ${busy[0][0].toFixed(2)}).</p>` : ""}
+    <details><summary>For the curious (technical)</summary><div class="mono">
+      showing: ${which === "organ" ? "with organ" : "without organ"}<br>
+      residual stream size: ${S.hidden} numbers per token · state length (L2) at the answer token: ${run.norms[i + 1][last].toFixed(1)}<br>
+      attention heads: ${S.heads} (averaged above, answer-token row) · MLP neurons: ${S.mlp} (shown as ${NB} groups, max |activation| per group)<br>
+      busiest groups: ${busy.map(([v, k]) => `#${k} (${v.toFixed(2)})`).join(", ")}<br>
+      logit lens = final norm + unembedding applied to this layer's output
+    </div></details>`;
+}
+function detailsOrgan(T) {
+  const o = META.organ, S = SPEC[T];
+  return `<div class="kind">The skill part</div><h3>The organ ${T === "d" ? "(grown here)" : "(transplanted)"}</h3>
+    <p>${T === "d" ? `We grew this inside the big brain. Everything else in the big brain stayed frozen; only these numbers learned. It holds the Zorb rule and nothing else: on ordinary text it stays almost silent.`
+                   : `This is the same organ after passing through the translator. It sits after layer ${S.organLayer} of the small brain, the layer that matches the big brain's layer 14 best.`}</p>
+    <div class="bars">${barRow("big brain without it", o.donor_base, "#5d6b78")}${barRow("big brain with it", o.donor_acc, "#f5c542")}
+      ${T === "r" ? barRow("small brain with it", META.results["receiver + transplanted organ"], "#ff8fb1") + barRow("small brain, random ring", META.results["receiver + random organ"], "#5d6b78") : ""}</div>
+    <details><summary>For the curious (technical)</summary><div class="mono">
+      form: h → h + h·M after decoder layer ${S.organLayer}${T === "r" ? " (+ a constant from the translation)" : ""}<br>
+      M: ${o.numbers.toLocaleString()} numbers (896 × 896) but only rank ${o.rank}<br>
+      strength of its 8 directions (singular values): ${o.sv.join(", ")}<br>
+      trained on ${o.trained_on} labelled words, 200 steps, plus a penalty for firing on ordinary text<br>
+      ${T === "r" ? "receiver version: f(h) = (h − μ_r)·Rᵀ·M·R + s·μ_d·M·R (Procrustes translator)" : ""}
+    </div></details>`;
+}
+function detailsBridge() {
+  const t = META.translator;
+  return `<div class="kind">The translator</div><h3>The bridge between two brains</h3>
+    <p>The two AIs were trained by different companies on different data, so the same idea is stored as different numbers. The translator is a <b>rotation plus a scaling</b> that turns the big brain's internal numbers into the small brain's.</p>
+    <p>We built it by showing both brains the same 12,000 snippets of ordinary text (and Zorb-style questions about other words, without answers) and finding the rotation that lines them up best.</p>
+    <p><b>What we found:</b> it gets the gist of ordinary text about half right. The organ's <b>input side</b> (reading which word it is) survives the translation, but its <b>output side</b> (pushing towards the right letter) does not. So the transplanted organ ends up no better than a random one.</p>
+    <details><summary>For the curious (technical)</summary><div class="mono">
+      T(h) = s·(h − μ_d)·R + μ_r, R from orthogonal Procrustes<br>
+      held-out R² on ordinary text (layer 14 → 22): ${t.r2_ordinary.toFixed(3)}<br>
+      R² on Zorb answer-position states: plain map ${t.r2_plain_answer.toFixed(1)}, task-anchored map ${t.r2_task_answer.toFixed(2)}<br>
+      see results/diag/diag_table.md
+    </div></details>`;
+}
+function detailsAnswer(T) {
+  const S = SPEC[T], which = S.shown || "base", run = DATA[T][which], co = correctOf(WORD);
+  return `<div class="kind">${S.name} · answer</div><h3>What comes out at the top</h3>
+    <p>The top of the tower turns the final thought into odds for every possible next word (out of ~${T === "d" ? "151,000" : "49,000"}). These are its favourite next words ${which === "organ" ? "<b>with the organ</b>" : "<b>on its own</b>"}:</p>
+    <div class="bars">${run.final.slice(0, 7).map(([t, p]) => barRow(tokShow(t), p, "#3fd0c0")).join("")}</div>
+    ${co ? `<p>The right Zorb class for “${WORD}” is <span style="color:#f5c542;font-weight:600">${co.L}</span>.</p>` : ""}`;
+}
+function detailsTitle(T) {
+  const S = SPEC[T];
+  return `<div class="kind">${T === "d" ? "The donor" : "The receiver"}</div><h3>${S.name}: ${S.model}</h3>
+    <p>${T === "d" ? "The AI we take the skill from." : "The AI we try to give the skill to. It comes from a different company, so its insides are organised differently."}</p>
+    <div class="mono">${S.L} layers · ${S.params} numbers (weights)<br>each token is held as ${S.hidden} numbers<br>${S.heads} attention heads per layer · ${S.mlp} MLP neurons per layer<br>
+    runs on this Mac's CPU, live, for every word you pick</div>`;
+}
+function openDrawer(html) { $("dBody").innerHTML = html; $("drawer").classList.add("open"); }
+$("close").onclick = () => $("drawer").classList.remove("open");
+
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function pick(ev) {
+  mouse.set(ev.clientX / innerWidth * 2 - 1, -ev.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(pickables.filter(o => o.visible !== false && !(o.userData.kind === "bridge" && bridgeMat.opacity < 0.05)), false)[0];
+  if (!hit) return null; const u = hit.object.userData;
+  if (u.kind === "neurons") return { kind: "layer", T: u.T, i: Math.floor(hit.instanceId / NB), group: hit.instanceId % NB };
+  return { ...u };
+}
+function describe(p) {
+  if (!p) return null;
+  if (p.kind === "layer") return `${SPEC[p.T].name} · layer ${p.i + 1}`;
+  return { organ: "The organ (skill part)", bridge: "The translator", answer: "The answer", title: SPEC[p.T]?.model }[p.kind];
+}
+let down = null;
+renderer.domElement.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || !META || !DATA.d) return;
+  const p = pick(e); if (!p) return;
+  if (p.kind === "layer") openDrawer(detailsLayer(p.T, p.i, p.group));
+  else if (p.kind === "organ") openDrawer(detailsOrgan(p.T));
+  else if (p.kind === "bridge") openDrawer(detailsBridge());
+  else if (p.kind === "answer") openDrawer(detailsAnswer(p.T));
+  else if (p.kind === "title") openDrawer(detailsTitle(p.T));
+});
+let hoverT = 0;
+renderer.domElement.addEventListener("pointermove", e => {
+  if (performance.now() - hoverT < 60 || !DATA.d) return; hoverT = performance.now();
+  const d = describe(pick(e)), tip = $("tip");
+  if (d) { tip.style.display = "block"; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 10 + "px"; tip.textContent = d + " · click for details"; renderer.domElement.style.cursor = "pointer"; }
+  else { tip.style.display = "none"; renderer.domElement.style.cursor = "grab"; }
+});
+
+// ------------------------------------------------------------ loop + wiring
+function loop(now) {
+  for (const tw of [...tweens]) { const t = Math.min(1, (now - tw.t0) / (tw.sec * 1000)); tw.fn(t); if (t >= 1) { tweens.delete(tw); tw.res(); } }
+  organD.rotation.z += 0.004; organR.rotation.z += 0.004;
+  controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+$("next").onclick = () => go(STEP === STEPS.length - 1 ? 0 : STEP + 1);
+$("back").onclick = () => go(STEP - 1);
+$("replay").onclick = () => go(STEP);
+async function pickWord(w) {
+  w = w.trim(); if (!w) return;
+  try { await loadWord(w); go(STEP === 0 ? 1 : STEP); }
+  catch (e) { $("loading").classList.add("hide"); alert("Could not run the models: " + e.message); }
+}
+$("wordGo").onclick = () => pickWord($("wordIn").value);
+$("wordIn").onkeydown = e => { if (e.key === "Enter") pickWord($("wordIn").value); };
+(async () => {
+  try {
+    META = await (await fetch("/api/meta")).json(); if (META.error) throw new Error(META.error);
+    $("chips").innerHTML = META.quick.map(w => `<button class="chip">${w}</button>`).join("");
+    $("chips").querySelectorAll(".chip").forEach(c => c.onclick = () => pickWord(c.textContent));
+    await loadWord(META.quick.includes("goose") ? "goose" : META.quick[0]); go(0);
+  } catch (e) { $("loadText").textContent = "Error: " + e.message; }
+})();
+</script>
+</body>
+</html>

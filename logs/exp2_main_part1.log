@@ -1,0 +1,70 @@
+=== phase donor Wed Dec 23 00:56:37 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<03:38,  1.32it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 344.89it/s]
+[   174s] seed 0 donor true-skill organ: test acc on its own rule 0.966 (donor untouched on true rule 0.250), loss 0.000, ordinary-text output ratio 0.0040, ‖M‖ 2.285
+[   340s] seed 0 donor wrong-skill organ: test acc on its own rule 0.986 (donor untouched on true rule 0.250), loss 0.000, ordinary-text output ratio 0.0054, ‖M‖ 2.382
+[   351s] seed 0 trimmed organ: 44 of 896 channels hold 0.30 of its output energy; donor test acc 0.260
+[   522s] seed 1 donor true-skill organ: test acc on its own rule 0.971 (donor untouched on true rule 0.250), loss 0.000, ordinary-text output ratio 0.0049, ‖M‖ 2.310
+[   692s] seed 1 donor wrong-skill organ: test acc on its own rule 0.981 (donor untouched on true rule 0.250), loss 0.000, ordinary-text output ratio 0.0030, ‖M‖ 2.214
+[   703s] seed 1 trimmed organ: 44 of 896 channels hold 0.29 of its output energy; donor test acc 0.250
+[   875s] seed 2 donor true-skill organ: test acc on its own rule 0.971 (donor untouched on true rule 0.250), loss 0.000, ordinary-text output ratio 0.0048, ‖M‖ 2.107
+[  1039s] seed 2 donor wrong-skill organ: test acc on its own rule 0.962 (donor untouched on true rule 0.250), loss 0.000, ordinary-text output ratio 0.0027, ‖M‖ 1.933
+[  1051s] seed 2 trimmed organ: 44 of 896 channels hold 0.30 of its output energy; donor test acc 0.250
+=== phase receiver Wed Dec 23 01:14:11 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:59,  4.82it/s]Loading weights:  41%|████▏     | 120/290 [00:00<00:00, 464.85it/s]Loading weights:  63%|██████▎   | 183/290 [00:00<00:00, 426.58it/s]Loading weights:  82%|████████▏ | 237/290 [00:00<00:00, 424.26it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 412.68it/s]
+[    86s] donor layer 14 -> receiver layer 22: held-out R2 0.519 (old 200-sentence map -1.464)
+[   370s] seed 0: untouched 0.130
+[   490s] seed 0 transfer: α=1 test 0.178 (damage +0.031); label-tuned α=4 test 0.255
+[   609s] seed 0 transfer, trimmed (5% channels): α=1 test 0.159 (damage -0.001); label-tuned α=4 test 0.236
+[   728s] seed 0 wrong-skill organ: α=1 test 0.231 (damage +0.010); label-tuned α=4 test 0.255
+[   857s] seed 0 no translation (padded copy): α=1 test 0.139 (damage +0.029); label-tuned α=4 test 0.240
+[   985s] seed 0 old translator (200-sentence ridge): α=1 test 0.144 (damage +0.024); label-tuned α=4 test 0.197
+[  1105s] seed 0 random organ #0: α=1 test 0.240 (damage +0.063); label-tuned α=2 test 0.240
+[  1226s] seed 0 random organ #1: α=1 test 0.111 (damage +0.087); label-tuned α=4 test 0.216
+[  1344s] seed 0 random organ #2: α=1 test 0.207 (damage +0.114); label-tuned α=2 test 0.245
+[  1463s] seed 0 random organ #3: α=1 test 0.149 (damage +0.088); label-tuned α=4 test 0.288
+[  1586s] seed 0 random organ #4: α=1 test 0.144 (damage +0.048); label-tuned α=4 test 0.245
+[  1705s] seed 0 receiver-grown organ, 160 own labels: α=1 test 0.995 (damage +0.332); label-tuned α=1 test 0.995
+[  1825s] seed 0 receiver-grown organ, 64 own labels: α=1 test 0.995 (damage +0.289); label-tuned α=1 test 0.995
+[  2098s] seed 1: untouched 0.197
+[  2228s] seed 1 transfer: α=1 test 0.111 (damage +0.068); label-tuned α=4 test 0.250
+[  2356s] seed 1 transfer, trimmed (5% channels): α=1 test 0.245 (damage +0.010); label-tuned α=2 test 0.260
+Thread 0x000000016db1b000 (most recent call first):
+  <no Python frame>
+
+Thread 0x0000000178c43000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/linear.py", line 134 in forward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1799 in _call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1788 in _wrapped_call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/models/llama/modeling_llama.py", line 164 in forward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1799 in _call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1788 in _wrapped_call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/models/llama/modeling_llama.py", line 313 in forward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/utils/deprecation.py", line 178 in wrapped_func
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/modeling_layers.py", line 124 in forward_with_checkpointing
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1842 in inner
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1894 in _call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1788 in _wrapped_call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/models/llama/modeling_llama.py", line 394 in forward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/utils/output_capturing.py", line 362 in wrapper
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/utils/generic.py", line 1227 in wrapper
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/utils/deprecation.py", line 178 in wrapped_func
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1799 in _call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1788 in _wrapped_call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/models/llama/modeling_llama.py", line 459 in forward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/utils/generic.py", line 1081 in wrapper
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/utils/deprecation.py", line 178 in wrapped_func
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1799 in _call_impl
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1788 in _wrapped_call_impl
+  File "/Users/tejgokani/neural-passport/transplant_test.py", line 231 in neutral_nll
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/utils/_contextlib.py", line 157 in no_grad
+  File "/Users/tejgokani/neural-passport/recipe_a_test.py", line 220 in phase_receiver
+  File "/Users/tejgokani/neural-passport/recipe_a_test.py", line 300 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-b_dh38tv'}
+  warnings.warn(

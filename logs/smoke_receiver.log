@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:49,  2.64it/s]Loading weights:  51%|█████     | 148/290 [00:00<00:00, 403.00it/s]Loading weights:  81%|████████  | 234/290 [00:00<00:00, 398.91it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 342.84it/s]
+[     4s] MPS vs CPU max |logit diff| = 3.10e-05
+[     4s] embedding ridge map in-sample R2 on anchors: 0.579
+[     8s] seed 0 receiver untouched: acc 0.130 {}
+[    14s] seed 0 oracle LoRA true labels @128B: acc 0.250 {"n_items": 13, "bytes": 116, "final_loss": 1.5405187606811523}
+[    21s] seed 0 distill LoRA donor answers @128B: acc 0.250 {"n_items": 13, "bytes": 116, "final_loss": 1.5405187606811523}
+[    27s] seed 0 wrong-skill donor answers @128B: acc 0.231 {"n_items": 13, "bytes": 116, "final_loss": 1.5350193977355957}
+[    33s] seed 0 random labels @128B: acc 0.197 {"n_items": 13, "bytes": 116, "final_loss": 1.5134193897247314}
+[    40s] seed 0 oracle LoRA true labels @512B: acc 0.250 {"n_items": 55, "bytes": 509, "final_loss": 1.5870048999786377}
+[    46s] seed 0 distill LoRA donor answers @512B: acc 0.250 {"n_items": 55, "bytes": 509, "final_loss": 1.5505449771881104}
+[    52s] seed 0 wrong-skill donor answers @512B: acc 0.231 {"n_items": 55, "bytes": 509, "final_loss": 1.5726839303970337}
+[    60s] seed 0 random labels @512B: acc 0.226 {"n_items": 55, "bytes": 509, "final_loss": 1.5251322984695435}
+[    69s] seed 0 oracle LoRA true labels @2048B: acc 0.245 {"n_items": 160, "bytes": 1539, "final_loss": 1.5442640781402588}
+[    78s] seed 0 distill LoRA donor answers @2048B: acc 0.207 {"n_items": 160, "bytes": 1539, "final_loss": 1.550813913345337}
+[    84s] seed 0 wrong-skill donor answers @2048B: acc 0.250 {"n_items": 160, "bytes": 1539, "final_loss": 1.537854790687561}
+[    92s] seed 0 random labels @2048B: acc 0.250 {"n_items": 160, "bytes": 1539, "final_loss": 1.465631127357483}
+[    99s] seed 0 receiver own soft prompt (true labels, full pool): acc 0.231 {"n_items": 160, "final_loss": 1.67655348777771}
+[   105s] seed 0 transfer: soft prompt via ridge map: acc 0.159 {}
+[   113s] seed 0 transfer: soft prompt via anchor coords: acc 0.250 {}
+[   120s] seed 0 wrong-skill donor: soft prompt via ridge map: acc 0.163 {}
+[   126s] seed 0 wrong-skill donor: soft prompt via anchor coords: acc 0.250 {}
+[   132s] seed 0 random soft prompt (norm-matched, 5 draws): acc 0.202 {"per_draw_acc": [0.20192307692307693]}
+[   138s] seed 0 donor soft prompt, NO mapping (dims truncated/padded): acc 0.236 {}
+[   138s] seed 0 receiver done

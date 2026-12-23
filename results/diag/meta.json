@@ -1,0 +1,12 @@
+{
+ "R2_plain_on_test_answer_position": -48.24028015136719,
+ "R2_plain_back_on_test_answer_position": -81.0714111328125,
+ "R2_task_on_test_answer_position": -1.7054689724072802,
+ "R2_task_back_on_test_answer_position": -3.340692547202754,
+ "seed0_cos_o_t_o_d_plain": 0.9913138151168823,
+ "seed0_cos_o_t_o_d_task": 0.9999629901694627,
+ "seed1_cos_o_t_o_d_plain": 0.9693737030029297,
+ "seed1_cos_o_t_o_d_task": 0.992934497376412,
+ "seed2_cos_o_t_o_d_plain": 0.9990250468254089,
+ "seed2_cos_o_t_o_d_task": 0.9998542936503767
+}

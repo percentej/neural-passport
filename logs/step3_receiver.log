@@ -1,0 +1,271 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:55,  5.20it/s]Loading weights:  47%|████▋     | 135/290 [00:00<00:00, 570.93it/s]Loading weights:  74%|███████▍  | 214/290 [00:00<00:00, 528.44it/s]Loading weights:  96%|█████████▌| 279/290 [00:00<00:00, 555.74it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 503.54it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     3s] embedding ridge map in-sample R2 on anchors: 0.579
+Thread 0x000000017a42b000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 174 in predict
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/utils/_contextlib.py", line 157 in no_grad
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 325 in <lambda>
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 351 in <lambda>
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 351 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-ukw_s697'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3321.61it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     2s] embedding ridge map in-sample R2 on anchors: 0.579
+[     7s] seed 0 receiver untouched: acc 0.130 {}
+Thread 0x000000017206b000 (most recent call first):
+  <no Python frame>
+
+Thread 0x000000017a78f000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 223 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 346 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 361 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-6hewtaja'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3565.68it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     2s] embedding ridge map in-sample R2 on anchors: 0.579
+[     2s] seed 0: resuming, 1 arms already done
+Thread 0x0000000170b2b000 (most recent call first):
+  <no Python frame>
+
+Thread 0x0000000178007000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 223 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 346 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 361 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-7u8tsx2i'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3440.34it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     2s] embedding ridge map in-sample R2 on anchors: 0.579
+[     2s] seed 0: resuming, 1 arms already done
+Thread 0x000000016ed6f000 (most recent call first):
+  <no Python frame>
+
+Thread 0x0000000176493000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 223 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 346 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 361 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-m3xpkcp0'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3484.90it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     2s] embedding ridge map in-sample R2 on anchors: 0.579
+[     2s] seed 0: resuming, 1 arms already done
+Thread 0x000000016ec57000 (most recent call first):
+  <no Python frame>
+
+Thread 0x000000017637b000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 223 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 346 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 361 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-usyk14l5'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3672.55it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     2s] embedding ridge map in-sample R2 on anchors: 0.579
+[     2s] seed 0: resuming, 1 arms already done
+Thread 0x0000000172893000 (most recent call first):
+  <no Python frame>
+
+Thread 0x0000000179fb7000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 223 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 346 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 361 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-mxsuoxj7'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3442.72it/s]
+[     2s] MPS vs CPU max |logit diff| = 3.10e-05
+[     2s] embedding ridge map in-sample R2 on anchors: 0.579
+[     2s] seed 0: resuming, 1 arms already done
+Thread 0x00000001736a3000 (most recent call first):
+  <no Python frame>
+
+Thread 0x000000017adc7000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 223 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 346 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 339 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 361 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-f681vf96'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:56,  5.11it/s]Loading weights:  45%|████▍     | 130/290 [00:00<00:00, 538.72it/s]Loading weights:  70%|███████   | 204/290 [00:00<00:00, 494.87it/s]Loading weights:  91%|█████████▏| 265/290 [00:00<00:00, 496.27it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 468.03it/s]
+[     3s] MPS vs CPU max |logit diff| = 3.10e-05
+[     3s] embedding ridge map in-sample R2 on anchors: 0.579
+[     3s] seed 0: resuming, 1 arms already done
+[    91s] seed 0 oracle LoRA true labels @128B: acc 0.558 {"n_items": 13, "bytes": 116, "final_loss": 1.8872107830247842e-05}
+[   183s] seed 0 distill LoRA donor answers @128B: acc 0.558 {"n_items": 13, "bytes": 116, "final_loss": 1.8872107830247842e-05}
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-f0gq4ft8'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:07,  4.30it/s]Loading weights:  47%|████▋     | 136/290 [00:00<00:00, 512.50it/s]Loading weights:  74%|███████▍  | 215/290 [00:00<00:00, 400.53it/s]Loading weights:  94%|█████████▍| 272/290 [00:00<00:00, 412.19it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 390.78it/s]
+[     3s] MPS vs CPU max |logit diff| = 3.10e-05
+[     3s] embedding ridge map in-sample R2 on anchors: 0.579
+[     3s] seed 0: resuming, 3 arms already done
+Thread 0x000000017174b000 (most recent call first):
+  <no Python frame>
+
+Thread 0x000000017ae6f000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 225 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 348 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 341 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 363 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 450 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-v4_3z79o'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3523.13it/s]
+[     1s] embedding ridge map in-sample R2 on anchors: 0.579
+[     7s] seed 0 receiver untouched: acc 0.130 {}
+Thread 0x000000016fb83000 (most recent call first):
+  <no Python frame>
+
+Thread 0x000000017ac1f000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/autograd/graph.py", line 1113 in _engine_run_backward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/autograd/__init__.py", line 406 in backward
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/_tensor.py", line 647 in backward
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 228 in train
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 349 in f
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 342 in arm
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 364 in phase_receiver
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 451 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-_vd7lqbk'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 49/290 [00:00<00:00, 426.53it/s]Loading weights:  32%|███▏      | 92/290 [00:00<00:00, 372.57it/s]Loading weights:  45%|████▍     | 130/290 [00:00<00:00, 273.30it/s]Loading weights:  56%|█████▌    | 162/290 [00:00<00:00, 274.78it/s]Loading weights:  66%|██████▌   | 191/290 [00:00<00:00, 272.11it/s]Loading weights:  76%|███████▌  | 219/290 [00:00<00:00, 267.14it/s]Loading weights:  88%|████████▊ | 255/290 [00:00<00:00, 215.88it/s]Loading weights:  96%|█████████▌| 279/290 [00:01<00:00, 165.84it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 228.98it/s]
+[     5s] embedding ridge map in-sample R2 on anchors: 0.579
+[    49s] seed 0 receiver untouched: acc 0.130 {}
+[   497s] seed 0 oracle LoRA true labels @128B: acc 0.620 {"n_items": 13, "bytes": 116, "final_loss": 0.000566479517146945}
+[   748s] seed 0 distill LoRA donor answers @128B: acc 0.620 {"n_items": 13, "bytes": 116, "final_loss": 0.000566479517146945}
+[   912s] seed 0 wrong-skill donor answers @128B: acc 0.168 {"n_items": 13, "bytes": 116, "final_loss": 1.5094599802978337e-05}
+[   991s] seed 0 random labels @128B: acc 0.288 {"n_items": 13, "bytes": 116, "final_loss": 7.514739263569936e-05}
+[  1071s] seed 0 oracle LoRA true labels @512B: acc 0.981 {"n_items": 55, "bytes": 509, "final_loss": 2.5822761017479934e-05}
+[  1151s] seed 0 distill LoRA donor answers @512B: acc 0.899 {"n_items": 55, "bytes": 509, "final_loss": 0.0003251548041589558}
+[  1233s] seed 0 wrong-skill donor answers @512B: acc 0.014 {"n_items": 55, "bytes": 509, "final_loss": 0.0007150830351747572}
+[  1316s] seed 0 random labels @512B: acc 0.149 {"n_items": 55, "bytes": 509, "final_loss": 0.003232775954529643}
+[  1399s] seed 0 oracle LoRA true labels @2048B: acc 0.995 {"n_items": 160, "bytes": 1539, "final_loss": 0.0002878299565054476}
+[  1488s] seed 0 distill LoRA donor answers @2048B: acc 0.928 {"n_items": 160, "bytes": 1539, "final_loss": 0.0010567117715254426}
+[  1569s] seed 0 wrong-skill donor answers @2048B: acc 0.005 {"n_items": 160, "bytes": 1539, "final_loss": 0.0056821624748408794}
+[  1643s] seed 0 random labels @2048B: acc 0.101 {"n_items": 160, "bytes": 1539, "final_loss": 0.9155912399291992}
+[  1795s] seed 0 receiver own soft prompt (true labels, full pool): acc 0.928 {"n_items": 160, "final_loss": 0.057278651744127274}
+[  1800s] seed 0 transfer: soft prompt via ridge map: acc 0.159 {}
+[  1804s] seed 0 transfer: soft prompt via anchor coords: acc 0.250 {}
+[  1808s] seed 0 wrong-skill donor: soft prompt via ridge map: acc 0.163 {}
+[  1813s] seed 0 wrong-skill donor: soft prompt via anchor coords: acc 0.250 {}
+[  1835s] seed 0 random soft prompt (norm-matched, 5 draws): acc 0.168 {"per_draw_acc": [0.20192307692307693, 0.14423076923076922, 0.17307692307692307, 0.18269230769230768, 0.13942307692307693]}
+[  1839s] seed 0 donor soft prompt, NO mapping (dims truncated/padded): acc 0.236 {}
+[  1839s] seed 0 receiver done
+[  1843s] seed 1 receiver untouched: acc 0.197 {}
+[  1916s] seed 1 oracle LoRA true labels @128B: acc 0.837 {"n_items": 13, "bytes": 126, "final_loss": 3.523956547724083e-05}
+[  1991s] seed 1 distill LoRA donor answers @128B: acc 0.837 {"n_items": 13, "bytes": 126, "final_loss": 3.523956547724083e-05}
+[  2065s] seed 1 wrong-skill donor answers @128B: acc 0.034 {"n_items": 13, "bytes": 126, "final_loss": 2.8407579520717263e-05}
+[  2140s] seed 1 random labels @128B: acc 0.135 {"n_items": 13, "bytes": 126, "final_loss": 9.055631380761042e-05}
+[  2218s] seed 1 oracle LoRA true labels @512B: acc 0.981 {"n_items": 53, "bytes": 512, "final_loss": 0.00012881569273304194}
+[  2302s] seed 1 distill LoRA donor answers @512B: acc 0.957 {"n_items": 53, "bytes": 512, "final_loss": 0.00037665324634872377}
+[  2407s] seed 1 wrong-skill donor answers @512B: acc 0.000 {"n_items": 53, "bytes": 512, "final_loss": 0.00020725255308207124}
+[  2509s] seed 1 random labels @512B: acc 0.212 {"n_items": 53, "bytes": 512, "final_loss": 0.0011563771404325962}
+[  2609s] seed 1 oracle LoRA true labels @2048B: acc 0.990 {"n_items": 160, "bytes": 1535, "final_loss": 2.195614251832012e-05}
+[  2708s] seed 1 distill LoRA donor answers @2048B: acc 0.990 {"n_items": 160, "bytes": 1535, "final_loss": 0.00012702139792963862}
+[  2794s] seed 1 wrong-skill donor answers @2048B: acc 0.000 {"n_items": 160, "bytes": 1535, "final_loss": 0.03245749697089195}
+[  2876s] seed 1 random labels @2048B: acc 0.269 {"n_items": 160, "bytes": 1535, "final_loss": 1.2561203241348267}
+[  3044s] seed 1 receiver own soft prompt (true labels, full pool): acc 0.933 {"n_items": 160, "final_loss": 0.0822417363524437}
+[  3049s] seed 1 transfer: soft prompt via ridge map: acc 0.255 {}
+[  3054s] seed 1 transfer: soft prompt via anchor coords: acc 0.255 {}
+[  3058s] seed 1 wrong-skill donor: soft prompt via ridge map: acc 0.226 {}
+[  3063s] seed 1 wrong-skill donor: soft prompt via anchor coords: acc 0.293 {}
+[  3087s] seed 1 random soft prompt (norm-matched, 5 draws): acc 0.252 {"per_draw_acc": [0.2403846153846154, 0.21153846153846154, 0.24519230769230768, 0.3076923076923077, 0.2548076923076923]}
+[  3092s] seed 1 donor soft prompt, NO mapping (dims truncated/padded): acc 0.351 {}
+[  3092s] seed 1 receiver done
+[  3096s] seed 2 receiver untouched: acc 0.303 {}
+[  3176s] seed 2 oracle LoRA true labels @128B: acc 0.894 {"n_items": 13, "bytes": 118, "final_loss": 0.00030859437538310885}
+[  3256s] seed 2 distill LoRA donor answers @128B: acc 0.707 {"n_items": 13, "bytes": 118, "final_loss": 8.93151736818254e-05}
+[  3335s] seed 2 wrong-skill donor answers @128B: acc 0.226 {"n_items": 13, "bytes": 118, "final_loss": 0.000213677529245615}
+[  3414s] seed 2 random labels @128B: acc 0.024 {"n_items": 13, "bytes": 118, "final_loss": 4.7397865273524076e-05}
+[  3495s] seed 2 oracle LoRA true labels @512B: acc 0.962 {"n_items": 53, "bytes": 504, "final_loss": 2.555499304435216e-05}
+[  3577s] seed 2 distill LoRA donor answers @512B: acc 0.971 {"n_items": 53, "bytes": 504, "final_loss": 0.00019432578119449317}
+[  3657s] seed 2 wrong-skill donor answers @512B: acc 0.101 {"n_items": 53, "bytes": 504, "final_loss": 0.0008229236700572073}
+[  3741s] seed 2 random labels @512B: acc 0.115 {"n_items": 53, "bytes": 504, "final_loss": 0.009813396260142326}
+[  3825s] seed 2 oracle LoRA true labels @2048B: acc 0.986 {"n_items": 160, "bytes": 1538, "final_loss": 0.0015572658739984035}
+[  3907s] seed 2 distill LoRA donor answers @2048B: acc 0.971 {"n_items": 160, "bytes": 1538, "final_loss": 0.6613872647285461}
+[  3988s] seed 2 wrong-skill donor answers @2048B: acc 0.019 {"n_items": 160, "bytes": 1538, "final_loss": 0.003075734246522188}
+[  4069s] seed 2 random labels @2048B: acc 0.269 {"n_items": 160, "bytes": 1538, "final_loss": 1.1193718910217285}
+[  4248s] seed 2 receiver own soft prompt (true labels, full pool): acc 0.976 {"n_items": 160, "final_loss": 0.028899792581796646}
+[  4253s] seed 2 transfer: soft prompt via ridge map: acc 0.250 {}
+[  4258s] seed 2 transfer: soft prompt via anchor coords: acc 0.250 {}
+[  4263s] seed 2 wrong-skill donor: soft prompt via ridge map: acc 0.250 {}
+[  4268s] seed 2 wrong-skill donor: soft prompt via anchor coords: acc 0.250 {}
+[  4294s] seed 2 random soft prompt (norm-matched, 5 draws): acc 0.268 {"per_draw_acc": [0.2644230769230769, 0.25, 0.2980769230769231, 0.27884615384615385, 0.25]}
+[  4299s] seed 2 donor soft prompt, NO mapping (dims truncated/padded): acc 0.279 {}
+[  4299s] seed 2 receiver done

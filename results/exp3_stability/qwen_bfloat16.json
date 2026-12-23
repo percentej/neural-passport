@@ -1,0 +1,11 @@
+{
+ "model": "qwen",
+ "ref": "cpu float32",
+ "test": "mps bfloat16",
+ "argmax_agreement": 1.0,
+ "max_abs_logprob_diff": 0.29348063468933105,
+ "backward_finite": true,
+ "sec_ref": 5.9,
+ "sec_mps": 4.6,
+ "PASS": true
+}

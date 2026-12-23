@@ -1,0 +1,85 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<03:55,  1.23it/s]Loading weights:  97%|█████████▋| 281/290 [00:00<00:00, 407.90it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 310.86it/s]
+[     4s] MPS vs CPU max |logit diff| = 9.30e-05
+[     5s] 24052 shared anchor-eligible tokens; using 4000
+[   269s] seed 0 donor true-skill: test acc 0.889, pool-answer acc 0.931, final loss 0.011
+[   508s] seed 0 donor wrong-skill: test acc 0.933, pool-answer acc 0.963, final loss 0.000
+[   756s] seed 1 donor true-skill: test acc 0.957, pool-answer acc 0.975, final loss 0.003
+[  1033s] seed 1 donor wrong-skill: test acc 0.865, pool-answer acc 0.894, final loss 0.028
+[  1281s] seed 2 donor true-skill: test acc 0.899, pool-answer acc 0.863, final loss 0.001
+[  1517s] seed 2 donor wrong-skill: test acc 0.947, pool-answer acc 0.906, final loss 0.000
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<03:56,  1.22it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 331.07it/s]
+Thread 0x0000000178e87000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1375 in convert
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 967 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1393 in to
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/modeling_utils.py", line 3792 in to
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 137 in pick_device
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 147 in load
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 269 in phase_donor
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 430 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-yo9bktn0'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3370.52it/s]
+Thread 0x000000017657b000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1375 in convert
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 967 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 933 in _apply
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1393 in to
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/transformers/modeling_utils.py", line 3792 in to
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 137 in pick_device
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 147 in load
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 270 in phase_donor
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 448 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-1av5qllt'}
+  warnings.warn(
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3213.13it/s]
+[     2s] MPS vs CPU max |logit diff| = 9.30e-05
+[     3s] 24052 shared anchor-eligible tokens; using 4000
+[     3s] seed 0 donor already done, skipping
+[     3s] seed 1 donor already done, skipping
+[     3s] seed 2 donor already done, skipping
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<03:59,  1.21it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 319.27it/s]
+[     4s] MPS vs CPU max |logit diff| = 9.30e-05
+[     5s] 24052 shared anchor-eligible tokens; using 4000
+[     5s] seed 0 donor already done, skipping
+[     5s] seed 1 donor already done, skipping
+[     5s] seed 2 donor already done, skipping
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:25,  1.09it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 296.68it/s]
+[     5s] MPS vs CPU max |logit diff| = 9.30e-05
+[     6s] 24052 shared anchor-eligible tokens; using 4000
+[     6s] seed 0 donor already done, skipping
+[     6s] seed 1 donor already done, skipping
+[     6s] seed 2 donor already done, skipping
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:14,  2.14it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 578.88it/s]
+[     2s] 24052 shared anchor-eligible tokens; using 4000
+[     2s] seed 0 donor already done, skipping
+[     2s] seed 1 donor already done, skipping
+[     2s] seed 2 donor already done, skipping
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<05:36,  1.16s/it]Loading weights:  84%|████████▍ | 243/290 [00:01<00:00, 265.31it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 195.10it/s]
+[     5s] 24052 shared anchor-eligible tokens; using 4000
+[     5s] seed 0 donor already done, skipping
+[     5s] seed 1 donor already done, skipping
+[     5s] seed 2 donor already done, skipping

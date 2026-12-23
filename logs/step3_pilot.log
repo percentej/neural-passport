@@ -1,0 +1,9 @@
+[     3s] MPS vs CPU max |logit diff| = 3.10e-05
+/Users/tejgokani/neural-passport/skill_test.py:226: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:821.)
+  return (soft.detach() if soft is not None else None), saved, float(loss)
+[   362s] smollm {'base_dev_acc': 0.109375, 'lora_oracle_dev_acc': 1.0, 'lora_final_loss': 9.0351517428644e-05, 'prompt_tuning_dev_acc': 1.0, 'pt_final_loss': 0.0015616733580827713}
+[   367s] MPS vs CPU max |logit diff| = 9.30e-05
+[   754s] qwen {'base_dev_acc': 0.25, 'prompt_tuning_dev_acc': 0.875, 'pt_final_loss': 0.030817780643701553}
+
+[exited with code 0]

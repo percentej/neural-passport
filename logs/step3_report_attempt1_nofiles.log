@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 428, in <module>
+    {"check": phase_check, "pilot": phase_pilot, "donor": phase_donor, "receiver": phase_receiver, "report": phase_report}[sys.argv[1]]()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/tejgokani/neural-passport/skill_test.py", line 372, in phase_report
+    R = [np.load(os.path.join(OUT, f"receiver_seed{s}.npz")) for s in SEEDS]
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/tejgokani/neural-passport/results/step3/receiver_seed0.npz'

@@ -1,0 +1,8 @@
+qwen/
+smollm/
+smollm17/
+__pycache__/
+*.npy
+*.npz
+viz/vendor/
+.cache/

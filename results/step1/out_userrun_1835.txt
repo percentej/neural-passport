@@ -1,0 +1,34 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:01<06:01,  1.25s/it]Loading weights:  92%|█████████▏| 268/290 [00:01<00:00, 272.17it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 200.23it/s]
+[    4s] donor loaded, layer 12
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-t7acqytf'}
+  warnings.warn(
+[  138s] sentiment RECEIVER own direction (oracle) [10.58 13.7 ]
+[  141s] sentiment transfer: anchor coordinates [2.39 2.07]
+[  146s] sentiment transfer: ridge map [2.66 2.87]
+[  150s] sentiment wrong axis via anchors [0.67 0.08]
+[  154s] sentiment wrong axis via ridge [-2.73 -3.11]
+[  198s] topic(sport-vs-food) RECEIVER own direction (oracle) [4.35 8.26]
+[  203s] topic(sport-vs-food) transfer: anchor coordinates [1.25 2.5 ]
+[  207s] topic(sport-vs-food) transfer: ridge map [0.02 0.29]
+[  212s] topic(sport-vs-food) wrong axis via anchors [0.84 0.84]
+[  218s] topic(sport-vs-food) wrong axis via ridge [0.84 2.05]
+
+Effect = score(+a) - score(-a); score = log-odds of positive-class words vs negative-class words. Bigger positive = steering works.
+
+axis                  arm                                            cos(own)    base   eff@1   eff@2
+sentiment             DONOR own direction (sanity)                       1.00    0.94    8.72    7.98
+topic(sport-vs-food)  DONOR own direction (sanity)                       1.00    1.31    3.10    4.60
+sentiment             RECEIVER own direction (oracle)                    1.00    3.79   10.58   13.70
+sentiment             transfer: anchor coordinates                       0.24    3.79    2.39    2.07
+sentiment             transfer: ridge map                                0.18    3.79    2.66    2.87
+sentiment             wrong axis via anchors                            -0.05    3.79    0.67    0.08
+sentiment             wrong axis via ridge                              -0.03    3.79   -2.73   -3.11
+sentiment             random direction (mean |effect|, 10 draws)         0.00    3.79    1.12    1.65
+topic(sport-vs-food)  RECEIVER own direction (oracle)                    1.00    0.93    4.35    8.26
+topic(sport-vs-food)  transfer: anchor coordinates                       0.31    0.93    1.25    2.50
+topic(sport-vs-food)  transfer: ridge map                                0.22    0.93    0.02    0.29
+topic(sport-vs-food)  wrong axis via anchors                             0.01    0.93    0.84    0.84
+topic(sport-vs-food)  wrong axis via ridge                               0.03    0.93    0.84    2.05
+topic(sport-vs-food)  random direction (mean |effect|, 10 draws)         0.00    0.93    0.67    1.55
+[  264s] done, saved results.csv

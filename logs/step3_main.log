@@ -1,0 +1,55 @@
+=== phase donor Tue Dec 22 19:04:33 IST 2026
+=== phase donor exit 0 Tue Dec 22 19:29:59 IST 2026
+=== phase receiver Tue Dec 22 19:29:59 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:30:10 IST 2026
+=== phase report Tue Dec 22 19:30:10 IST 2026
+=== phase report exit 1 Tue Dec 22 19:30:12 IST 2026
+=== phase donor Tue Dec 22 19:35:45 IST 2026
+=== phase donor exit 143 Tue Dec 22 19:35:49 IST 2026
+=== stopping chain: donor failed
+=== phase donor attempt 1 Tue Dec 22 19:38:12 IST 2026
+=== phase donor exit 143 Tue Dec 22 19:38:16 IST 2026
+=== phase donor attempt 2 Tue Dec 22 19:38:21 IST 2026
+=== phase donor exit 0 Tue Dec 22 19:38:27 IST 2026
+=== phase receiver attempt 1 Tue Dec 22 19:38:27 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:38:32 IST 2026
+=== phase receiver attempt 2 Tue Dec 22 19:38:37 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:38:47 IST 2026
+=== phase receiver attempt 3 Tue Dec 22 19:38:52 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:39:03 IST 2026
+=== phase receiver attempt 4 Tue Dec 22 19:39:08 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:39:18 IST 2026
+=== phase receiver attempt 5 Tue Dec 22 19:39:23 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:39:34 IST 2026
+=== phase receiver attempt 6 Tue Dec 22 19:39:39 IST 2026
+=== phase receiver exit 143 Tue Dec 22 19:39:49 IST 2026
+=== phase receiver attempt 7 Tue Dec 22 19:39:54 IST 2026
+=== watchdog swap rule paused Tue Dec 22 20:38:22 IST 2026
+=== watchdog restored Tue Dec 22 20:40:46 IST 2026
+=== watchdog swap rule paused Tue Dec 22 20:41:06 IST 2026
+=== phase donor attempt 1 Tue Dec 22 20:41:06 IST 2026
+=== phase donor exit 0 Tue Dec 22 20:41:14 IST 2026
+=== phase receiver attempt 1 Tue Dec 22 20:41:14 IST 2026
+=== phase receiver exit 158 Tue Dec 22 20:59:48 IST 2026
+=== stopping chain: receiver failed (158)
+=== watchdog restored Tue Dec 22 20:59:48 IST 2026
+=== watchdog swap rule paused Tue Dec 22 21:00:26 IST 2026
+=== phase donor attempt 1 Tue Dec 22 21:00:26 IST 2026
+=== phase donor exit 0 Tue Dec 22 21:00:56 IST 2026
+=== phase receiver attempt 1 Tue Dec 22 21:00:56 IST 2026
+=== watchdog restored Tue Dec 22 21:05:20 IST 2026
+=== watchdog restored Tue Dec 22 21:05:20 IST 2026
+=== watchdog swap rule paused Tue Dec 22 21:05:44 IST 2026
+=== phase donor attempt 1 Tue Dec 22 21:05:44 IST 2026
+=== phase donor exit 0 Tue Dec 22 21:06:14 IST 2026
+=== phase receiver attempt 1 Tue Dec 22 21:06:14 IST 2026
+=== watchdog restored Tue Dec 22 21:09:29 IST 2026
+=== watchdog restored Tue Dec 22 21:09:29 IST 2026
+=== watchdog swap rule paused Tue Dec 22 21:09:39 IST 2026
+=== phase donor attempt 1 Tue Dec 22 21:09:39 IST 2026
+=== phase donor exit 0 Tue Dec 22 21:10:09 IST 2026
+=== phase receiver attempt 1 Tue Dec 22 21:10:09 IST 2026
+=== phase receiver exit 0 Tue Dec 22 22:22:02 IST 2026
+=== phase report attempt 1 Tue Dec 22 22:22:02 IST 2026
+=== phase report exit 0 Tue Dec 22 22:22:33 IST 2026
+=== watchdog restored Tue Dec 22 22:22:33 IST 2026

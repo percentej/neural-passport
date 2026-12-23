@@ -1,0 +1,11 @@
+{
+ "model": "smollm17",
+ "ref": "cpu bfloat16",
+ "test": "mps bfloat16",
+ "argmax_agreement": 1.0,
+ "max_abs_logprob_diff": 0.1099703311920166,
+ "backward_finite": true,
+ "sec_ref": 276.5,
+ "sec_mps": 13.9,
+ "PASS": true
+}

@@ -1,0 +1,81 @@
+{
+ "receiver untouched": {},
+ "oracle LoRA true labels @128B": {
+  "n_items": 13,
+  "bytes": 126,
+  "final_loss": 3.523956547724083e-05
+ },
+ "distill LoRA donor answers @128B": {
+  "n_items": 13,
+  "bytes": 126,
+  "final_loss": 3.523956547724083e-05
+ },
+ "wrong-skill donor answers @128B": {
+  "n_items": 13,
+  "bytes": 126,
+  "final_loss": 2.8407579520717263e-05
+ },
+ "random labels @128B": {
+  "n_items": 13,
+  "bytes": 126,
+  "final_loss": 9.055631380761042e-05
+ },
+ "oracle LoRA true labels @512B": {
+  "n_items": 53,
+  "bytes": 512,
+  "final_loss": 0.00012881569273304194
+ },
+ "distill LoRA donor answers @512B": {
+  "n_items": 53,
+  "bytes": 512,
+  "final_loss": 0.00037665324634872377
+ },
+ "wrong-skill donor answers @512B": {
+  "n_items": 53,
+  "bytes": 512,
+  "final_loss": 0.00020725255308207124
+ },
+ "random labels @512B": {
+  "n_items": 53,
+  "bytes": 512,
+  "final_loss": 0.0011563771404325962
+ },
+ "oracle LoRA true labels @2048B": {
+  "n_items": 160,
+  "bytes": 1535,
+  "final_loss": 2.195614251832012e-05
+ },
+ "distill LoRA donor answers @2048B": {
+  "n_items": 160,
+  "bytes": 1535,
+  "final_loss": 0.00012702139792963862
+ },
+ "wrong-skill donor answers @2048B": {
+  "n_items": 160,
+  "bytes": 1535,
+  "final_loss": 0.03245749697089195
+ },
+ "random labels @2048B": {
+  "n_items": 160,
+  "bytes": 1535,
+  "final_loss": 1.2561203241348267
+ },
+ "receiver own soft prompt (true labels, full pool)": {
+  "n_items": 160,
+  "final_loss": 0.0822417363524437
+ },
+ "transfer: soft prompt via ridge map": {},
+ "transfer: soft prompt via anchor coords": {},
+ "wrong-skill donor: soft prompt via ridge map": {},
+ "wrong-skill donor: soft prompt via anchor coords": {},
+ "random soft prompt (norm-matched, 5 draws)": {
+  "per_draw_acc": [
+   0.2403846153846154,
+   0.21153846153846154,
+   0.24519230769230768,
+   0.3076923076923077,
+   0.2548076923076923
+  ]
+ },
+ "donor soft prompt, NO mapping (dims truncated/padded)": {}
+}
