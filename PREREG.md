@@ -125,6 +125,13 @@ transplant also moves a skill that depends on SPELLING.
   word-bootstrap 95% CI is above 0. Single test at 0.05, outside the other families. Seeds 3–5 cannot give a
   seed-level p below 0.125, so a pass here is reported as "passes at the word level, 3 seeds".
 
+## H8 outcome and an exploratory follow-up (logged 2026-12-24 ~04:20)
+
+H8 is UNTESTABLE as pre-registered: the Glim donor organ reached 0.500 at layer 23 and 0.531 at layer 22 (seed 3),
+below the 0.60 precondition. Exploratory follow-up, NOT a pre-registered test: the same pipeline with the
+precondition disabled (NP_MIN_ACC=0, organ at layer 23, output results/vocab_qwen_glim_explore/), to see whether
+the transplant carries the donor's partial skill. Reported only as exploration.
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,

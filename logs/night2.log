@@ -6,3 +6,164 @@
 [   177s]    grow step 150: loss 0.002
 [   219s] layer 23 seed 6 donor true organ: test acc 0.981 (untouched 0.245), ordinary-text ratio 0.0033
 [   220s]    grow step 0: loss 1.677
+[   258s]    grow step 50: loss 0.020
+[   291s]    grow step 100: loss 0.001
+[   326s]    grow step 150: loss 0.001
+[   369s] layer 23 seed 6 donor wrong organ: test acc 0.957 (untouched 0.245), ordinary-text ratio 0.0038
+[   386s]    grow step 0: loss 1.712
+[   420s]    grow step 50: loss 0.002
+[   455s]    grow step 100: loss 0.002
+[   490s]    grow step 150: loss 0.002
+[   534s] layer 23 seed 7 donor true organ: test acc 0.981 (untouched 0.245), ordinary-text ratio 0.0034
+[   535s]    grow step 0: loss 1.753
+[   570s]    grow step 50: loss 0.015
+[   605s]    grow step 100: loss 0.003
+[   640s]    grow step 150: loss 0.003
+[   683s] layer 23 seed 7 donor wrong organ: test acc 0.981 (untouched 0.245), ordinary-text ratio 0.0038
+[   700s]    grow step 0: loss 1.497
+[   734s]    grow step 50: loss 0.233
+[   768s]    grow step 100: loss 0.026
+[   800s]    grow step 150: loss 0.002
+[   845s] layer 23 seed 8 donor true organ: test acc 0.986 (untouched 0.260), ordinary-text ratio 0.0037
+[   846s]    grow step 0: loss 1.513
+[   880s]    grow step 50: loss 0.045
+[   914s]    grow step 100: loss 0.002
+[   949s]    grow step 150: loss 0.003
+[   992s] layer 23 seed 8 donor wrong organ: test acc 0.981 (untouched 0.260), ordinary-text ratio 0.0039
+[  1009s]    grow step 0: loss 1.800
+[  1043s]    grow step 50: loss 0.038
+[  1078s]    grow step 100: loss 0.002
+[  1113s]    grow step 150: loss 0.001
+[  1157s] layer 23 seed 9 donor true organ: test acc 0.962 (untouched 0.245), ordinary-text ratio 0.0032
+[  1158s]    grow step 0: loss 1.822
+[  1193s]    grow step 50: loss 0.027
+[  1227s]    grow step 100: loss 0.002
+[  1262s]    grow step 150: loss 0.002
+[  1306s] layer 23 seed 9 donor wrong organ: test acc 0.952 (untouched 0.245), ordinary-text ratio 0.0041
+[  1322s]    grow step 0: loss 1.505
+[  1357s]    grow step 50: loss 0.063
+[  1391s]    grow step 100: loss 0.001
+[  1423s]    grow step 150: loss 0.001
+[  1470s] layer 23 seed 10 donor true organ: test acc 0.966 (untouched 0.250), ordinary-text ratio 0.0033
+[  1470s]    grow step 0: loss 1.741
+[  1505s]    grow step 50: loss 0.034
+[  1539s]    grow step 100: loss 0.002
+[  1575s]    grow step 150: loss 0.001
+[  1619s] layer 23 seed 10 donor wrong organ: test acc 0.962 (untouched 0.250), ordinary-text ratio 0.0033
+[  1635s]    grow step 0: loss 1.862
+[  1669s]    grow step 50: loss 0.023
+[  1704s]    grow step 100: loss 0.004
+[  1739s]    grow step 150: loss 0.000
+[  1782s] layer 23 seed 11 donor true organ: test acc 0.966 (untouched 0.245), ordinary-text ratio 0.0033
+[  1783s]    grow step 0: loss 1.757
+[  1817s]    grow step 50: loss 0.027
+[  1852s]    grow step 100: loss 0.004
+[  1886s]    grow step 150: loss 0.002
+[  1929s] layer 23 seed 11 donor wrong organ: test acc 0.962 (untouched 0.245), ordinary-text ratio 0.0031
+[  1963s] donor done: layer 23 of 24
+=== H6 donor OK Thu Dec 24 04:02:09 IST 2026
+=== H6 receiver try 1 Thu Dec 24 04:02:09 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:10,  4.10it/s]Loading weights:  48%|████▊     | 138/290 [00:00<00:00, 499.86it/s]Loading weights:  74%|███████▍  | 216/290 [00:00<00:00, 474.79it/s]Loading weights:  96%|█████████▌| 279/290 [00:00<00:00, 439.95it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 399.27it/s]
+[    33s] maps: {'shared_vocab': 49149, 'vocab_map_R2': 0.2694683074951172, 'k': 1.3584647509033354, 'receiver_layer': 31, 'donor_layer': 23, 'R2_plain_heldout': 0.5569305419921875, 'R2_task_heldout': 0.5235443554574177}
+[    41s] seed 6: untouched 0.370
+[    56s] seed 6 transfer: α=1 test 1.000 (damage +0.033); α*=1.11 test 1.000
+[    71s] seed 6 wrong-skill organ: α=1 test 0.000 (damage +0.029); α*=1.54 test 0.005
+[    86s] seed 6 random organ #0: α=1 test 0.288 (damage +0.009); α*=1.42 test 0.269
+[   102s] seed 6 random organ #1: α=1 test 0.361 (damage +0.019); α*=1.39 test 0.356
+[   118s] seed 6 random organ #2: α=1 test 0.202 (damage +0.015); α*=1.48 test 0.120
+[   134s] seed 6 random organ #3: α=1 test 0.312 (damage +0.009); α*=1.12 test 0.293
+[   150s] seed 6 random organ #4: α=1 test 0.337 (damage +0.006); α*=1.38 test 0.298
+[   165s] seed 6 no translation (truncated/padded copy): α=1 test 0.322 (damage +0.007); α*=2.63 test 0.260
+[   169s] seed 7: untouched 0.356
+[   184s] seed 7 transfer: α=1 test 0.990 (damage +0.016); α*=0.744 test 0.986
+[   199s] seed 7 wrong-skill organ: α=1 test 0.000 (damage +0.015); α*=1.33 test 0.000
+[   215s] seed 7 random organ #0: α=1 test 0.274 (damage +0.007); α*=1.46 test 0.240
+[   230s] seed 7 random organ #1: α=1 test 0.115 (damage +0.006); α*=1.6 test 0.077
+[   245s] seed 7 random organ #2: α=1 test 0.341 (damage +0.008); α*=1.49 test 0.332
+[   261s] seed 7 random organ #3: α=1 test 0.284 (damage +0.006); α*=1.46 test 0.250
+[   276s] seed 7 random organ #4: α=1 test 0.322 (damage +0.012); α*=1.38 test 0.308
+[   292s] seed 7 no translation (truncated/padded copy): α=1 test 0.332 (damage +0.005); α*=5.17 test 0.139
+[   296s] seed 8: untouched 0.120
+[   311s] seed 8 transfer: α=1 test 0.986 (damage +0.023); α*=1.14 test 0.986
+[   327s] seed 8 wrong-skill organ: α=1 test 0.019 (damage +0.026); α*=1.26 test 0.019
+[   342s] seed 8 random organ #0: α=1 test 0.240 (damage +0.007); α*=1.6 test 0.226
+[   357s] seed 8 random organ #1: α=1 test 0.125 (damage -0.007); α*=1.36 test 0.130
+[   373s] seed 8 random organ #2: α=1 test 0.168 (damage +0.003); α*=1.34 test 0.173
+[   388s] seed 8 random organ #3: α=1 test 0.159 (damage +0.003); α*=1.63 test 0.183
+[   404s] seed 8 random organ #4: α=1 test 0.163 (damage +0.008); α*=1.67 test 0.168
+[   420s] seed 8 no translation (truncated/padded copy): α=1 test 0.183 (damage +0.014); α*=2.81 test 0.245
+[   423s] seed 9: untouched 0.221
+[   439s] seed 9 transfer: α=1 test 0.986 (damage +0.006); α*=1.17 test 0.986
+[   454s] seed 9 wrong-skill organ: α=1 test 0.005 (damage +0.022); α*=1.33 test 0.005
+[   470s] seed 9 random organ #0: α=1 test 0.173 (damage +0.005); α*=1.17 test 0.159
+[   485s] seed 9 random organ #1: α=1 test 0.125 (damage +0.005); α*=1.21 test 0.111
+[   500s] seed 9 random organ #2: α=1 test 0.144 (damage +0.006); α*=1.38 test 0.130
+[   516s] seed 9 random organ #3: α=1 test 0.361 (damage +0.002); α*=1.43 test 0.389
+[   531s] seed 9 random organ #4: α=1 test 0.144 (damage +0.018); α*=1.16 test 0.188
+[   547s] seed 9 no translation (truncated/padded copy): α=1 test 0.101 (damage +0.011); α*=2.37 test 0.082
+[   551s] seed 10: untouched 0.154
+[   566s] seed 10 transfer: α=1 test 0.995 (damage +0.023); α*=0.868 test 0.995
+[   581s] seed 10 wrong-skill organ: α=1 test 0.000 (damage +0.012); α*=1.24 test 0.000
+[   597s] seed 10 random organ #0: α=1 test 0.240 (damage +0.014); α*=1.49 test 0.260
+[   612s] seed 10 random organ #1: α=1 test 0.264 (damage +0.012); α*=1.34 test 0.298
+[   627s] seed 10 random organ #2: α=1 test 0.197 (damage +0.013); α*=1.34 test 0.216
+[   643s] seed 10 random organ #3: α=1 test 0.192 (damage +0.003); α*=1.13 test 0.192
+[   658s] seed 10 random organ #4: α=1 test 0.380 (damage +0.009); α*=1.27 test 0.389
+[   673s] seed 10 no translation (truncated/padded copy): α=1 test 0.168 (damage +0.015); α*=2.84 test 0.231
+[   677s] seed 11: untouched 0.077
+[   693s] seed 11 transfer: α=1 test 0.942 (damage +0.024); α*=0.79 test 0.938
+[   708s] seed 11 wrong-skill organ: α=1 test 0.000 (damage +0.024); α*=1 test 0.000
+[   724s] seed 11 random organ #0: α=1 test 0.062 (damage +0.005); α*=1.54 test 0.034
+[   739s] seed 11 random organ #1: α=1 test 0.154 (damage +0.012); α*=0.806 test 0.135
+[   755s] seed 11 random organ #2: α=1 test 0.096 (damage +0.007); α*=1.44 test 0.111
+[   770s] seed 11 random organ #3: α=1 test 0.154 (damage +0.004); α*=1.41 test 0.192
+[   786s] seed 11 random organ #4: α=1 test 0.091 (damage +0.001); α*=1.56 test 0.106
+[   801s] seed 11 no translation (truncated/padded copy): α=1 test 0.038 (damage +0.010); α*=2.56 test 0.087
+=== H6 receiver OK Thu Dec 24 04:15:33 IST 2026
+=== H6 report try 1 Thu Dec 24 04:15:33 IST 2026
+# Vocabulary-anchored transplant (smollm17 → SmolLM2-360M), seeds [6, 7, 8, 9, 10, 11]
+
+Auto-generated by `NP_DONOR=smollm17 python vocab_test.py report`. Pre-registration: PREREG.md (H3 same family, H4 cross family).
+
+Maps: shared_vocab 49149, vocab_map_R2 0.269, k 1.358, receiver_layer 31, donor_layer 23, R2_plain_heldout 0.557, R2_task_heldout 0.524
+
+Donor organs (test accuracy inside the donor): seed 6: untouched 0.245, true 0.981, wrong 0.957 (own rule); seed 7: untouched 0.245, true 0.981, wrong 0.981 (own rule); seed 8: untouched 0.260, true 0.986, wrong 0.981 (own rule); seed 9: untouched 0.245, true 0.962, wrong 0.952 (own rule); seed 10: untouched 0.250, true 0.966, wrong 0.962 (own rule); seed 11: untouched 0.245, true 0.966, wrong 0.962 (own rule)
+
+## PRIMARY: α = 1
+
+| arm | s6 | s7 | s8 | s9 | s10 | s11 | mean |
+|---|---|---|---|---|---|---|---|
+| receiver untouched | 0.370 | 0.356 | 0.120 | 0.221 | 0.154 | 0.077 | 0.216 |
+| transfer | 1.000 | 0.990 | 0.986 | 0.986 | 0.995 | 0.942 | 0.983 |
+| wrong-skill organ | 0.000 | 0.000 | 0.019 | 0.005 | 0.000 | 0.000 | 0.004 |
+| random (mean of 5) | 0.300 | 0.267 | 0.171 | 0.189 | 0.255 | 0.112 | 0.216 |
+| no translation (truncated/padded copy) | 0.322 | 0.332 | 0.183 | 0.101 | 0.168 | 0.038 | 0.191 |
+
+transfer vs untouched +0.767 [+0.744, +0.790] p=0.0000; wrong-skill +0.979 [+0.970, +0.987] p=0.0000; random +0.767 [+0.749, +0.785] p=0.0000; no translation +0.792 [+0.771, +0.814] p=0.0000
+→ **rule PASSED**, hypothesis p (max of four) = 0.0000
+
+## SECONDARY: label-free dose α* (H2 rule)
+
+| arm | s6 | s7 | s8 | s9 | s10 | s11 | mean |
+|---|---|---|---|---|---|---|---|
+| receiver untouched | 0.370 | 0.356 | 0.120 | 0.221 | 0.154 | 0.077 | 0.216 |
+| transfer | 1.000 | 0.986 | 0.986 | 0.986 | 0.995 | 0.938 | 0.982 |
+| wrong-skill organ | 0.005 | 0.000 | 0.019 | 0.005 | 0.000 | 0.000 | 0.005 |
+| random (mean of 5) | 0.267 | 0.241 | 0.176 | 0.195 | 0.271 | 0.115 | 0.211 |
+| no translation (truncated/padded copy) | 0.260 | 0.139 | 0.245 | 0.082 | 0.231 | 0.087 | 0.174 |
+
+transfer vs untouched +0.765 [+0.742, +0.788] p=0.0000; wrong-skill +0.977 [+0.968, +0.985] p=0.0000; random +0.770 [+0.754, +0.787] p=0.0000; no translation +0.808 [+0.787, +0.829] p=0.0000
+→ **rule PASSED**, hypothesis p (max of four) = 0.0000
+
+=== H6 report OK Thu Dec 24 04:15:35 IST 2026
+=== H7 donor try 1 Thu Dec 24 04:15:35 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7934.12it/s]
+[    16s]    grow step 0: loss 2.904
+[    23s]    grow step 50: loss 0.382
+[    30s]    grow step 100: loss 0.035
+[    38s]    grow step 150: loss 0.018
+[    48s] layer 23 seed 6 donor true organ: test acc 0.966 (untouched 0.250), ordinary-text ratio 0.0161
+[    48s]    grow step 0: loss 2.625
+[    56s]    grow step 50: loss 0.823
+[    65s]    grow step 100: loss 0.075
+[    74s]    grow step 150: loss 0.021

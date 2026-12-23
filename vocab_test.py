@@ -33,6 +33,7 @@ OUT = os.path.join(ROOT, "results", f"vocab_{DONOR}" + TAG + ("_smoke" if SMOKE 
 EXP1 = os.path.join(ROOT, "results", "exp1")
 ALPHAS, N_RANDOM, RANK, BOOT, MIN_ACC = [0.25, 0.5, 1, 2, 4], 5, 8, 2000, 0.60
 if LIGHT: ALPHAS = [1]
+if os.environ.get("NP_MIN_ACC"): MIN_ACC = float(os.environ["NP_MIN_ACC"])   # exploratory override only (H8 follow-up)
 if SMOKE: SEEDS, ALPHAS, N_RANDOM, MIN_ACC = SEEDS[:1], [1], 1, 0.0
 FT.STEPS = 3 if SMOKE else FT.STEPS
 TW = [w for w, _ in ST.TEST]

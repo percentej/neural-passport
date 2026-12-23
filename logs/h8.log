@@ -1,2 +1,48 @@
 === donor try 1 Thu Dec 24 03:32:50 IST 2026
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:37,  1.83it/s]Loading weights:  80%|████████  | 233/290 [00:00<00:00, 481.85it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 387.64it/s]
+[   103s]    grow step 0: loss 2.643
+[   146s]    grow step 50: loss 1.091
+[   189s]    grow step 100: loss 0.454
+[   232s]    grow step 150: loss 0.120
+[   287s] layer 23 seed 3 donor true organ: test acc 0.500 (untouched 0.250), ordinary-text ratio 0.0175
+[   287s] PRECONDITION FAILED at layer 23
+[   378s]    grow step 0: loss 2.643
+[   423s]    grow step 50: loss 1.252
+[   468s]    grow step 100: loss 1.047
+[   512s]    grow step 150: loss 0.171
+[   569s] layer 22 seed 3 donor true organ: test acc 0.531 (untouched 0.250), ordinary-text ratio 0.0102
+[   569s] PRECONDITION FAILED at layer 22
+H: untestable, precondition failed at both layers
+=== donor exited 1 Thu Dec 24 03:42:20 IST 2026
+=== donor try 2 Thu Dec 24 03:42:50 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<03:50,  1.25it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 358.10it/s]
+[   103s]    grow step 0: loss 2.643
+[   148s]    grow step 50: loss 1.091
+[   194s]    grow step 100: loss 0.454
+[   240s]    grow step 150: loss 0.120
+[   293s] layer 23 seed 3 donor true organ: test acc 0.500 (untouched 0.250), ordinary-text ratio 0.0175
+[   293s] PRECONDITION FAILED at layer 23
+[   385s]    grow step 0: loss 2.643
+[   432s]    grow step 50: loss 1.252
+[   480s]    grow step 100: loss 1.047
+[   524s]    grow step 150: loss 0.171
+[   579s] layer 22 seed 3 donor true organ: test acc 0.531 (untouched 0.250), ordinary-text ratio 0.0102
+[   579s] PRECONDITION FAILED at layer 22
+H: untestable, precondition failed at both layers
+=== donor exited 1 Thu Dec 24 03:52:31 IST 2026
+=== donor try 3 Thu Dec 24 03:53:01 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:33,  1.06it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 279.03it/s]
+[    99s]    grow step 0: loss 2.643
+[   146s]    grow step 50: loss 1.091
+[   192s]    grow step 100: loss 0.454
+[   234s]    grow step 150: loss 0.120
+[   287s] layer 23 seed 3 donor true organ: test acc 0.500 (untouched 0.250), ordinary-text ratio 0.0175
+[   287s] PRECONDITION FAILED at layer 23
+[   382s]    grow step 0: loss 2.643
+[   427s]    grow step 50: loss 1.252
+[   474s]    grow step 100: loss 1.047
+[   524s]    grow step 150: loss 0.171
+[   586s] layer 22 seed 3 donor true organ: test acc 0.531 (untouched 0.250), ordinary-text ratio 0.0102
+[   586s] PRECONDITION FAILED at layer 22
+H: untestable, precondition failed at both layers
+=== donor exited 1 Thu Dec 24 04:02:51 IST 2026
