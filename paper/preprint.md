@@ -196,6 +196,13 @@ acc(T, wrong)]. DiD was +0.346, +0.048 and +0.111 in seeds 3–5 (mean +0.168, w
 i.e. each organ carries some of *its own* rule into the receiver. With three seeds the smallest attainable seed-level
 p is 0.125, so we pre-registered a new test on six fresh seeds (H5, Section 5.10) before running it.
 
+*Label-free dose (H2).* Setting each moved organ's strength so that its relative output size in the receiver matches
+the donor's (computed on unlabelled pool prompts) gave α* = 3.2–4.1 for the true organ, 2.8–3.5 for the wrong-rule
+organ, 1.35–1.58 for random organs and 11–18 for the untranslated copy. At α*, transfer scored 0.438 against 0.351
+(wrong-skill), 0.362 (random), 0.258 (no translation) and 0.377 (untouched); all four CIs were above zero (H2
+**passed**, p = 0.012). H2 uses the same mid-layer organs as H1, so the same caveat about the rule-independent push
+applies.
+
 ## 5.8 Transplanting at the output interface (H3, same family, seeds 3–5)
 
 Motivated by the diagnostic, H3 places the organ after the **last** decoder layer of both models, where its output
