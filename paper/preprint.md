@@ -256,6 +256,23 @@ fitted on ordinary text only, 0.958 with the task-anchored map). The task-anchor
 built from words of the four categories; the ordinary-text-only map, which uses no task data at all, still transfers
 most of the skill (0.764 vs 0.34–0.38 for the controls).
 
+## 5.10 Confirmation on six fresh seeds (H5–H7, seeds 6–11)
+
+Because three seeds cannot give a seed-level p below 0.125, we pre-registered a second family of tests on six new
+seeds (new rules and splits) after seeing H1–H4, with seed-level exact sign-flip tests (smallest attainable p = 1/64)
+and Holm correction across the family (`results/FAMILY2_RESULTS.md`).
+
+| seeds 6–11 | untouched | **transplant** | wrong-rule organ | random (5) | no translation | seeds transfer > random | seeds DiD > 0 |
+|---|---|---|---|---|---|---|---|
+| H6, same family, last layer | 0.216 | **0.983** (0.942–1.000) | 0.004 | 0.216 | 0.191 | 6/6 | 6/6 |
+| H7, cross family, last layer | 0.216 | **0.933** (0.846–0.981) | 0.006 | 0.198 | 0.240 | 6/6 | 6/6 |
+
+Both pass every component of their rule (all four word-level CIs above +0.69; both sign-flip p = 0.0156) and are
+confirmed under Holm (thresholds 0.0167 and 0.025). The difference-in-differences is close to its maximum of 2
+(+1.94 and +1.84): the moved true-rule organ answers by the true rule and the moved wrong-rule organ by the wrong rule.
+
+H5_PLACEHOLDER
+
 MORE_RESULTS_PLACEHOLDER
 
 # 6 Discussion

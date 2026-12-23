@@ -1,2 +1,26 @@
 === donor Thu Dec 24 04:16:57 IST 2026
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 220/290 [00:00<00:00, 2155.81it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2263.10it/s]
+[   115s]    grow step 0: loss 2.643
+[   170s]    grow step 50: loss 1.091
+[   221s]    grow step 100: loss 0.454
+[   273s]    grow step 150: loss 0.120
+[   337s] layer 23 seed 3 donor true organ: test acc 0.500 (untouched 0.250), ordinary-text ratio 0.0175
+[   338s]    grow step 0: loss 2.788
+[   391s]    grow step 50: loss 1.252
+[   443s]    grow step 100: loss 0.524
+[   498s]    grow step 150: loss 0.073
+[   571s] layer 23 seed 3 donor wrong organ: test acc 0.505 (untouched 0.250), ordinary-text ratio 0.0171
+[   596s]    grow step 0: loss 2.011
+[   656s]    grow step 50: loss 0.980
+[   716s]    grow step 100: loss 0.410
+[   777s]    grow step 150: loss 0.103
+[   849s] layer 23 seed 4 donor true organ: test acc 0.505 (untouched 0.250), ordinary-text ratio 0.0164
+[   850s]    grow step 0: loss 3.589
+[   910s]    grow step 50: loss 1.118
+[   972s]    grow step 100: loss 0.380
+[  1031s]    grow step 150: loss 0.075
+[  1105s] layer 23 seed 4 donor wrong organ: test acc 0.531 (untouched 0.250), ordinary-text ratio 0.0140
+[  1128s]    grow step 0: loss 2.845
+[  1188s]    grow step 50: loss 1.207
+[  1248s]    grow step 100: loss 0.394
+[  1280s]    grow step 150: loss 0.095

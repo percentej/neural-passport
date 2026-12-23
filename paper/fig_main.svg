@@ -1,28 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" font-family="Helvetica, Arial" font-size="11">
-<rect width="800" height="380" fill="white"/>
-<line x1="60" x2="790" y1="310" y2="310" stroke="#e5e5e5"/><text x="54" y="314" text-anchor="end">0.00</text>
-<line x1="60" x2="790" y1="242.5" y2="242.5" stroke="#e5e5e5"/><text x="54" y="246.5" text-anchor="end">0.25</text>
-<line x1="60" x2="790" y1="175.0" y2="175.0" stroke="#e5e5e5"/><text x="54" y="179.0" text-anchor="end">0.50</text>
-<line x1="60" x2="790" y1="107.5" y2="107.5" stroke="#e5e5e5"/><text x="54" y="111.5" text-anchor="end">0.75</text>
-<line x1="60" x2="790" y1="40" y2="40" stroke="#e5e5e5"/><text x="54" y="44" text-anchor="end">1.00</text>
-<line x1="60" x2="790" y1="242.5" y2="242.5" stroke="#555" stroke-dasharray="4 3"/><text x="788" y="238.5" text-anchor="end" fill="#555">chance</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" font-family="Helvetica, Arial" font-size="11">
+<rect width="1200" height="380" fill="white"/>
+<line x1="60" x2="1190" y1="310" y2="310" stroke="#e5e5e5"/><text x="54" y="314" text-anchor="end">0.00</text>
+<line x1="60" x2="1190" y1="242.5" y2="242.5" stroke="#e5e5e5"/><text x="54" y="246.5" text-anchor="end">0.25</text>
+<line x1="60" x2="1190" y1="175.0" y2="175.0" stroke="#e5e5e5"/><text x="54" y="179.0" text-anchor="end">0.50</text>
+<line x1="60" x2="1190" y1="107.5" y2="107.5" stroke="#e5e5e5"/><text x="54" y="111.5" text-anchor="end">0.75</text>
+<line x1="60" x2="1190" y1="40" y2="40" stroke="#e5e5e5"/><text x="54" y="44" text-anchor="end">1.00</text>
+<line x1="60" x2="1190" y1="242.5" y2="242.5" stroke="#555" stroke-dasharray="4 3"/><text x="1188" y="238.5" text-anchor="end" fill="#555">chance</text>
 <text x="16" y="175.0" transform="rotate(-90 16 175.0)" text-anchor="middle">test accuracy (208 words)</text>
-<rect x="80" y="253.31730769230768" width="18" height="56.68269230769232" fill="#9aa5b1"><title>untouched: 0.210</title></rect>
-<rect x="100" y="253.75" width="18" height="56.25" fill="#d4a017"><title>transfer: 0.208</title></rect>
-<rect x="120" y="246.8269230769231" width="18" height="63.173076923076906" fill="#c0504d"><title>wrong-skill: 0.234</title></rect>
-<rect x="140" y="247.0" width="18" height="63.0" fill="#5b7fb5"><title>random: 0.233</title></rect>
-<rect x="160" y="248.125" width="18" height="61.875" fill="#7f7f7f"><title>copy: 0.229</title></rect>
-<rect x="180" y="43.89423076923079" width="18" height="266.1057692307692" fill="#2e9e6e"><title>grown: 0.986</title></rect>
-<text x="140" y="328" text-anchor="middle">Cross family</text>
-<text x="140" y="341" text-anchor="middle">(exp 2, s0-2)</text>
-<rect x="230" y="253.31730769230768" width="18" height="56.68269230769232" fill="#9aa5b1"><title>untouched: 0.210</title></rect>
-<rect x="250" y="242.5" width="18" height="67.5" fill="#d4a017"><title>transfer: 0.250</title></rect>
-<rect x="270" y="274.9519230769231" width="18" height="35.048076923076906" fill="#c0504d"><title>wrong-skill: 0.130</title></rect>
-<rect x="290" y="251.9326923076923" width="18" height="58.06730769230771" fill="#5b7fb5"><title>random: 0.215</title></rect>
-<rect x="310" y="257.6442307692308" width="18" height="52.355769230769226" fill="#7f7f7f"><title>copy: 0.194</title></rect>
-<rect x="330" y="43.028846153846175" width="18" height="266.9711538461538" fill="#2e9e6e"><title>grown: 0.989</title></rect>
-<text x="290" y="328" text-anchor="middle">Same family</text>
-<text x="290" y="341" text-anchor="middle">(exp 3, s0-2)</text>
+<rect x="90" y="253.31730769230768" width="18" height="56.68269230769232" fill="#9aa5b1"><title>untouched: 0.210</title></rect>
+<rect x="110" y="253.75" width="18" height="56.25" fill="#d4a017"><title>transfer: 0.208</title></rect>
+<rect x="130" y="246.8269230769231" width="18" height="63.173076923076906" fill="#c0504d"><title>wrong-skill: 0.234</title></rect>
+<rect x="150" y="247.0" width="18" height="63.0" fill="#5b7fb5"><title>random: 0.233</title></rect>
+<rect x="170" y="248.125" width="18" height="61.875" fill="#7f7f7f"><title>copy: 0.229</title></rect>
+<rect x="190" y="43.89423076923079" width="18" height="266.1057692307692" fill="#2e9e6e"><title>grown: 0.986</title></rect>
+<text x="150" y="328" text-anchor="middle">Cross family, mid layer</text>
+<text x="150" y="341" text-anchor="middle">(exp 2, s0-2)</text>
+<rect x="270" y="253.31730769230768" width="18" height="56.68269230769232" fill="#9aa5b1"><title>untouched: 0.210</title></rect>
+<rect x="290" y="242.5" width="18" height="67.5" fill="#d4a017"><title>transfer: 0.250</title></rect>
+<rect x="310" y="274.9519230769231" width="18" height="35.048076923076906" fill="#c0504d"><title>wrong-skill: 0.130</title></rect>
+<rect x="330" y="251.9326923076923" width="18" height="58.06730769230771" fill="#5b7fb5"><title>random: 0.215</title></rect>
+<rect x="350" y="257.6442307692308" width="18" height="52.355769230769226" fill="#7f7f7f"><title>copy: 0.194</title></rect>
+<rect x="370" y="43.028846153846175" width="18" height="266.9711538461538" fill="#2e9e6e"><title>grown: 0.989</title></rect>
+<text x="330" y="328" text-anchor="middle">Same family, mid layer</text>
+<text x="330" y="341" text-anchor="middle">(exp 3, s0-2)</text>
+<rect x="450" y="208.3173076923077" width="18" height="101.68269230769229" fill="#9aa5b1"><title>untouched: 0.377</title></rect>
+<rect x="470" y="181.0576923076923" width="18" height="128.9423076923077" fill="#d4a017"><title>transfer: 0.478</title></rect>
+<rect x="490" y="213.07692307692307" width="18" height="96.92307692307693" fill="#c0504d"><title>wrong-skill: 0.359</title></rect>
+<rect x="510" y="210.22115384615384" width="18" height="99.77884615384616" fill="#5b7fb5"><title>random: 0.370</title></rect>
+<rect x="530" y="202.69230769230765" width="18" height="107.30769230769235" fill="#7f7f7f"><title>copy: 0.397</title></rect>
+<rect x="550" y="40.86538461538461" width="18" height="269.13461538461536" fill="#2e9e6e"><title>grown: 0.997</title></rect>
+<text x="510" y="328" text-anchor="middle">Same family, mid layer</text>
+<text x="510" y="341" text-anchor="middle">(H1, s3-5)</text>
+<rect x="630" y="208.3173076923077" width="18" height="101.68269230769229" fill="#9aa5b1"><title>untouched: 0.377</title></rect>
+<rect x="650" y="43.02884615384611" width="18" height="266.97115384615387" fill="#d4a017"><title>transfer: 0.989</title></rect>
+<rect x="670" y="306.97115384615387" width="18" height="3.028846153846132" fill="#c0504d"><title>wrong-skill: 0.011</title></rect>
+<rect x="690" y="209.52884615384616" width="18" height="100.47115384615384" fill="#5b7fb5"><title>random: 0.372</title></rect>
+<rect x="710" y="212.21153846153845" width="18" height="97.78846153846155" fill="#7f7f7f"><title>copy: 0.362</title></rect>
+<rect x="730" y="41.29807692307689" width="18" height="268.7019230769231" fill="#2e9e6e"><title>grown: 0.995</title></rect>
+<text x="690" y="328" text-anchor="middle">Same family, last layer</text>
+<text x="690" y="341" text-anchor="middle">(H3, s3-5)</text>
+<rect x="810" y="208.3173076923077" width="18" height="101.68269230769229" fill="#9aa5b1"><title>untouched: 0.377</title></rect>
+<rect x="830" y="51.249999999999986" width="18" height="258.75" fill="#d4a017"><title>transfer: 0.958</title></rect>
+<rect x="850" y="298.3173076923077" width="18" height="11.68269230769232" fill="#c0504d"><title>wrong-skill: 0.043</title></rect>
+<rect x="870" y="219.22115384615387" width="18" height="90.77884615384613" fill="#5b7fb5"><title>random: 0.336</title></rect>
+<rect x="890" y="213.07692307692307" width="18" height="96.92307692307693" fill="#7f7f7f"><title>copy: 0.359</title></rect>
+<rect x="910" y="41.29807692307689" width="18" height="268.7019230769231" fill="#2e9e6e"><title>grown: 0.995</title></rect>
+<text x="870" y="328" text-anchor="middle">Cross family, last layer</text>
+<text x="870" y="341" text-anchor="middle">(H4, s3-5)</text>
+<rect x="990" y="251.58653846153845" width="18" height="58.41346153846155" fill="#9aa5b1"><title>untouched: 0.216</title></rect>
+<rect x="1010" y="44.54326923076921" width="18" height="265.4567307692308" fill="#d4a017"><title>transfer: 0.983</title></rect>
+<rect x="1030" y="308.9182692307692" width="18" height="1.0817307692307736" fill="#c0504d"><title>wrong-skill: 0.004</title></rect>
+<rect x="1050" y="251.7596153846154" width="18" height="58.24038461538461" fill="#5b7fb5"><title>random: 0.216</title></rect>
+<rect x="1070" y="258.50961538461536" width="18" height="51.49038461538464" fill="#7f7f7f"><title>copy: 0.191</title></rect>
+<text x="1050" y="328" text-anchor="middle">Same family, last layer</text>
+<text x="1050" y="341" text-anchor="middle">(H6, s6-11)</text>
 <rect x="70" y="10" width="10" height="10" fill="#9aa5b1"/><text x="84" y="19">untouched</text>
 <rect x="190" y="10" width="10" height="10" fill="#d4a017"/><text x="204" y="19">transfer</text>
 <rect x="310" y="10" width="10" height="10" fill="#c0504d"/><text x="324" y="19">wrong-skill</text>

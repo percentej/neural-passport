@@ -26,18 +26,20 @@ def groups():
         if all(os.path.exists(f) for f in fs):
             G.append((label, {k: mean_arm(fs, n) for k, n in names.items()}))
     base = {"untouched": "untouched", "transfer": "transfer", "wrong-skill": "wrong-skill organ", "random": "random"}
-    add("Cross family\n(exp 2, s0-2)", "exp2", [0, 1, 2], {**base, "copy": "no translation (padded copy)", "grown": "receiver-grown organ, 64 own labels"})
-    add("Same family\n(exp 3, s0-2)", "exp3_smollm17", [0, 1, 2], {**base, "copy": "no translation (truncated copy)", "grown": "receiver-grown organ, 64 own labels"})
-    add("Same family\n(H1, s3-5)", "exp3_smollm17_repl", [3, 4, 5], {**base, "copy": "no translation (truncated copy)", "grown": "receiver-grown organ, 64 own labels"})
+    add("Cross family, mid layer\n(exp 2, s0-2)", "exp2", [0, 1, 2], {**base, "copy": "no translation (padded copy)", "grown": "receiver-grown organ, 64 own labels"})
+    add("Same family, mid layer\n(exp 3, s0-2)", "exp3_smollm17", [0, 1, 2], {**base, "copy": "no translation (truncated copy)", "grown": "receiver-grown organ, 64 own labels"})
+    add("Same family, mid layer\n(H1, s3-5)", "exp3_smollm17_repl", [3, 4, 5], {**base, "copy": "no translation (truncated copy)", "grown": "receiver-grown organ, 64 own labels"})
     v = {**base, "copy": "no translation (truncated/padded copy)", "grown": "reference: receiver-grown organ, 64 own labels"}
-    add("Same family, vocab\n(H3, s3-5)", "vocab_smollm17", [3, 4, 5], v)
-    add("Cross family, vocab\n(H4, s3-5)", "vocab_qwen", [3, 4, 5], v)
+    add("Same family, last layer\n(H3, s3-5)", "vocab_smollm17", [3, 4, 5], v)
+    add("Cross family, last layer\n(H4, s3-5)", "vocab_qwen", [3, 4, 5], v)
+    add("Same family, last layer\n(H6, s6-11)", "vocab_smollm17_h6", [6, 7, 8, 9, 10, 11], v)
+    add("Cross family, last layer\n(H7, s6-11)", "vocab_qwen_h7", [6, 7, 8, 9, 10, 11], v)
     return G
 
 
 def fig_main():
     G = groups(); keys = ["untouched", "transfer", "wrong-skill", "random", "copy", "grown"]
-    W, H, ml, mb, mt = max(120 + 150 * len(G), 800), 380, 60, 70, 40; ph = H - mb - mt; bw = 18
+    W, H, ml, mb, mt = max(120 + 180 * len(G), 800), 380, 60, 70, 40; ph = H - mb - mt; bw = 18
     y = lambda v: mt + ph * (1 - v)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="Helvetica, Arial" font-size="11">',
          f'<rect width="{W}" height="{H}" fill="white"/>']
@@ -46,7 +48,7 @@ def fig_main():
     s.append(f'<line x1="{ml}" x2="{W-10}" y1="{y(0.25)}" y2="{y(0.25)}" stroke="#555" stroke-dasharray="4 3"/><text x="{W-12}" y="{y(0.25)-4}" text-anchor="end" fill="#555">chance</text>')
     s.append(f'<text x="16" y="{mt+ph/2}" transform="rotate(-90 16 {mt+ph/2})" text-anchor="middle">test accuracy (208 words)</text>')
     for gi, (lab, vals) in enumerate(G):
-        x0 = ml + 20 + gi * 150
+        x0 = ml + 30 + gi * 180
         for ki, k in enumerate(keys):
             v = vals.get(k)
             if v is None: continue
