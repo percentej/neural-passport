@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" font-family="Helvetica, Arial" font-size="11">
+<rect width="760" height="300" fill="white"/>
+<text x="195.0" y="20" text-anchor="middle" font-weight="bold">Cross family (exp 2) (3 seeds)</text>
+<line x1="50" x2="340" y1="250.0" y2="250.0" stroke="#e5e5e5"/><text x="44" y="254.0" text-anchor="end">0.0</text>
+<line x1="50" x2="340" y1="180.0" y2="180.0" stroke="#e5e5e5"/><text x="44" y="184.0" text-anchor="end">0.2</text>
+<line x1="50" x2="340" y1="109.99999999999999" y2="109.99999999999999" stroke="#e5e5e5"/><text x="44" y="113.99999999999999" text-anchor="end">0.4</text>
+<line x1="50" x2="340" y1="40.0" y2="40.0" stroke="#e5e5e5"/><text x="44" y="44.0" text-anchor="end">0.6</text>
+<text x="50.0" y="266" text-anchor="middle">α=0.25</text>
+<text x="122.5" y="266" text-anchor="middle">α=0.5</text>
+<text x="195.0" y="266" text-anchor="middle">α=1</text>
+<text x="267.5" y="266" text-anchor="middle">α=2</text>
+<text x="340.0" y="266" text-anchor="middle">α=4</text>
+<polyline points="50.0,175.40064102564102 122.5,175.96153846153845 195.0,177.08333333333331 267.5,168.10897435897436 340.0,159.69551282051282" fill="none" stroke="#d4a017" stroke-width="2"/>
+<circle cx="50.0" cy="175.40064102564102" r="3" fill="#d4a017"><title>transfer α=0.25: 0.213</title></circle>
+<circle cx="122.5" cy="175.96153846153845" r="3" fill="#d4a017"><title>transfer α=0.5: 0.212</title></circle>
+<circle cx="195.0" cy="177.08333333333331" r="3" fill="#d4a017"><title>transfer α=1: 0.208</title></circle>
+<circle cx="267.5" cy="168.10897435897436" r="3" fill="#d4a017"><title>transfer α=2: 0.234</title></circle>
+<circle cx="340.0" cy="159.69551282051282" r="3" fill="#d4a017"><title>transfer α=4: 0.258</title></circle>
+<polyline points="50.0,172.59615384615384 122.5,168.6698717948718 195.0,168.10897435897436 267.5,179.88782051282047 340.0,186.61858974358972" fill="none" stroke="#c0504d" stroke-width="2"/>
+<circle cx="50.0" cy="172.59615384615384" r="3" fill="#c0504d"><title>wrong-skill organ α=0.25: 0.221</title></circle>
+<circle cx="122.5" cy="168.6698717948718" r="3" fill="#c0504d"><title>wrong-skill organ α=0.5: 0.232</title></circle>
+<circle cx="195.0" cy="168.10897435897436" r="3" fill="#c0504d"><title>wrong-skill organ α=1: 0.234</title></circle>
+<circle cx="267.5" cy="179.88782051282047" r="3" fill="#c0504d"><title>wrong-skill organ α=2: 0.200</title></circle>
+<circle cx="340.0" cy="186.61858974358972" r="3" fill="#c0504d"><title>wrong-skill organ α=4: 0.181</title></circle>
+<polyline points="50.0,174.7275641025641 122.5,172.37179487179486 195.0,168.33333333333334 267.5,162.83653846153845 340.0,159.80769230769232" fill="none" stroke="#5b7fb5" stroke-width="2"/>
+<circle cx="50.0" cy="174.7275641025641" r="3" fill="#5b7fb5"><title>random α=0.25: 0.215</title></circle>
+<circle cx="122.5" cy="172.37179487179486" r="3" fill="#5b7fb5"><title>random α=0.5: 0.222</title></circle>
+<circle cx="195.0" cy="168.33333333333334" r="3" fill="#5b7fb5"><title>random α=1: 0.233</title></circle>
+<circle cx="267.5" cy="162.83653846153845" r="3" fill="#5b7fb5"><title>random α=2: 0.249</title></circle>
+<circle cx="340.0" cy="159.80769230769232" r="3" fill="#5b7fb5"><title>random α=4: 0.258</title></circle>
+<text x="555.0" y="20" text-anchor="middle" font-weight="bold">Same family (exp 3 + H1, s0-5) (3 seeds)</text>
+<line x1="410" x2="700" y1="250.0" y2="250.0" stroke="#e5e5e5"/><text x="404" y="254.0" text-anchor="end">0.0</text>
+<line x1="410" x2="700" y1="180.0" y2="180.0" stroke="#e5e5e5"/><text x="404" y="184.0" text-anchor="end">0.2</text>
+<line x1="410" x2="700" y1="109.99999999999999" y2="109.99999999999999" stroke="#e5e5e5"/><text x="404" y="113.99999999999999" text-anchor="end">0.4</text>
+<line x1="410" x2="700" y1="40.0" y2="40.0" stroke="#e5e5e5"/><text x="404" y="44.0" text-anchor="end">0.6</text>
+<text x="410.0" y="266" text-anchor="middle">α=0.25</text>
+<text x="482.5" y="266" text-anchor="middle">α=0.5</text>
+<text x="555.0" y="266" text-anchor="middle">α=1</text>
+<text x="627.5" y="266" text-anchor="middle">α=2</text>
+<text x="700.0" y="266" text-anchor="middle">α=4</text>
+<polyline points="410.0,177.64423076923075 482.5,179.88782051282047 555.0,162.5 627.5,147.91666666666666 700.0,139.50320512820514" fill="none" stroke="#d4a017" stroke-width="2"/>
+<circle cx="410.0" cy="177.64423076923075" r="3" fill="#d4a017"><title>transfer α=0.25: 0.207</title></circle>
+<circle cx="482.5" cy="179.88782051282047" r="3" fill="#d4a017"><title>transfer α=0.5: 0.200</title></circle>
+<circle cx="555.0" cy="162.5" r="3" fill="#d4a017"><title>transfer α=1: 0.250</title></circle>
+<circle cx="627.5" cy="147.91666666666666" r="3" fill="#d4a017"><title>transfer α=2: 0.292</title></circle>
+<circle cx="700.0" cy="139.50320512820514" r="3" fill="#d4a017"><title>transfer α=4: 0.316</title></circle>
+<polyline points="410.0,170.35256410256412 482.5,183.81410256410257 555.0,204.56730769230768 627.5,190.5448717948718 700.0,183.25320512820514" fill="none" stroke="#c0504d" stroke-width="2"/>
+<circle cx="410.0" cy="170.35256410256412" r="3" fill="#c0504d"><title>wrong-skill organ α=0.25: 0.228</title></circle>
+<circle cx="482.5" cy="183.81410256410257" r="3" fill="#c0504d"><title>wrong-skill organ α=0.5: 0.189</title></circle>
+<circle cx="555.0" cy="204.56730769230768" r="3" fill="#c0504d"><title>wrong-skill organ α=1: 0.130</title></circle>
+<circle cx="627.5" cy="190.5448717948718" r="3" fill="#c0504d"><title>wrong-skill organ α=2: 0.170</title></circle>
+<circle cx="700.0" cy="183.25320512820514" r="3" fill="#c0504d"><title>wrong-skill organ α=4: 0.191</title></circle>
+<polyline points="410.0,175.62499999999997 482.5,176.07371794871793 555.0,174.7275641025641 627.5,172.70833333333331 700.0,164.51923076923075" fill="none" stroke="#5b7fb5" stroke-width="2"/>
+<circle cx="410.0" cy="175.62499999999997" r="3" fill="#5b7fb5"><title>random α=0.25: 0.212</title></circle>
+<circle cx="482.5" cy="176.07371794871793" r="3" fill="#5b7fb5"><title>random α=0.5: 0.211</title></circle>
+<circle cx="555.0" cy="174.7275641025641" r="3" fill="#5b7fb5"><title>random α=1: 0.215</title></circle>
+<circle cx="627.5" cy="172.70833333333331" r="3" fill="#5b7fb5"><title>random α=2: 0.221</title></circle>
+<circle cx="700.0" cy="164.51923076923075" r="3" fill="#5b7fb5"><title>random α=4: 0.244</title></circle>
+<rect x="60" y="278" width="10" height="10" fill="#d4a017"/><text x="74" y="287">transfer</text>
+<rect x="210" y="278" width="10" height="10" fill="#c0504d"/><text x="224" y="287">wrong-skill organ</text>
+<rect x="360" y="278" width="10" height="10" fill="#5b7fb5"/><text x="374" y="287">random organs (mean of 5)</text>
+</svg>

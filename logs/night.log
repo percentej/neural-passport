@@ -1,0 +1,13 @@
+=== H1 donor (resume) try 1 Thu Dec 24 01:37:25 IST 2026
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 8018.51it/s]
+[     3s] donor smollm17: 24 layers, hidden 2048, dtype torch.bfloat16, device mps; organ layer 14
+[    51s] donor corpus states (12000, 2048)
+[    51s] seed 3 donor organs exist, skipping
+[    51s] seed 4 donor organs exist, skipping
+[    51s] seed 5 donor organs exist, skipping
+=== H1 donor (resume) OK Thu Dec 24 01:38:18 IST 2026
+=== H1 receiver try 1 Thu Dec 24 01:38:18 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:08,  4.23it/s]Loading weights:  44%|████▍     | 129/290 [00:00<00:00, 477.84it/s]Loading weights:  70%|██████▉   | 202/290 [00:00<00:00, 439.41it/s]Loading weights:  90%|████████▉ | 260/290 [00:00<00:00, 470.52it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 429.36it/s]
+[     2s] receiver device mps
+[    21s] donor layer 14 -> receiver layer 19: held-out R2 0.592
+[    25s]    grow step 0: loss 1.671
