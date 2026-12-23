@@ -385,3 +385,48 @@ transfer vs untouched +0.587 [+0.546, +0.628] p=0.0000; wrong-skill +0.917 [+0.8
 [   134s] dose seed 4 random organ #1: α*=2.22 test 0.409 (damage +0.137)
 [   139s] dose seed 4 random organ #2: α*=1.28 test 0.385 (damage +0.042)
 [   145s] dose seed 4 random organ #3: α*=1.65 test 0.279 (damage +0.091)
+[   151s] dose seed 4 random organ #4: α*=0.99 test 0.322 (damage +0.005)
+[   157s] dose seed 4 no translation (truncated copy): α*=11.4 test 0.250 (damage +1.452)
+[   165s] dose seed 5 transfer: α*=3.35 test 0.385 (damage +0.470)
+[   172s] dose seed 5 transfer, trimmed (5% channels): α*=3.39 test 0.447 (damage +0.082)
+[   179s] dose seed 5 wrong-skill organ: α*=2.78 test 0.447 (damage +0.246)
+[   186s] dose seed 5 random organ #0: α*=1.71 test 0.385 (damage +0.047)
+[   193s] dose seed 5 random organ #1: α*=1.17 test 0.462 (damage +0.052)
+[   199s] dose seed 5 random organ #2: α*=1.54 test 0.428 (damage +0.147)
+[   206s] dose seed 5 random organ #3: α*=1.13 test 0.490 (damage +0.019)
+[   213s] dose seed 5 random organ #4: α*=1.18 test 0.476 (damage +0.021)
+[   220s] dose seed 5 no translation (truncated copy): α*=12.9 test 0.269 (damage +1.329)
+=== H2 dose, seeds 3-5 OK Thu Dec 24 03:25:12 IST 2026
+=== H2 dose, seeds 0-2 try 1 Thu Dec 24 03:25:12 IST 2026
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 7421.32it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:19,  3.65it/s]Loading weights:  44%|████▍     | 129/290 [00:00<00:00, 427.59it/s]Loading weights:  69%|██████▊   | 199/290 [00:00<00:00, 469.98it/s]Loading weights:  90%|█████████ | 262/290 [00:00<00:00, 462.44it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 414.13it/s]
+[    42s] rebuilt translator: layer 19, held-out R2 0.5922 (receiver phase: 0.5922)
+[    55s] dose seed 0 transfer: α*=2.85 test 0.298 (damage +0.357)
+[    62s] dose seed 0 transfer, trimmed (5% channels): α*=3.01 test 0.149 (damage +0.107)
+[    69s] dose seed 0 wrong-skill organ: α*=3.33 test 0.245 (damage +0.395)
+[    76s] dose seed 0 random organ #0: α*=1.52 test 0.106 (damage +0.077)
+[    83s] dose seed 0 random organ #1: α*=0.918 test 0.139 (damage +0.014)
+[    90s] dose seed 0 random organ #2: α*=1.56 test 0.135 (damage +0.075)
+[    96s] dose seed 0 random organ #3: α*=1.48 test 0.130 (damage +0.081)
+[   103s] dose seed 0 random organ #4: α*=2.01 test 0.231 (damage +0.103)
+[   110s] dose seed 0 no translation (truncated copy): α*=10.2 test 0.269 (damage +1.720)
+[   119s] dose seed 1 transfer: α*=3.75 test 0.269 (damage +0.721)
+[   125s] dose seed 1 transfer, trimmed (5% channels): α*=3.9 test 0.250 (damage +0.165)
+[   132s] dose seed 1 wrong-skill organ: α*=3.99 test 0.101 (damage +0.644)
+[   138s] dose seed 1 random organ #0: α*=1.14 test 0.250 (damage +0.042)
+[   145s] dose seed 1 random organ #1: α*=1.39 test 0.168 (damage +0.043)
+[   151s] dose seed 1 random organ #2: α*=1.73 test 0.144 (damage +0.061)
+[   158s] dose seed 1 random organ #3: α*=2.05 test 0.264 (damage +0.125)
+[   164s] dose seed 1 random organ #4: α*=0.712 test 0.178 (damage +0.021)
+[   171s] dose seed 1 no translation (truncated copy): α*=89.8 test 0.361 (damage +7.775)
+[   179s] dose seed 2 transfer: α*=3.11 test 0.303 (damage +0.175)
+[   186s] dose seed 2 transfer, trimmed (5% channels): α*=3.3 test 0.433 (damage +0.025)
+[   192s] dose seed 2 wrong-skill organ: α*=3.22 test 0.221 (damage +0.674)
+[   199s] dose seed 2 random organ #0: α*=1.25 test 0.327 (damage +0.023)
+[   206s] dose seed 2 random organ #1: α*=1.76 test 0.255 (damage +0.033)
+[   212s] dose seed 2 random organ #2: α*=1.56 test 0.341 (damage +0.051)
+[   219s] dose seed 2 random organ #3: α*=1.31 test 0.288 (damage +0.024)
+[   225s] dose seed 2 random organ #4: α*=1.41 test 0.279 (damage +0.017)
+[   232s] dose seed 2 no translation (truncated copy): α*=11 test 0.250 (damage +0.674)
+=== H2 dose, seeds 0-2 OK Thu Dec 24 03:29:07 IST 2026
+=== queue done Thu Dec 24 03:29:07 IST 2026

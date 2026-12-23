@@ -1,0 +1,6 @@
+=== H6 donor try 1 Thu Dec 24 03:29:24 IST 2026
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 8307.59it/s]
+[    70s]    grow step 0: loss 1.791
+[   108s]    grow step 50: loss 0.062
+[   143s]    grow step 100: loss 0.003
+[   177s]    grow step 150: loss 0.002
