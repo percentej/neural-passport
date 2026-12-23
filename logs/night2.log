@@ -362,3 +362,4 @@ seed-level: transfer > random in 6/6 (sign-flip p 0.0156); DiD > 0 in 6/6 (sign-
 Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6226.99it/s]
 [     5s] donor smollm17: 24 layers, hidden 2048, dtype torch.bfloat16, device mps; organ layer 14
 [    62s] donor corpus states (12000, 2048)
+[    73s]    grow step 0: loss 1.791

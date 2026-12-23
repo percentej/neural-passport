@@ -46,12 +46,15 @@ non-specific push would give**. We fix the success rule, the controls and the st
 report every outcome. Our contributions are:
 
 1. A controlled benchmark for parameter-level skill transfer, with a skill that is provably absent in both models and
-   four controls that separate *skill content* from *generic perturbation*.
-2. Negative results across model families for four training-free transfer mechanisms (Sections 5.1–5.3).
-3. A read-side / write-side diagnostic that localises the failure to the organ's output (Section 5.4).
-4. A same-family comparison, a pre-registered replication on fresh seeds, a label-free dose rule and a
-   vocabulary-anchored write-side translator (Sections 5.5–5.8).
-5. A cost comparison against simply teaching the receiver (Section 5.9).
+   controls that separate *skill content* from *generic perturbation*, including a wrong-rule organ and a
+   difference-in-differences test that random controls cannot replace (Sections 3–4, 5.7).
+2. Negative results across model families for four training-free mechanisms acting in the middle of the network:
+   steering vectors, soft prompts, switched weight edits and transported organs (Sections 5.1–5.4), and a diagnostic
+   that localises the failure to the organ's write side (Section 5.5).
+3. A positive result: an organ placed at the output interface and translated with a task-anchored read map transfers
+   the rule within and across model families, confirmed on six fresh pre-registered seeds (Sections 5.8–5.10).
+4. A cost comparison against simply teaching the receiver, and a documented limit: a spelling-based skill that the
+   donor could not hold at the output interface (Sections 5.11–5.12).
 
 # 2 Related work
 

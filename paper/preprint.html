@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="author" content="Tej Gokani" />
+  <title>Can a Skill Be Transplanted Between Language Models Without Training the Receiver? Pre-registered Tests Within and Across Model Families</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Can a Skill Be Transplanted Between Language Models
+Without Training the Receiver? Pre-registered Tests Within and Across
+Model Families</h1>
+<p class="author">Tej Gokani</p>
+<p class="date">Draft, December 2026</p>
+</header>
+<h1 id="abstract">Abstract</h1>
+<p>We ask whether a skill learned by one language model can be moved
+into another model as a compact block of numbers (an “organ”), with no
+training of the receiver. The skill is a made-up rule that maps a word’s
+semantic category to one of four letters, so neither model knows it in
+advance. A rank-8 residual adapter is grown in a donor (95–99% accuracy
+inside the donor) and transported in closed form into SmolLM2-360M;
+every transfer is compared with four controls fixed in advance (no
+organ, an organ trained on a wrong rule, norm-matched random organs, the
+untranslated donor matrix). Organs, steering vectors, soft prompts and
+switched weight edits placed in the <strong>middle</strong> of the
+network did not transfer across families (Qwen2.5-0.5B → SmolLM2-360M):
+every arm was indistinguishable from the controls, and a diagnostic
+localised the failure to the organ’s write side. Within one family
+(SmolLM2-1.7B → SmolLM2-360M) a mid-layer organ passed a pre-registered
+replication, but exploratory analysis shows that much of that gain is a
+rule-independent push shared by all trained organs. Placing the organ
+after the <strong>last</strong> decoder layer, where its output feeds
+only the language-model head, and translating its read side with a map
+fitted on unlabelled task prompts, changed the picture: the receiver
+answered by the transplanted rule on 98.3% (same family) and 93.3%
+(across families) of held-out words in six fresh, pre-registered seeds
+(untouched, random-organ and untranslated controls 19–24%; exact
+seed-level p = 1/64 each, Holm-confirmed), and a transplanted wrong-rule
+organ made the receiver follow the wrong rule just as faithfully. The
+transplant raises the receiver’s loss on held-out ordinary text by only
+0.006–0.07 nats per token (an organ grown in the receiver itself:
+0.13–0.19). A second, spelling-based skill could not be grown in the
+donor at the last layer, so it remains untested.
+COST_ABSTRACT_PLACEHOLDER All hypotheses, success rules and deviations
+were committed to version control before the corresponding runs, and
+every result, including all negative ones, is reported.</p>
+<h1 id="introduction">1 Introduction</h1>
+<p>Large language models acquire many capabilities at once. A practical
+question is whether one capability, for example a body of domain
+knowledge, can be lifted out of a larger model and placed into a smaller
+one <em>as parameters</em>, without retraining the smaller model. If
+this worked it would allow modular, auditable capability transfer
+between models that were trained independently.</p>
+<p>Recent work makes this plausible in pieces. Activation-space
+interventions such as steering vectors can be mapped between models
+(Oozeer et al., 2025); task vectors can be transported across
+architectures of different width without training (THESEUS, 2026); a
+refusal behaviour has been written into the weights of models from other
+families as a switched edit (CRT, 2026). Other work warns that knowledge
+is not stored in separable units: subject knowledge appears to have no
+dedicated neurons (“Decodable but not detachable”, 2026), and naive
+injection of foreign parameters can act as “poison” (LaTen, 2025).</p>
+<p>We test the idea in its simplest honest form. We pick a skill that
+neither model has, grow it in the donor as a small, separable organ,
+move the organ with training-free maps, and ask whether the receiver
+gains the skill <strong>beyond what any non-specific push would
+give</strong>. We fix the success rule, the controls and the statistics
+before each run, and we report every outcome. Our contributions are:</p>
+<ol type="1">
+<li>A controlled benchmark for parameter-level skill transfer, with a
+skill that is provably absent in both models and four controls that
+separate <em>skill content</em> from <em>generic perturbation</em>.</li>
+<li>Negative results across model families for four training-free
+transfer mechanisms (Sections 5.1–5.3).</li>
+<li>A read-side / write-side diagnostic that localises the failure to
+the organ’s output (Section 5.4).</li>
+<li>A same-family comparison, a pre-registered replication on fresh
+seeds, a label-free dose rule and a vocabulary-anchored write-side
+translator (Sections 5.5–5.8).</li>
+<li>A cost comparison against simply teaching the receiver (Section
+5.9).</li>
+</ol>
+<h1 id="related-work">2 Related work</h1>
+<p><strong>Locating capabilities.</strong> “Decodable but not
+detachable” (2026) found no neurons specific to subjects such as biology
+or law, while languages and code do have dedicated units. ACT (2026)
+localises an ability to under 5% of channels when two models share a
+base model. Seeking Neural Nuggets (2024) extracts task-relevant
+parameter blocks within one family. Knowledge Offloading (KOFF, 2026)
+trains a model so that domain knowledge moves into removable modules;
+our organs follow the same “grow it separately” idea at a much smaller
+scale.</p>
+<p><strong>Translating between representation spaces.</strong> Relative
+representations (Moschella et al., 2023) describe states by similarity
+to anchors. Orthogonal Procrustes maps (Schönemann, 1966) are a standard
+baseline; CRT (2026) reports that their quality depends strongly on the
+number of anchors. Oozeer et al. (2025) learn autoencoder maps between
+models and transfer interventions such as backdoor removal and refusal.
+MATCHA (2026) learns many-to-many layer correspondences, and the
+Universal Activation Interface (2026) trains per-model adapters into a
+shared space that includes SmolLM2 and Qwen. Model stitching (Lenc &amp;
+Vedaldi, 2015; Bansal et al., 2021) studies when one network’s layer can
+feed another’s.</p>
+<p><strong>Installing transferred parameters.</strong> THESEUS (2026)
+transports task vectors across widths by matching their function; our
+organ transport uses the same form. CRT (2026) installs a switched
+rank-one edit for refusal across families. Transport and Merge (2026)
+aligns neurons between a large and a small model and merges weights,
+followed by light fine-tuning. LaTen (2025) names “neural
+incompatibility”; SemAlign (2025) uses vocabulary anchors to translate
+representations, and inspired our write-side map. PORT (2026) attaches a
+small plug-in model rather than pasting parameters.</p>
+<p><strong>Honest evaluation.</strong> An audit of cross-model residual
+transfer (2026) shows that a transferred vector can change an answer
+merely by being a push in some direction; a matched control with equal
+strength removes much of the apparent effect. Our wrong-skill and
+norm-matched random organs serve the same purpose.</p>
+<p><strong>Knowledge distillation</strong> (Hinton et al., 2015)
+transfers behaviour through outputs rather than parameters; we use it as
+the reference that any parameter transplant should beat on cost.</p>
+<h1 id="task-and-models">3 Task and models</h1>
+<p><strong>Models.</strong> Donors: Qwen2.5-0.5B-Instruct (24 layers,
+width 896) and SmolLM2-1.7B-Instruct (24 layers, width 2048). Receiver:
+SmolLM2-360M-Instruct (32 layers, width 960). SmolLM2-1.7B and
+SmolLM2-360M share one tokenizer.</p>
+<p><strong>The Zorb rule.</strong> Prompt:
+<code>Every word has a Zorb class: A, B, C or D.\nWord: &lt;w&gt;\nZorb class:</code>.
+A word’s class is determined by its category (animal, food, country,
+occupation) through a permutation of the four letters that is different
+for each seed; a “wrong” rule is a derangement of it. The answer is read
+as the argmax over the four letter tokens; chance is 0.25. There are 208
+fixed test words (52 per category); per seed, 64 other words teach the
+donor and 160 further words form a pool that is used only for label-free
+statistics or, where stated, for label-based baselines. Neither model
+knows the rule: untouched accuracy is 0.13–0.30 for the receiver (it
+prefers A or B) and 0.25 for the donors.</p>
+<h1 id="method">4 Method</h1>
+<p><strong>Growing the organ.</strong> In the donor we train a rank-8
+residual adapter after one decoder layer, h ← h + α (h W), W = AᵀBᵀ, on
+the 64 donor items for 200 steps, with all donor weights frozen and a
+penalty that keeps the organ’s output small on ordinary text. A donor
+precondition (organ accuracy ≥ 0.60 inside the donor) is checked before
+any transfer.</p>
+<p><strong>Transporting it.</strong> With an affine map between the
+donor and receiver residual spaces, the organ is moved in closed form.
+For the Procrustes map y ≈ s (x − μ_d) R + μ_r, the THESEUS-style
+transported organ is W_r = Rᵀ W R and c = s μ_d W R − μ_r Rᵀ W R
+(Sections 5.5–5.6). The vocabulary-anchored variant (Section 5.8) uses a
+separate read map P (receiver → donor, from a task-anchored Procrustes
+fit without labels) and write map Q (donor → receiver, a least-squares
+fit between the two models’ unembedding matrices over shared tokens):
+W_r = P W Q, c = (μ_d − μ_r P) W Q.</p>
+<p><strong>Controls (identical treatment).</strong> (i) untouched
+receiver; (ii) wrong-skill organ: grown on the deranged rule and moved
+with the same map; (iii) random organs: five rank-8 matrices with the
+true organ’s Frobenius norm, moved with the same map, averaged; (iv) no
+translation: the donor matrix truncated or zero-padded into the
+receiver. Reference: an organ of the same form grown directly in the
+receiver from its own labels.</p>
+<p><strong>Statistics.</strong> Paired bootstrap over the 208 test words
+(2000 resamples), each seed resampled with its own indices and seed
+means averaged. A transfer counts as successful only if it beats all
+four controls with 95% CIs above zero (intersection–union). For the
+overnight hypotheses H1–H4 we apply Holm–Bonferroni across hypotheses.
+All rules were written before the corresponding runs (script headers for
+experiments 1–3; PREREG.md, committed to git before the runs, for H1–H4
+and E5).</p>
+<h1 id="results">5 Results</h1>
+<p>All numbers below are copied from the result files named in each
+subsection; none is estimated.</p>
+<h2 id="steering-directions-across-families-exploration-no-seeds">5.1
+Steering directions across families (exploration, no seeds)</h2>
+<p>Mean-difference directions for sentiment and topic, mapped from
+Qwen2.5-0.5B layer 12 to SmolLM2-360M layer 16 with a 200-sentence ridge
+map or anchor coordinates, reached 18–25% of the receiver’s
+own-direction effect for sentiment, but a <em>topic</em> direction sent
+through the same ridge map moved sentiment by a similar amount with the
+opposite sign, and random directions reached up to 3.42 (vs 2.07–2.87
+for transfer at α = 2). Topic transfer was inside the random range. The
+pre-set criterion (beat wrong-axis and random clearly) was not met
+(<code>results/step1/</code>).</p>
+<h2 id="soft-prompts-versus-answer-distillation-3-seeds">5.2 Soft
+prompts versus answer distillation (3 seeds)</h2>
+<p>The donor learned the Zorb rule as an 8-token soft prompt (test
+accuracy 0.889 / 0.957 / 0.899). Mapped into the receiver with a ridge
+map or anchor coordinates, the prompt gave 0.221 and 0.252,
+indistinguishable from the wrong-skill prompt (0.213 / 0.264),
+norm-matched random prompts (0.229) and the unmapped, zero-padded prompt
+(0.288). Sending the donor’s <em>answers</em> instead, 512 bytes of
+text, and training a LoRA (Hu et al., 2021) on the receiver gave 0.942,
+against 0.974 for the same number of true labels and 0.038 for the
+wrong-skill donor’s answers (<code>results/step3/step3_table.md</code>).
+Output-level transfer works; parameter-level transfer of the prompt does
+not.</p>
+<h2
+id="switched-rank-one-weight-edits-across-families-experiment-1-3-seeds">5.3
+Switched rank-one weight edits across families (experiment 1, 3
+seeds)</h2>
+<p>Following CRT, we wrote per-category switched edits into the
+receiver, translated with a Procrustes map fitted on 12,000 matched
+positions of donor-written text (held-out R² 0.52–0.54, against −1.28 to
+−1.59 for a 200-sentence ridge map). At the label-free strength,
+transfer scored 0.202 vs 0.210 untouched and 0.271 for the wrong-skill
+edits: <strong>not met</strong>. Even installing the receiver’s
+<em>own</em> skill delta through the same mechanism reached only 0.438,
+so this installation route carries only part of the skill
+(<code>results/exp1/exp1_table.md</code>).</p>
+<h2 id="transported-organs-across-families-experiment-2-3-seeds">5.4
+Transported organs across families (experiment 2, 3 seeds)</h2>
+<p>The rank-8 organ after Qwen layer 14 reached 0.966 / 0.971 / 0.971
+inside the donor (untouched 0.250). Transported to receiver layer 22
+(held-out R² 0.519), at α = 1 it scored 0.208, against 0.210 untouched,
+0.234 wrong-skill, 0.233 random and 0.229 untranslated: <strong>not
+met</strong>, every difference within ±0.03. No strength in {0.25, …, 4}
+separated it from the controls (Figure 2, left). The same organ type
+grown in the receiver from 64 of its own labels reached 0.986
+(<code>results/exp2/exp2_table.md</code>). Both models can host the
+organ; the translation between them is what fails.</p>
+<h2 id="which-side-of-the-organ-breaks-diagnostic-3-seeds">5.5 Which
+side of the organ breaks? (diagnostic, 3 seeds)</h2>
+<p>We tested the two halves of the organ separately by adding its output
+at the answer position only (a limited test: even the donor’s own
+untranslated organ reaches only 0.409 this way). <strong>Read
+side</strong> (receiver states translated into the donor, donor organ
+applied there): a map fitted on ordinary text gave 0.285 = null, but a
+<em>task-anchored</em> map, fitted without labels on ordinary text plus
+Zorb prompts of the 224 non-test words, gave 0.404 against the 0.409
+reference: the read side can be translated. <strong>Write side</strong>
+(the donor organ’s output translated into the receiver): 0.252–0.258
+against wrong-skill 0.237–0.248 and random 0.240–0.243 with both maps,
+at every strength (<code>results/diag/diag_table.md</code>). The failure
+is localised to what the organ writes.</p>
+<h2 id="the-same-organ-within-one-family-experiment-3-seeds-02">5.6 The
+same organ within one family (experiment 3, seeds 0–2)</h2>
+<p>With SmolLM2-1.7B as donor (organ accuracy in the donor 0.990 / 0.981
+/ 0.952) and the identical protocol, the translator fit improved to R²
+0.592 and the transported organ scored 0.250 against 0.210 untouched,
+0.130 wrong-skill, 0.215 random and 0.194 untranslated. Three of the
+four comparisons had CIs above zero; transfer − random was +0.035, 95%
+CI [−0.002, +0.074]: <strong>not met</strong>, by 0.002
+(<code>results/exp3_smollm17/exp3_table.md</code>).</p>
+<h2 id="pre-registered-replication-on-fresh-seeds-h1-seeds-35">5.7
+Pre-registered replication on fresh seeds (H1, seeds 3–5)</h2>
+<p>Repeating experiment 3 exactly on three new seeds, each with a new
+rule and new data splits, the transported organ scored 0.478 against
+0.377 untouched, 0.359 wrong-skill, 0.370 random and 0.397 untranslated.
+All four differences were above zero (+0.101 [+0.064, +0.138], +0.118
+[+0.082, +0.157], +0.108 [+0.073, +0.144], +0.080 [+0.046, +0.115];
+one-sided p &lt; 0.001 each), so H1 <strong>passed its pre-registered
+rule and survives Holm correction</strong>
+(<code>results/NIGHT_RESULTS.md</code>). The receiver-grown reference
+reached 0.997.</p>
+<p>Two exploratory checks (not pre-registered;
+<code>explore_h1.py</code>) qualify this result substantially.</p>
+<p><em>Seed-level variation.</em> The gain came from seeds 4 and 5
+(transfer − random +0.262 and +0.129); in seed 3 the organ
+<em>lowered</em> accuracy (−0.066). The pre-registered bootstrap
+resamples test words, not training runs. Treating seeds as the unit,
+transfer beat random in 5 of the 6 same-family seeds (0–5), exact
+one-sided sign-flip p = 0.109.</p>
+<p><em>A rule-independent push.</em> The answer patterns show that every
+trained organ, once moved, pushes animal words to the letter C, whatever
+rule it was trained on: in seeds 3–5, 77 / 87 / 52% of animal answers
+were C for the true organ and 96 / 79 / 60% for the wrong-rule organ,
+against 4–15% for random organs and 10% untouched. In seeds 4 and 5 the
+true rule happens to map animals to C, which inflates the headline
+accuracy; in seed 3 it maps them to B, and the same push costs accuracy.
+Random organs cannot control for such a push because they were never
+trained on the task.</p>
+<p><em>Rule content beyond the shared push.</em> Comparing the moved
+true-rule organ T with the moved wrong-rule organ W on both rules
+cancels anything the two trained organs share: DiD = [acc(T, true) −
+acc(W, true)] + [acc(W, wrong) − acc(T, wrong)]. DiD was +0.346, +0.048
+and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107,
++0.224]), i.e. each organ carries some of <em>its own</em> rule into the
+receiver. With three seeds the smallest attainable seed-level p is
+0.125, so we pre-registered a new test on six fresh seeds (H5, Section
+5.10) before running it.</p>
+<p><em>Label-free dose (H2).</em> Setting each moved organ’s strength so
+that its relative output size in the receiver matches the donor’s
+(computed on unlabelled pool prompts) gave α* = 3.2–4.1 for the true
+organ, 2.8–3.5 for the wrong-rule organ, 1.35–1.58 for random organs and
+11–18 for the untranslated copy. At α*, transfer scored 0.438 against
+0.351 (wrong-skill), 0.362 (random), 0.258 (no translation) and 0.377
+(untouched); all four CIs were above zero (H2 <strong>passed</strong>, p
+= 0.012). H2 uses the same mid-layer organs as H1, so the same caveat
+about the rule-independent push applies.</p>
+<h2
+id="transplanting-at-the-output-interface-h3-same-family-seeds-35">5.8
+Transplanting at the output interface (H3, same family, seeds 3–5)</h2>
+<p>Motivated by the diagnostic, H3 places the organ after the
+<strong>last</strong> decoder layer of both models, where its output
+passes only through the final norm and the language-model head, and
+translates its two sides separately: the read side with the
+task-anchored map (no labels), the write side with a least-squares map
+between the two models’ (norm-scaled) unembedding matrices over their
+shared vocabulary (49,149 tokens; the map explains 27% of the variance
+of the donor’s unembedding). The organ again worked inside the donor at
+this layer (0.966 / 0.962 / 0.957).</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>arm (α = 1, mean of seeds 3–5)</th>
+<th>accuracy on the true rule</th>
+<th>accuracy on the wrong rule</th>
+<th>ordinary-text damage (nats/token)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>receiver untouched</td>
+<td>0.377</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>transplanted organ</strong></td>
+<td><strong>0.989</strong></td>
+<td>0.003</td>
+<td>+0.005 to +0.032</td>
+</tr>
+<tr>
+<td>transplanted wrong-rule organ</td>
+<td>0.011</td>
+<td><strong>0.981</strong></td>
+<td>+0.016 to +0.040</td>
+</tr>
+<tr>
+<td>random organs (mean of 5)</td>
+<td>0.372</td>
+<td>–</td>
+<td>+0.005 to +0.013 (draw #0)</td>
+</tr>
+<tr>
+<td>donor matrix, no translation</td>
+<td>0.362</td>
+<td>–</td>
+<td>+0.004 to +0.008</td>
+</tr>
+<tr>
+<td>ablation: plain read + vocabulary write</td>
+<td>0.921</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ablation: task read + Procrustes write</td>
+<td>0.987</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>reference: organ grown in the receiver from 64 labels</td>
+<td>0.995</td>
+<td>–</td>
+<td>+0.13 to +0.19</td>
+</tr>
+</tbody>
+</table>
+<p>The transplanted organ beat every control by more than 0.6 (all four
+CIs above +0.57; H3 <strong>passed</strong>, p &lt; 0.001,
+<code>results/vocab_smollm17/table.md</code>). The wrong-rule organ
+installs <em>its own</em> rule almost perfectly (0.98 on the wrong
+rule), so the receiver gains rule content, not a generic push. The organ
+is robust to its strength (0.90–0.995 for α from 0.25 to 4; the
+label-free α* = 1.09–1.35 gave 0.990) and damages ordinary text less
+than an organ the receiver grows itself. The ablations locate the cause:
+once the organ sits at the output interface, even the plain Procrustes
+write map works (0.987); a task-anchored read map adds a few points over
+a plain one (0.989 vs 0.921). Within one family the decisive factor is
+therefore <em>where</em> the organ is transplanted, not the vocabulary
+write map.</p>
+<h2
+id="across-families-at-the-output-interface-h4-qwen2.5-0.5b-smollm2-360m-seeds-35">5.9
+Across families at the output interface (H4, Qwen2.5-0.5B →
+SmolLM2-360M, seeds 3–5)</h2>
+<p>The same method across families, with the shared vocabulary defined
+as the 39,234 token strings present in both byte-level BPE vocabularies
+(the write map explains 40% of the variance of Qwen’s unembedding on
+them). The organ worked in the Qwen donor at its last layer (0.981 /
+0.976 / 0.957).</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>arm (mean of seeds 3–5)</th>
+<th>true rule, α = 1</th>
+<th>wrong rule, α = 1</th>
+<th>damage, α = 1</th>
+<th>true rule, label-free α*</th>
+<th>damage, α*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>receiver untouched</td>
+<td>0.377</td>
+<td>–</td>
+<td>–</td>
+<td>0.377</td>
+<td>–</td>
+</tr>
+<tr>
+<td><strong>transplanted organ</strong></td>
+<td><strong>0.958</strong></td>
+<td>0.029</td>
+<td>+0.05 to +0.09</td>
+<td><strong>0.963</strong> (α* 0.67–0.73)</td>
+<td>+0.017 to +0.045</td>
+</tr>
+<tr>
+<td>transplanted wrong-rule organ</td>
+<td>0.043</td>
+<td><strong>0.948</strong></td>
+<td>+0.05 to +0.08</td>
+<td>0.046</td>
+<td>–</td>
+</tr>
+<tr>
+<td>random organs (mean of 5)</td>
+<td>0.336</td>
+<td>–</td>
+<td>–</td>
+<td>0.303</td>
+<td>–</td>
+</tr>
+<tr>
+<td>donor matrix, no translation</td>
+<td>0.359</td>
+<td>–</td>
+<td>–</td>
+<td>0.306</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ablation: plain read + vocabulary write</td>
+<td>0.764</td>
+<td>–</td>
+<td>–</td>
+<td>0.761</td>
+<td>–</td>
+</tr>
+<tr>
+<td>ablation: task read + Procrustes write</td>
+<td>0.963</td>
+<td>–</td>
+<td>–</td>
+<td>0.963</td>
+<td>–</td>
+</tr>
+<tr>
+<td>reference: receiver-grown organ, 64 labels</td>
+<td>0.995</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+<td>–</td>
+</tr>
+</tbody>
+</table>
+<p>All four comparisons were far above zero (+0.58 to +0.92; H4
+<strong>passed</strong>, p &lt; 0.001,
+<code>results/vocab_qwen/table.md</code>). Across families the organ is
+more sensitive to strength than within one family: damage on ordinary
+text rises to +0.4–0.6 nats/token at α = 2 and +2.0–3.2 at α = 4, while
+accuracy stays above 0.90. The label-free dose rule (α* ≈ 0.7) gives the
+best accuracy with the least damage. As within one family, the
+vocabulary write map is not what makes this work (Procrustes write
+0.963); the read map matters more (0.764 with a map fitted on ordinary
+text only, 0.958 with the task-anchored map). The task-anchored map uses
+224 <em>unlabelled</em> prompts built from words of the four categories;
+the ordinary-text-only map, which uses no task data at all, still
+transfers most of the skill (0.764 vs 0.34–0.38 for the controls).</p>
+<h2 id="confirmation-on-six-fresh-seeds-h5h7-seeds-611">5.10
+Confirmation on six fresh seeds (H5–H7, seeds 6–11)</h2>
+<p>Because three seeds cannot give a seed-level p below 0.125, we
+pre-registered a second family of tests on six new seeds (new rules and
+splits) after seeing H1–H4, with seed-level exact sign-flip tests
+(smallest attainable p = 1/64) and Holm correction across the family
+(<code>results/FAMILY2_RESULTS.md</code>).</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th>seeds 6–11</th>
+<th>untouched</th>
+<th><strong>transplant</strong></th>
+<th>wrong-rule organ</th>
+<th>random (5)</th>
+<th>no translation</th>
+<th>seeds transfer &gt; random</th>
+<th>seeds DiD &gt; 0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H6, same family, last layer</td>
+<td>0.216</td>
+<td><strong>0.983</strong> (0.942–1.000)</td>
+<td>0.004</td>
+<td>0.216</td>
+<td>0.191</td>
+<td>6/6</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>H7, cross family, last layer</td>
+<td>0.216</td>
+<td><strong>0.933</strong> (0.846–0.981)</td>
+<td>0.006</td>
+<td>0.198</td>
+<td>0.240</td>
+<td>6/6</td>
+<td>6/6</td>
+</tr>
+</tbody>
+</table>
+<p>Both pass every component of their rule (all four word-level CIs
+above +0.69; both sign-flip p = 0.0156) and are confirmed under Holm
+(thresholds 0.0167 and 0.025). The difference-in-differences is close to
+its maximum of 2 (+1.94 and +1.84): the moved true-rule organ answers by
+the true rule and the moved wrong-rule organ by the wrong rule.</p>
+<p>H5_PLACEHOLDER</p>
+<p>MORE_RESULTS_PLACEHOLDER</p>
+<h1 id="discussion">6 Discussion</h1>
+<p><strong>Where the organ sits decides whether it can be
+moved.</strong> The same organ design, trained the same way, failed to
+transfer across families when placed after a middle layer and succeeded
+when placed after the last layer (Figure 1). The diagnostic of Section
+5.5 suggests why. What an organ reads can be translated by a linear map
+fitted on unlabelled task prompts, but what a mid-layer organ writes is
+processed further by model-specific downstream layers, and a linear map
+between the two residual streams does not preserve the directions those
+layers react to. After the last layer the organ’s output meets only the
+final norm and the unembedding, and both models’ unembeddings index
+(largely) the same tokens. Our ablations show that, once the organ sits
+there, an ordinary Procrustes write map works as well as the
+vocabulary-anchored one (0.987 and 0.963 versus 0.989 and 0.958). The
+read map matters more: a map fitted on ordinary text alone transfers
+most of the skill across families (0.764), while one anchored on
+unlabelled task prompts transfers nearly all of it (0.958).</p>
+<p><strong>What exactly moves.</strong> The Zorb skill is a mapping from
+a feature both models already compute, a word’s category, to an answer
+letter. The transplanted organ supplies that mapping; it does not create
+the feature. This is a narrower claim than moving <em>knowledge</em>: a
+receiver that does not represent the needed feature has nothing for the
+organ to read. Our attempt at a second skill that depends on spelling
+did not get that far, since the donor itself could not hold the spelling
+rule in a last-layer organ (0.50 against the 0.60 precondition). Whether
+output-interface transplants extend to skills that need intermediate
+computation, multi-token answers or genuine domain knowledge is
+open.</p>
+<p><strong>Controls that matter.</strong> Norm-matched random organs
+were not enough to detect the artifact we found in H1: every
+<em>trained</em> organ, whatever rule it encoded, pushed animal words
+towards one letter after transport, while random organs did not. A
+wrong-rule organ moved the same way, and the difference-in-differences
+between the two, is the control that separates rule content from such a
+shared push; we recommend it for transfer studies generally.</p>
+<p><strong>Is it cheaper than teaching the receiver?</strong>
+COST_DISCUSSION_PLACEHOLDER</p>
+<p><strong>Relation to the original goal.</strong> The motivating
+question was whether a domain such as security could be cut out of a
+large multi-domain model and pasted into a smaller one. Our results
+support a much narrower statement: a compact, separately grown organ
+that maps features the receiver already has onto output tokens can be
+pasted across model families without training the receiver, if it is
+placed at the output interface. They do not show that domain knowledge
+can be moved this way, and the literature suggests that subject
+knowledge is not stored in separable units.</p>
+<h1 id="limitations">7 Limitations</h1>
+<ul>
+<li><strong>One synthetic skill.</strong> The Zorb rule is a
+category-to-letter lookup with single-token answers. It was chosen
+because it is provably absent in both models, not because it resembles
+domain knowledge such as security.</li>
+<li><strong>Small models.</strong> 0.36–1.7B parameters, run on one
+laptop (CPU and Apple MPS). Larger models may carry more linearly shared
+structure, or less.</li>
+<li><strong>Three seeds per confirmatory test.</strong> Bootstrap
+intervals resample test words; variation between training runs is
+captured only through the seeds.</li>
+<li><strong>Closed-form maps only.</strong> We did not train a
+translator per model pair (e.g. MATCHA or adapter-based interfaces),
+which recent work suggests would translate better; such a translator
+would also cost data and compute that our cost comparison would have to
+count.</li>
+<li><strong>Numerical settings.</strong> The 1.7B donor was run in
+bfloat16 on MPS, and some receivers on MPS, after a stability gate
+(identical answers on all 208 test prompts versus the CPU
+reference).</li>
+</ul>
+<h1 id="reproducibility">8 Reproducibility</h1>
+<p>All scripts, logs, pre-registration and result tables are in the
+project repository (git history shows that PREREG.md was committed
+before the corresponding runs). Each experiment is one script with fixed
+seeds; README.md lists the exact commands.</p>
+<h1 id="references">References</h1>
+<ul>
+<li>Bansal, Y., Nakkiran, P., Barak, B. (2021). Revisiting Model
+Stitching to Compare Neural Representations. NeurIPS.
+arXiv:2106.07682.</li>
+<li>Decodable But Not Detachable (2026). arXiv:2608.10214.</li>
+<li>ACT: Ability Transfer and Recovery via Modularized Parameters
+Localization (2026). arXiv:2601.09398.</li>
+<li>Seeking Neural Nuggets (2024). ICLR. arXiv:2310.11451.</li>
+<li>Knowledge Offloading, KOFF (2026). arXiv:2605.29075.</li>
+<li>Moschella, L. et al. (2023). Relative representations enable
+zero-shot latent space communication. ICLR. arXiv:2209.15430.</li>
+<li>Oozeer, N. et al. (2025). Activation Space Interventions Can Be
+Transferred Between Large Language Models. ICML. arXiv:2503.04429.</li>
+<li>MATCHA: Learning Cross-Model Activation Alignments with Many-to-Many
+Layer Maps (2026). arXiv:2610.09058.</li>
+<li>One Adapter Pair per Model: A Universal Activation Interface (2026).
+arXiv:2608.09521.</li>
+<li>Cross-model Refusal Transfer, CRT (2026). arXiv:2612.11053.</li>
+<li>THESEUS: Transporting Task Vectors across Different Architectures
+without Training (2026). ICML. arXiv:2602.12952.</li>
+<li>Transport and Merge (2026). arXiv:2602.05495.</li>
+<li>Neural Incompatibility, LaTen (2025). ACL. arXiv:2505.14436.</li>
+<li>Beyond Neural Incompatibility, SemAlign (2025).
+arXiv:2510.24208.</li>
+<li>PORT: Plug-In Capability Transfer Across Model Families (2026).
+arXiv:2612.32946.</li>
+<li>Auditing Current-Vector Selectivity in Cross-Model Residual Transfer
+(2026). arXiv:2611.38621.</li>
+<li>Hinton, G., Vinyals, O., Dean, J. (2015). Distilling the Knowledge
+in a Neural Network. arXiv:1503.02531.</li>
+<li>Hu, E. et al. (2021). LoRA: Low-Rank Adaptation of Large Language
+Models. arXiv:2106.09685.</li>
+<li>Schönemann, P. H. (1966). A generalized solution of the orthogonal
+Procrustes problem. Psychometrika 31(1).</li>
+<li>Holm, S. (1979). A simple sequentially rejective multiple test
+procedure. Scandinavian Journal of Statistics 6(2).</li>
+<li>Lenc, K., Vedaldi, A. (2015). Understanding image representations by
+measuring their equivariance and equivalence. CVPR.
+arXiv:1411.5908.</li>
+</ul>
+</body>
+</html>
