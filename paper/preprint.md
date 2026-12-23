@@ -223,6 +223,32 @@ grows itself. The ablations locate the cause: once the organ sits at the output 
 write map works (0.987); a task-anchored read map adds a few points over a plain one (0.989 vs 0.921). Within one
 family the decisive factor is therefore *where* the organ is transplanted, not the vocabulary write map.
 
+## 5.9 Across families at the output interface (H4, Qwen2.5-0.5B → SmolLM2-360M, seeds 3–5)
+
+The same method across families, with the shared vocabulary defined as the 39,234 token strings present in both
+byte-level BPE vocabularies (the write map explains 40% of the variance of Qwen's unembedding on them). The organ
+worked in the Qwen donor at its last layer (0.981 / 0.976 / 0.957).
+
+| arm (mean of seeds 3–5) | true rule, α = 1 | wrong rule, α = 1 | damage, α = 1 | true rule, label-free α* | damage, α* |
+|---|---|---|---|---|---|
+| receiver untouched | 0.377 | – | – | 0.377 | – |
+| **transplanted organ** | **0.958** | 0.029 | +0.05 to +0.09 | **0.963** (α* 0.67–0.73) | +0.017 to +0.045 |
+| transplanted wrong-rule organ | 0.043 | **0.948** | +0.05 to +0.08 | 0.046 | – |
+| random organs (mean of 5) | 0.336 | – | – | 0.303 | – |
+| donor matrix, no translation | 0.359 | – | – | 0.306 | – |
+| ablation: plain read + vocabulary write | 0.764 | – | – | 0.761 | – |
+| ablation: task read + Procrustes write | 0.963 | – | – | 0.963 | – |
+| reference: receiver-grown organ, 64 labels | 0.995 | – | – | – | – |
+
+All four comparisons were far above zero (+0.58 to +0.92; H4 **passed**, p < 0.001,
+`results/vocab_qwen/table.md`). Across families the organ is more sensitive to strength than within one family:
+damage on ordinary text rises to +0.4–0.6 nats/token at α = 2 and +2.0–3.2 at α = 4, while accuracy stays above 0.90.
+The label-free dose rule (α* ≈ 0.7) gives the best accuracy with the least damage. As within one family, the
+vocabulary write map is not what makes this work (Procrustes write 0.963); the read map matters more (0.764 with a map
+fitted on ordinary text only, 0.958 with the task-anchored map). The task-anchored map uses 224 *unlabelled* prompts
+built from words of the four categories; the ordinary-text-only map, which uses no task data at all, still transfers
+most of the skill (0.764 vs 0.34–0.38 for the controls).
+
 MORE_RESULTS_PLACEHOLDER
 
 # 6 Discussion
