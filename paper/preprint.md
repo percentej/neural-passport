@@ -6,21 +6,24 @@ date: "Draft, December 2026"
 
 # Abstract
 
-We ask whether a narrowly defined skill learned by one language model can be moved into a different model as a compact
-block of numbers ("an organ"), with no gradient step on the receiver, and whether this is cheaper than teaching the
-receiver directly. The skill is a made-up rule that maps a word's semantic category to one of four letters, so neither
-model knows it in advance and success cannot come from prior knowledge. We grow a rank-8 residual adapter in a donor
-(it reaches 95–100% accuracy inside the donor) and transport it in closed form into SmolLM2-360M, comparing it with
-four controls fixed in advance: no organ, an organ trained on a wrong rule, norm-matched random organs, and the
-untranslated donor matrix. Across families (Qwen2.5-0.5B → SmolLM2-360M), every training-free method we tried, steering
-vectors, soft prompts, switched weight edits and transported organs, was indistinguishable from the controls.
-Within one family (SmolLM2-1.7B → SmolLM2-360M) the transported organ moved the receiver slightly towards the rule
-(0.250 vs 0.215 for random organs on three seeds), but missed the pre-registered criterion by 0.002 at the lower 95%
-bound. RESULTS_ABSTRACT_PLACEHOLDER
-A diagnostic shows why: the part of the organ that reads the input can be translated with a task-anchored map, but
-the part that writes the answer does not survive translation. In contrast, sending a few hundred bytes of the donor's
-answers and training the receiver briefly transfers the skill almost perfectly, and the receiver can also learn the
-rule from about 64 of its own labels. We report every arm, including all negative results, and release the code.
+We ask whether a skill learned by one language model can be moved into another model as a compact block of numbers
+(an "organ"), with no training of the receiver. The skill is a made-up rule that maps a word's semantic category to one
+of four letters, so neither model knows it in advance. A rank-8 residual adapter is grown in a donor (95–99% accuracy
+inside the donor) and transported in closed form into SmolLM2-360M; every transfer is compared with four controls
+fixed in advance (no organ, an organ trained on a wrong rule, norm-matched random organs, the untranslated donor
+matrix). Organs, steering vectors, soft prompts and switched weight edits placed in the **middle** of the network did
+not transfer across families (Qwen2.5-0.5B → SmolLM2-360M): every arm was indistinguishable from the controls, and a
+diagnostic localised the failure to the organ's write side. Within one family (SmolLM2-1.7B → SmolLM2-360M) a
+mid-layer organ passed a pre-registered replication, but exploratory analysis shows that much of that gain is a
+rule-independent push shared by all trained organs. Placing the organ after the **last** decoder layer, where its
+output feeds only the language-model head, and translating its read side with a map fitted on unlabelled task prompts,
+changed the picture: the receiver answered by the transplanted rule on 98.3% (same family) and 93.3% (across
+families) of held-out words in six fresh, pre-registered seeds (controls 19–24%; exact seed-level p = 1/64 each,
+Holm-confirmed), and a transplanted wrong-rule organ made the receiver follow the wrong rule just as faithfully. The
+transplant barely changes the receiver's loss on ordinary text. A second, spelling-based skill could not be grown in
+the donor at the last layer, so it remains untested. COST_ABSTRACT_PLACEHOLDER All hypotheses, success rules and
+deviations were committed to version control before the corresponding runs, and every result, including all negative
+ones, is reported.
 
 # 1 Introduction
 
@@ -277,7 +280,36 @@ MORE_RESULTS_PLACEHOLDER
 
 # 6 Discussion
 
-DISCUSSION_PLACEHOLDER
+**Where the organ sits decides whether it can be moved.** The same organ design, trained the same way, failed to
+transfer across families when placed after a middle layer and succeeded when placed after the last layer (Figure 1).
+The diagnostic of Section 5.5 suggests why. What an organ reads can be translated by a linear map fitted on unlabelled
+task prompts, but what a mid-layer organ writes is processed further by model-specific downstream layers, and a linear
+map between the two residual streams does not preserve the directions those layers react to. After the last layer
+the organ's output meets only the final norm and the unembedding, and both models' unembeddings index (largely) the
+same tokens. Our ablations show that, once the organ sits there, an ordinary Procrustes write map works as well as the
+vocabulary-anchored one (0.987 and 0.963 versus 0.989 and 0.958). The read map matters more: a map fitted on ordinary
+text alone transfers most of the skill across families (0.764), while one anchored on unlabelled task prompts
+transfers nearly all of it (0.958).
+
+**What exactly moves.** The Zorb skill is a mapping from a feature both models already compute, a word's category, to
+an answer letter. The transplanted organ supplies that mapping; it does not create the feature. This is a narrower
+claim than moving *knowledge*: a receiver that does not represent the needed feature has nothing for the organ to read.
+Our attempt at a second skill that depends on spelling did not get that far, since the donor itself could not hold the
+spelling rule in a last-layer organ (0.50 against the 0.60 precondition). Whether output-interface transplants extend
+to skills that need intermediate computation, multi-token answers or genuine domain knowledge is open.
+
+**Controls that matter.** Norm-matched random organs were not enough to detect the artifact we found in H1: every
+*trained* organ, whatever rule it encoded, pushed animal words towards one letter after transport, while random organs
+did not. A wrong-rule organ moved the same way, and the difference-in-differences between the two, is the control that
+separates rule content from such a shared push; we recommend it for transfer studies generally.
+
+**Is it cheaper than teaching the receiver?** COST_DISCUSSION_PLACEHOLDER
+
+**Relation to the original goal.** The motivating question was whether a domain such as security could be cut out of a
+large multi-domain model and pasted into a smaller one. Our results support a much narrower statement: a
+compact, separately grown organ that maps features the receiver already has onto output tokens can be pasted across
+model families without training the receiver, if it is placed at the output interface. They do not show that domain
+knowledge can be moved this way, and the literature suggests that subject knowledge is not stored in separable units.
 
 # 7 Limitations
 
