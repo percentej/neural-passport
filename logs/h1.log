@@ -1,0 +1,21 @@
+=== phase donor try 1 Thu Dec 24 01:11:33 IST 2026
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 6754.01it/s]
+[     4s] donor smollm17: 24 layers, hidden 2048, dtype torch.bfloat16, device mps; organ layer 14
+[    53s] donor corpus states (12000, 2048)
+[    60s]    grow step 0: loss 1.572
+[   101s]    grow step 50: loss 0.004
+[   155s]    grow step 100: loss 0.000
+[   222s]    grow step 150: loss 0.000
+[   284s] seed 3 donor true-skill organ: test acc 0.995 (donor untouched 0.240), loss 0.000, ordinary-text ratio 0.0011
+[   285s]    grow step 0: loss 1.714
+[   341s]    grow step 50: loss 0.094
+[   390s]    grow step 100: loss 0.000
+[   441s]    grow step 150: loss 0.000
+[   496s] seed 3 donor wrong-skill organ: test acc 0.962 (donor untouched 0.240), loss 0.000, ordinary-text ratio 0.0008
+[   515s] seed 3 trimmed organ: donor test acc 0.529
+[   526s]    grow step 0: loss 1.548
+[   581s]    grow step 50: loss 0.187
+[   643s]    grow step 100: loss 0.000
+[   717s]    grow step 150: loss 0.000
+[   788s] seed 4 donor true-skill organ: test acc 0.986 (donor untouched 0.255), loss 0.000, ordinary-text ratio 0.0019
+[   789s]    grow step 0: loss 1.894

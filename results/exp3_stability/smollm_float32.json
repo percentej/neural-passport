@@ -1,0 +1,11 @@
+{
+ "model": "smollm",
+ "ref": "cpu float32",
+ "test": "mps float32",
+ "argmax_agreement": 1.0,
+ "max_abs_logprob_diff": 5.412101745605469e-05,
+ "backward_finite": true,
+ "sec_ref": 12.8,
+ "sec_mps": 5.9,
+ "PASS": true
+}

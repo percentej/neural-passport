@@ -35,7 +35,9 @@ ROOT = ST.ROOT
 DONOR = os.environ.get("NP_DONOR", "smollm17")
 DTYPE = {"bfloat16": torch.bfloat16, "float32": torch.float32, "float16": torch.float16}[os.environ.get("NP_DONOR_DTYPE", "bfloat16")]
 SMOKE = os.environ.get("NP_SMOKE") == "1"
-DDEV = os.environ.get("NP_DONOR_DEVICE", "cpu")   # donor phase only; the receiver always runs on CPU in float32 (as exp2)
+DDEV = os.environ.get("NP_DONOR_DEVICE", "cpu")
+# receiver device: CPU in experiments 2-3; the replication (NP_TAG=_repl) runs it on MPS, see PREREG.md deviation log
+# (stability gate: 208/208 identical answers vs CPU float32, max |Δ log-prob| 5e-5)   # donor phase only; the receiver always runs on CPU in float32 (as exp2)
 TAG = os.environ.get("NP_TAG", "")
 OUT = os.path.join(ROOT, "results", f"exp3_{DONOR}" + TAG + ("_smoke" if SMOKE else "")); os.makedirs(OUT, exist_ok=True)
 EXP1 = os.path.join(ROOT, "results", "exp1")
@@ -100,6 +102,27 @@ LAST_PRED = {}
 def acc_with(tok, m, labids, org, W, c, a, words, items, rule):
     org.on(W, c, a); pr = predict(tok, m, labids, words); org.off(); LAST_PRED["p"] = pr
     return ST.correct_vec(pr, items, rule)
+
+
+@torch.no_grad()
+def hs_states(tok, m, texts, pos_lists, layers):
+    """As transplant_test.text_states (hidden_states[l+1], fine for l < last layer), device-aware, float16 output."""
+    out = []
+    for t, pos in zip(texts, pos_lists):
+        hs = m.model(input_ids=tok(t, return_tensors="pt", add_special_tokens=False).input_ids.to(m.device), output_hidden_states=True).hidden_states
+        out.append(torch.stack([hs[l + 1][0, pos] for l in layers], 1).float().cpu().numpy().astype(np.float16))
+    return np.concatenate(out)
+
+
+@torch.no_grad()
+def neutral_nll(tok, m, texts):
+    """As transplant_test.neutral_nll, device-aware."""
+    tot, n = 0.0, 0
+    for t in texts:
+        ids = tok(t, return_tensors="pt", add_special_tokens=False).input_ids.to(m.device)
+        lg = m(input_ids=ids).logits[0, :-1].float()
+        tot += float(Fn.cross_entropy(lg, ids[0, 1:], reduction="sum")); n += ids.shape[1] - 1
+    return tot / n
 
 
 def grow(tok, m, labids, items, layer, neutral, seed):
@@ -167,13 +190,14 @@ def phase_donor():
 
 # ---------------------------------------------------------------- phase: receiver (same as exp2's receiver phase)
 def phase_receiver():
-    tok, m, labids = load("smollm", torch.float32)
+    DEV_R = os.environ.get("NP_DEVICE_R") or ("mps" if TAG == "_repl" else "cpu")
+    tok, m, labids = load("smollm", torch.float32, DEV_R); log(f"receiver device {DEV_R}")
     C, P, ho, is_ho = corpus_split()
     Xd = np.load(os.path.join(OUT, "donor_corpus_states.npy")).astype(np.float32)
-    Yall = TT.text_states(tok, m, C["texts"], P["pos_r"], TT.RECV_LAYERS).astype(np.float32)   # one pass, all layers (fp32 receiver)
+    Yall = hs_states(tok, m, C["texts"], P["pos_r"], TT.RECV_LAYERS)   # one pass, all layers, kept float16 (memory)
     best = None
     for i, l in enumerate(TT.RECV_LAYERS):
-        Y = Yall[:, i]
+        Y = Yall[:, i].astype(np.float32)
         Pm = TT.procrustes(Xd[~is_ho], Y[~is_ho]); r2 = TT.r2((Xd[is_ho] - Pm["mx"]) @ Pm["R"] * Pm["s"] + Pm["my"], Y[is_ho])
         if best is None or r2 > best[1]: best = (l, r2, Pm, Y[~is_ho])
     RL, r2, Pm, neutral_r = best; del Yall
@@ -184,7 +208,7 @@ def phase_receiver():
     def theseus(M): L_ = R.T @ M @ R; return L_, s * mx @ M @ R - my @ L_
     def copy(M):
         Z = np.zeros((m.config.hidden_size,) * 2, np.float32); k = min(M.shape[0], Z.shape[0]); Z[:k, :k] = M[:k, :k]; return Z, None
-    org = Organ(m, RL); C_ho = [C["texts"][k] for k in sorted(ho)]; base_nll = TT.neutral_nll(tok, m, C_ho)
+    org = Organ(m, RL); C_ho = [C["texts"][k] for k in sorted(ho)]; base_nll = neutral_nll(tok, m, C_ho)
     for seed in SEEDS:
         fpath = os.path.join(OUT, f"receiver_seed{seed}.json")
         if os.path.exists(fpath): log(f"seed {seed} done, skipping"); continue
@@ -205,7 +229,7 @@ def phase_receiver():
         for name, (W, c) in arms.items():
             curve = []
             for a in ALPHAS:
-                org.on(W, c, a); dmg = TT.neutral_nll(tok, m, C_ho) - base_nll; org.off()
+                org.on(W, c, a); dmg = neutral_nll(tok, m, C_ho) - base_nll; org.off()
                 val = acc_with(tok, m, labids, org, W, c, a, pw, S["pool"], S["rule"]).mean()
                 te = acc_with(tok, m, labids, org, W, c, a, TW, ST.TEST, S["rule"])
                 curve.append({"alpha": a, "damage": float(dmg), "val": float(val), "test": te.tolist(), "pred": [int(x) for x in LAST_PRED["p"]]})

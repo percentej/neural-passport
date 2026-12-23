@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 5455.21it/s]
+[    79s]    grow step 0: loss 2.853
+[    85s] layer 23 seed 3 donor true organ: test acc 0.255 (untouched 0.250), ordinary-text ratio 0.0000
+[    86s]    grow step 0: loss 2.951
+[    92s] layer 23 seed 3 donor wrong organ: test acc 0.250 (untouched 0.250), ordinary-text ratio 0.0000
+[   127s] donor done: layer 23 of 24
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:22,  3.52it/s]Loading weights:  38%|███▊      | 111/290 [00:00<00:00, 352.61it/s]Loading weights:  58%|█████▊    | 168/290 [00:00<00:00, 410.62it/s]Loading weights:  77%|███████▋  | 223/290 [00:00<00:00, 426.95it/s]Loading weights:  95%|█████████▍| 275/290 [00:00<00:00, 420.50it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 367.13it/s]
+Thread 0x0000000178d53000 [tqdm_monitor] (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x00000001fee7ff80 (most recent call first):
+  File "/Users/tejgokani/np/lib/python3.14/site-packages/numpy/linalg/_linalg.py", line 2556 in lstsq
+  File "/Users/tejgokani/neural-passport/vocab_test.py", line 145 in maps
+  File "/Users/tejgokani/neural-passport/vocab_test.py", line 171 in phase_receiver
+  File "/Users/tejgokani/neural-passport/vocab_test.py", line 269 in <module>
+/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-_gompvyn'}
+  warnings.warn(

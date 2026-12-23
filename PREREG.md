@@ -74,4 +74,7 @@ memory watchdog is logged below with time and reason.
 
 ## Deviation log
 
-(none yet)
+- 2026-12-24 ~01:40, before any H1 receiver result existed: the H1 receiver runs on MPS (float32) instead of CPU
+  (float32). Reason: system swap stuck near 2.9 GB, and the memory watchdog kills CPU-heavy Python processes while
+  swap > 2 GB (GPU memory is not counted). Gate `stability_check.py smollm float32 float32`: 208/208 identical answers,
+  max |Δ log-prob| 5.4e-5. All other settings unchanged. H3/H4 receivers run on MPS as well.
