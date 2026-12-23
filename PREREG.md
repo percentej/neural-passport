@@ -66,6 +66,13 @@ H3's method with donor Qwen2.5-0.5B-Instruct (the experiment 1–2 donor) and th
 token strings present in both byte-level BPE vocabularies. Matched positions re-computed for this pair. Run whatever
 H3's outcome is. Seeds 3–5, same rule and controls.
 
+## E5 (descriptive, added 2026-12-24 ~01:40, before any H1-H4 receiver result): label-equivalence
+
+The brief asks whether a transplant is cheaper than training the receiver. For the layers used by H1 (exp3 protocol)
+and H3 (last layer), seeds 3-5, the receiver grows its own organ from N = 4, 8, 16, 32 of its own labels (first N of
+the seed's pool order; N = 64 already exists), same recipe as the reference arm. Reported: the accuracy curve and
+N* = smallest N whose mean test accuracy ≥ the transplant's mean test accuracy at α = 1. No pass/fail.
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,

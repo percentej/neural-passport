@@ -32,3 +32,4 @@
 [  1289s]    grow step 0: loss 1.716
 [  1348s]    grow step 50: loss 0.058
 [  1407s]    grow step 100: loss 0.025
+[  1457s]    grow step 150: loss 0.000
