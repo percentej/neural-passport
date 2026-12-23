@@ -312,3 +312,31 @@ A–D answer agreement with CPU 1.000 for Qwen (vs fp32) and for SmolLM2-1.7B (v
 - SECONDARY (α chosen on the 160 labelled pool words, scored on test): transfer 0.359 vs random 0.248, wrong-skill
   0.255, untouched 0.210; all differences' CIs above 0 (cross-family: 0.285, only vs untouched).
 - Receiver growing its own organ: 0.989 with 64 labels. The transplant does not approach this, so it is not cheaper.
+
+---
+
+## Overnight run, 2026-12-24 (pre-registered in PREREG.md, committed to git before each run)
+
+Confirmatory seeds 3-5 (new rules, new splits). Full tables: results/NIGHT_RESULTS.md, results/vocab_smollm17/table.md,
+results/vocab_qwen/table.md. Holm-Bonferroni over H1-H4: **all four confirmed.**
+
+- **H1 (experiment 3 protocol, mid-layer organ, same family): PASSED.** Transfer 0.478 vs untouched 0.377, wrong-skill
+  0.359, random 0.370, no translation 0.397; all four CIs > 0. Exploratory checks (explore_h1.py, not pre-registered):
+  the gain comes from seeds 4-5 (seed 3: transfer below random); every trained organ, true or wrong rule, pushes
+  animal words to "C" after the move (77-96% vs 4-15% for random organs), which matches the true rule in seeds 4-5
+  only. Difference-in-differences (true vs wrong organ, scored on both rules) +0.168 [+0.107, +0.224], positive in
+  3/3 seeds: some rule content does survive, on top of the generic push. H1b (wrong organ vs random on the wrong
+  rule) not met: +0.022 [−0.014, +0.059].
+- **H2 (label-free dose α*, mid-layer arms of H1): PASSED.** α* = 3.2-4.1 for transfer; transfer 0.438 vs controls
+  0.258-0.377; p = 0.012. Same caveat as H1 (same organs).
+- **H3 (organ after the LAST layer, task-anchored read map + vocabulary write map, same family): PASSED.** Transfer
+  0.989 vs untouched 0.377, random 0.372, no translation 0.362; the moved WRONG-rule organ scores 0.011 on the true
+  rule and 0.981 on its own rule. Ordinary-text damage +0.005 to +0.032 nats/token (receiver-grown organ +0.13 to
+  +0.19). Robust over α 0.25-4. Ablations: task read + Procrustes write 0.987; plain read + vocabulary write 0.921.
+- **H4 (H3 method, cross family Qwen2.5-0.5B → SmolLM2-360M): PASSED.** Transfer 0.958 (α* ≈ 0.7: 0.963), random
+  0.336, no translation 0.359; moved wrong-rule organ 0.948 on its own rule. Damage +0.05-0.09 at α = 1, +0.02-0.045
+  at α*, but +2-3 at α = 4. Ablations: task read + Procrustes write 0.963; plain read + vocabulary write 0.764.
+- Reading: the transplant works when the organ sits at the output interface (after the last layer) and its read side
+  is translated with a map anchored on unlabelled task prompts; the vocabulary write map is not the decisive part.
+- Deviation: receivers ran on MPS float32 (gate: 208/208 identical answers vs CPU); logged in PREREG.md.
+- Running at the time of writing: H5-H7 (fresh seeds 6-11) and H8 (second, spelling-based skill).

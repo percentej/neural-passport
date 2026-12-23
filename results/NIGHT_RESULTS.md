@@ -27,14 +27,40 @@ wrong organ vs random organs (same wrong rule) +0.022 [-0.014, +0.059] p=0.1095;
 
 transfer vs untouched +0.071 [+0.042, +0.097] p=0.0000; wrong-skill +0.120 [+0.093, +0.147] p=0.0000; random +0.072 [+0.046, +0.097] p=0.0000; no translation +0.068 [+0.042, +0.094] p=0.0000 → all four above 0
 
-## H2: MISSING (dose results for seeds 3-5 not found)
+## H2: label-free dose α* (same-family arms of H1)
 
-## H3: MISSING (run did not finish)
+| arm | α* (s3, s4, s5) | test accuracy mean |
+|---|---|---|
+| transfer | 4.14, 3.15, 3.35 | 0.438 |
+| wrong-skill organ | 3.45, 2.80, 2.78 | 0.351 |
+| no translation (truncated copy) | 17.81, 11.38, 12.87 | 0.258 |
+| transfer, trimmed (5% channels) | 4.19, 3.19, 3.39 | 0.377 |
+| random organs (mean of 5) | 1.43, 1.58, 1.35 | 0.362 |
 
-## H4: MISSING (run did not finish)
+transfer vs untouched +0.062 [+0.010, +0.114] p=0.0120; wrong-skill +0.086 [+0.026, +0.144] p=0.0035; random +0.075 [+0.028, +0.123] p=0.0015; no translation +0.180 [+0.125, +0.234] p=0.0000
+→ own rule **PASSED**, p = 0.0120
+
+Descriptive, seeds 0-2: transfer at α* 0.290; vs untouched +0.080 [+0.029, +0.128] p=0.0005; wrong-skill +0.101 [+0.058, +0.146] p=0.0000; random +0.074 [+0.025, +0.120] p=0.0000; no translation -0.003 [-0.048, +0.045] p=0.5820
+
+## H3: vocabulary-anchored transplant, same family
+
+Full table: results/vocab_smollm17/table.md
+
+transfer vs untouched +0.612 [+0.575, +0.651]; wrong-skill +0.977 [+0.963, +0.989]; random +0.617 [+0.585, +0.648]; no translation +0.627 [+0.591, +0.664]
+→ own rule **PASSED**, p = 0.0000
+
+## H4: vocabulary-anchored transplant, cross family
+
+Full table: results/vocab_qwen/table.md
+
+transfer vs untouched +0.582 [+0.540, +0.623]; wrong-skill +0.915 [+0.891, +0.938]; random +0.622 [+0.589, +0.654]; no translation +0.599 [+0.556, +0.643]
+→ own rule **PASSED**, p = 0.0000
 
 ## Holm-Bonferroni over H1-H4 (family-wise 0.05; a missing hypothesis counts as not rejected)
 
 | hypothesis | own rule | p | Holm threshold | confirmed |
 |---|---|---|---|---|
 | H1 | PASSED | 0.0000 | 0.0125 | **YES** |
+| H3 | PASSED | 0.0000 | 0.0167 | **YES** |
+| H4 | PASSED | 0.0000 | 0.0250 | **YES** |
+| H2 | PASSED | 0.0120 | 0.0500 | **YES** |

@@ -4,3 +4,5 @@
 [   108s]    grow step 50: loss 0.062
 [   143s]    grow step 100: loss 0.003
 [   177s]    grow step 150: loss 0.002
+[   219s] layer 23 seed 6 donor true organ: test acc 0.981 (untouched 0.245), ordinary-text ratio 0.0033
+[   220s]    grow step 0: loss 1.677
