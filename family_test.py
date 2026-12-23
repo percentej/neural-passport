@@ -240,6 +240,55 @@ def phase_receiver():
         json.dump(res, open(fpath, "w"))
 
 
+# ---------------------------------------------------------------- phase: dose (H2 in PREREG.md)
+def phase_dose():
+    """Label-free strength α* = ρ_donor / ρ_receiver for every moved organ, then test accuracy at α*.
+    ρ = mean over the 160 unlabelled pool-word prompts (last token) of ‖organ output‖ / ‖residual state‖."""
+    P = json.load(open(os.path.join(OUT, "positions.json"))); DL = P["donor_layer"]
+    pd_files = {s: os.path.join(OUT, f"dose_pool_d_seed{s}.npy") for s in SEEDS}
+    if not all(os.path.exists(f) for f in pd_files.values()):
+        tok, m, labids = load(DONOR, DTYPE, DDEV)
+        for s in SEEDS:
+            np.save(pd_files[s], last_states(tok, m, [w for w, _ in ST.seed_setup(s)["pool"]], DL))
+        del m; import gc; gc.collect()
+        if DDEV == "mps": torch.mps.empty_cache()
+    DEV_R = os.environ.get("NP_DEVICE_R", "mps")
+    tok, m, labids = load("smollm", torch.float32, DEV_R)
+    C, P, ho, is_ho = corpus_split(); meta = json.load(open(os.path.join(OUT, "receiver_meta.json"))); RL = meta["receiver_layer"]
+    Xd = np.load(os.path.join(OUT, "donor_corpus_states.npy")).astype(np.float32)
+    Y = hs_states(tok, m, C["texts"], P["pos_r"], [RL])[:, 0].astype(np.float32)
+    Pm = TT.procrustes(Xd[~is_ho], Y[~is_ho])
+    r2 = TT.r2((Xd[is_ho] - Pm["mx"]) @ Pm["R"] * Pm["s"] + Pm["my"], Y[is_ho])
+    log(f"rebuilt translator: layer {RL}, held-out R2 {r2:.4f} (receiver phase: {meta['R2']:.4f})")
+    assert abs(r2 - meta["R2"]) < 1e-3, "translator does not reproduce the receiver phase"
+    R, s_, mx, my = Pm["R"], Pm["s"], Pm["mx"], Pm["my"]
+    def theseus(M): L_ = R.T @ M @ R; return L_, s_ * mx @ M @ R - my @ L_
+    org = Organ(m, RL); C_ho = [C["texts"][k] for k in sorted(ho)]; base_nll = neutral_nll(tok, m, C_ho)
+    for seed in SEEDS:
+        fpath = os.path.join(OUT, f"dose_seed{seed}.json")
+        if os.path.exists(fpath): log(f"dose seed {seed} done, skipping"); continue
+        S = ST.seed_setup(seed); D = np.load(os.path.join(OUT, f"donor_organ_seed{seed}.npz")); Hd = np.load(pd_files[seed])
+        Hr = last_states(tok, m, [w for w, _ in S["pool"]], RL)
+        src = {"transfer": D["true_W"], "transfer, trimmed (5% channels)": D["trim_W"], "wrong-skill organ": D["wrong_W"]}
+        rs = np.random.RandomState(900 + seed); d = D["true_W"].shape[0]; nrm = np.linalg.norm(D["true_W"])
+        for k in range(N_RANDOM):
+            Mr = rs.randn(d, RANK) @ rs.randn(RANK, d); src[f"random organ #{k}"] = Mr / np.linalg.norm(Mr) * nrm
+        arms = {n: (*theseus(W), W) for n, W in src.items()}
+        Z = np.zeros((m.config.hidden_size,) * 2, np.float32); kk = min(d, Z.shape[0]); Z[:kk, :kk] = D["true_W"][:kk, :kk]
+        arms["no translation (truncated copy)"] = (Z, None, D["true_W"])
+        res = {}
+        for name, (W, c, Wd) in arms.items():
+            rho_d = float((np.linalg.norm(Hd @ Wd, axis=1) / np.linalg.norm(Hd, axis=1)).mean())
+            rho_r = float((np.linalg.norm(Hr @ W + (0 if c is None else c), axis=1) / np.linalg.norm(Hr, axis=1)).mean())
+            a = rho_d / rho_r
+            org.on(W, c, a); dmg = neutral_nll(tok, m, C_ho) - base_nll; org.off()
+            te = acc_with(tok, m, labids, org, W, c, a, TW, ST.TEST, S["rule"])
+            res[name] = {"alpha_star": a, "rho_donor": rho_d, "rho_receiver": rho_r, "damage": float(dmg),
+                         "test": te.tolist(), "pred": [int(x) for x in LAST_PRED["p"]]}
+            log(f"dose seed {seed} {name}: α*={a:.3g} test {te.mean():.3f} (damage {dmg:+.3f})")
+        json.dump(res, open(fpath, "w"))
+
+
 # ---------------------------------------------------------------- phase: report (side by side with experiment 2)
 def phase_report():
     def load_run(d, seeds):
@@ -291,4 +340,4 @@ if __name__ == "__main__":
     import faulthandler, signal
     faulthandler.register(signal.SIGTERM, all_threads=True, chain=True)
     torch.manual_seed(0); np.random.seed(0)
-    {"donor": phase_donor, "receiver": phase_receiver, "report": phase_report}[sys.argv[1]]()
+    {"donor": phase_donor, "receiver": phase_receiver, "report": phase_report, "dose": phase_dose}[sys.argv[1]]()

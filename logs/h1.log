@@ -19,3 +19,16 @@
 [   717s]    grow step 150: loss 0.000
 [   788s] seed 4 donor true-skill organ: test acc 0.986 (donor untouched 0.255), loss 0.000, ordinary-text ratio 0.0019
 [   789s]    grow step 0: loss 1.894
+[   834s]    grow step 50: loss 0.272
+[   890s]    grow step 100: loss 0.005
+[   943s]    grow step 150: loss 0.001
+[  1014s] seed 4 donor wrong-skill organ: test acc 0.947 (donor untouched 0.255), loss 0.001, ordinary-text ratio 0.0013
+[  1032s] seed 4 trimmed organ: donor test acc 0.524
+[  1045s]    grow step 0: loss 1.772
+[  1106s]    grow step 50: loss 0.257
+[  1166s]    grow step 100: loss 0.003
+[  1223s]    grow step 150: loss 0.001
+[  1288s] seed 5 donor true-skill organ: test acc 0.981 (donor untouched 0.250), loss 0.001, ordinary-text ratio 0.0018
+[  1289s]    grow step 0: loss 1.716
+[  1348s]    grow step 50: loss 0.058
+[  1407s]    grow step 100: loss 0.025
