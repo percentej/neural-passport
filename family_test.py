@@ -36,12 +36,13 @@ DONOR = os.environ.get("NP_DONOR", "smollm17")
 DTYPE = {"bfloat16": torch.bfloat16, "float32": torch.float32, "float16": torch.float16}[os.environ.get("NP_DONOR_DTYPE", "bfloat16")]
 SMOKE = os.environ.get("NP_SMOKE") == "1"
 DDEV = os.environ.get("NP_DONOR_DEVICE", "cpu")   # donor phase only; the receiver always runs on CPU in float32 (as exp2)
-OUT = os.path.join(ROOT, "results", f"exp3_{DONOR}" + ("_smoke" if SMOKE else "")); os.makedirs(OUT, exist_ok=True)
+TAG = os.environ.get("NP_TAG", "")
+OUT = os.path.join(ROOT, "results", f"exp3_{DONOR}" + TAG + ("_smoke" if SMOKE else "")); os.makedirs(OUT, exist_ok=True)
 EXP1 = os.path.join(ROOT, "results", "exp1")
 T0 = time.time()
 def log(*a): print(f"[{time.time()-T0:6.0f}s]", *a, flush=True)
 
-SEEDS, RANK, LR, NEUTRAL_PEN, STEPS = [0, 1, 2], RA.RANK, RA.LR, RA.NEUTRAL_PEN, ST.PT_STEPS
+SEEDS, RANK, LR, NEUTRAL_PEN, STEPS = [int(x) for x in os.environ.get("NP_SEEDS", "0,1,2").split(",")], RA.RANK, RA.LR, RA.NEUTRAL_PEN, ST.PT_STEPS
 ALPHAS, TRIM_FRAC, DONOR_MIN_ACC, N_RANDOM, BOOT = RA.ALPHAS, RA.TRIM_FRAC, RA.DONOR_MIN_ACC, RA.N_RANDOM, 2000
 if SMOKE: SEEDS, STEPS, ALPHAS, N_RANDOM, DONOR_MIN_ACC = [0], 3, [1], 2, 0.0
 TW = [w for w, _ in ST.TEST]
@@ -95,8 +96,10 @@ def predict(tok, m, labids, words, bs=32):
     return torch.cat(preds).numpy()
 
 
+LAST_PRED = {}
 def acc_with(tok, m, labids, org, W, c, a, words, items, rule):
-    org.on(W, c, a); cv = ST.correct_vec(predict(tok, m, labids, words), items, rule); org.off(); return cv
+    org.on(W, c, a); pr = predict(tok, m, labids, words); org.off(); LAST_PRED["p"] = pr
+    return ST.correct_vec(pr, items, rule)
 
 
 def grow(tok, m, labids, items, layer, neutral, seed):
@@ -196,7 +199,8 @@ def phase_receiver():
         true_pool = [(w, S["rule"][ci]) for w, ci in S["pool"]]
         for name, items in (("receiver-grown organ, 160 own labels", true_pool), ("receiver-grown organ, 64 own labels", true_pool[:64])):
             W, _, _ = grow(tok, m, labids, items, RL, neutral_r, 700 + seed + len(items)); arms[name] = (W, None)
-        res = {"untouched": {"test": ST.correct_vec(predict(tok, m, labids, TW), ST.TEST, S["rule"]).tolist()}, "arms": {}}
+        pu = predict(tok, m, labids, TW)
+        res = {"untouched": {"test": ST.correct_vec(pu, ST.TEST, S["rule"]).tolist(), "pred": [int(x) for x in pu]}, "arms": {}}
         log(f"seed {seed}: untouched {np.mean(res['untouched']['test']):.3f}")
         for name, (W, c) in arms.items():
             curve = []
@@ -204,7 +208,7 @@ def phase_receiver():
                 org.on(W, c, a); dmg = TT.neutral_nll(tok, m, C_ho) - base_nll; org.off()
                 val = acc_with(tok, m, labids, org, W, c, a, pw, S["pool"], S["rule"]).mean()
                 te = acc_with(tok, m, labids, org, W, c, a, TW, ST.TEST, S["rule"])
-                curve.append({"alpha": a, "damage": float(dmg), "val": float(val), "test": te.tolist()})
+                curve.append({"alpha": a, "damage": float(dmg), "val": float(val), "test": te.tolist(), "pred": [int(x) for x in LAST_PRED["p"]]})
             sec = max(curve, key=lambda c_: (c_["val"], -abs(np.log(c_["alpha"]))))
             res["arms"][name] = {"curve": curve, "secondary_alpha": sec["alpha"]}
             p = next(c_ for c_ in curve if c_["alpha"] == 1)
@@ -216,7 +220,9 @@ def phase_receiver():
 def phase_report():
     def load_run(d, seeds):
         return [json.load(open(os.path.join(d, f"receiver_seed{s}.json"))) for s in seeds]
-    E3 = load_run(OUT, SEEDS); E2 = load_run(os.path.join(ROOT, "results", "exp2"), SEEDS)
+    E3 = load_run(OUT, SEEDS)
+    try: E2 = load_run(os.path.join(ROOT, "results", "exp2"), SEEDS)
+    except FileNotFoundError: E2 = E3          # replication seeds have no experiment-2 counterpart; column repeats E3
     D3 = [np.load(os.path.join(OUT, f"donor_organ_seed{s}.npz")) for s in SEEDS]
     meta = json.load(open(os.path.join(OUT, "receiver_meta.json")))
     nI = len(TW); rng = np.random.RandomState(0); boots = [rng.randint(0, nI, (BOOT, nI)) for _ in SEEDS]

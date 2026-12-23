@@ -1,0 +1,77 @@
+# Pre-registration: overnight run of 2026-12-24
+
+Written and committed to git BEFORE any of the runs below. Results so far (experiments 1–3, diagnostic) are in
+results/SUMMARY.md. Experiment 3 (same family, SmolLM2-1.7B → SmolLM2-360M, seeds 0–2) missed its rule narrowly:
+transfer − random +0.035, 95% CI [−0.002, +0.074]. Because these four new tests were designed after seeing that
+result, none of them reuses seeds 0–2 for a confirmatory claim.
+
+## Shared definitions (unchanged from experiments 2–3)
+
+- Task: the made-up "Zorb" rule (category of a word → A/B/C/D), 208 fixed test words, chance 0.25.
+- Organ: rank-8 residual adapter h → h + α(h·W + c), grown only in the donor on 64 labelled items, 200 steps,
+  ordinary-text penalty. Donor precondition: organ test accuracy in the donor ≥ 0.60, else hard stop.
+- Controls: untouched receiver; WRONG-skill organ (trained on a deranged rule, moved the same way); RANDOM organs
+  (5 rank-8 draws, Frobenius norm matched to the true organ, moved the same way; their mean is the control);
+  NO TRANSLATION (donor matrix truncated/padded into the receiver without any map).
+- Reference (not a control): receiver grows its own organ from its own labels.
+- Statistics: paired bootstrap over the 208 test words (2000 resamples), each seed resampled with its own index
+  draws and the seed means averaged, as in experiments 2–3. "Beats X" = 95% percentile CI of (transfer − X) > 0.
+  One-sided bootstrap p for a comparison = fraction of resamples with difference ≤ 0.
+- **Confirmatory seeds: 3, 4, 5** (new rules [1,3,2,0], [2,3,0,1], [2,1,0,3], new donor/pool splits, drawn from the
+  same random stream as before so seeds 0–2 are unchanged). Seeds 0–2 are reported as descriptive only.
+- **Success rule for every hypothesis (intersection–union):** transfer beats ALL FOUR of untouched, wrong-skill,
+  random (mean of 5) and no translation. Hypothesis p-value = the largest of its four one-sided p-values.
+- **Multiplicity:** Holm–Bonferroni over the four hypotheses H1–H4 at family-wise 0.05. A hypothesis is called
+  CONFIRMED only if it passes Holm; "passes its own rule but not Holm" is reported as such.
+
+## H1: replication of experiment 3
+
+Exactly the experiment 3 protocol (family_test.py, donor SmolLM2-1.7B bf16 on MPS, receiver SmolLM2-360M fp32 on CPU,
+donor layer 14, Procrustes translator on the experiment-1 corpus, receiver layer chosen by held-out R², α = 1),
+on seeds 3–5. Output results/exp3_smollm17_repl/. Secondary (descriptive): pooled seeds 0–5.
+Added measurement (does not change any number above): the receiver's raw test predictions are saved, so the
+WRONG-skill organ can also be scored against its OWN rule.
+- H1b (secondary, not in Holm): the moved wrong-skill organ, scored against the wrong rule, beats the random organs
+  scored against the same wrong rule (CI > 0). Tests whether rule CONTENT survives the move.
+
+## H2: label-free dose
+
+The organ may arrive with the wrong strength. Dose rule fixed here, using NO labels: for every moved organ
+(true, wrong, each random, no-translation copy), α* = ρ_donor / ρ_receiver, where ρ = mean over the 160 pool-word
+Zorb prompts (last token, unlabelled) of ‖organ output‖ / ‖residual state‖ at the organ's layer, measured for the
+original organ in the donor and for the moved organ (at α = 1) in the receiver. Every arm gets its own α*.
+Confirmatory: same-family arms of H1 (seeds 3–5) evaluated at α*, same success rule. Descriptive: seeds 0–2.
+
+## H3: vocabulary-anchored transplant, same family (new method aimed at the write side)
+
+The diagnostic showed the read side of the organ can be translated (task-anchored map) but the write side breaks.
+Same-family models share one tokenizer, so the output side can be anchored on the shared vocabulary.
+- Organ placed after the LAST decoder layer of each model (donor 23 of 24, receiver 31 of 32), so its output goes
+  straight into final norm + LM head. Pre-registered fallback if the donor precondition fails there: second-to-last
+  layer. If both fail, H3 is reported as untestable.
+- Read map P (receiver → donor states): inverse of a weighted orthogonal Procrustes fitted donor → receiver on
+  (50%) the experiment-1 ordinary-text matched positions and (50%) all matched positions of Zorb prompts built from
+  the 224 NON-test words, with NO labels (the diagnostic's "task" map). P = Rᵀ / s.
+- Write map Q (donor → receiver write vectors): with E = W_U · diag(γ_final_norm), solve E_r X ≈ E_d by least squares
+  over the shared vocabulary rows, Q = k · Xᵀ, k = (mean RMS of receiver final residual) / (mean RMS of donor final
+  residual) on the 224 unlabelled non-test Zorb prompts (last token).
+- Moved organ: W_r = P W_d Q, c = (μ_d − μ_r P) W_d Q.
+- Same controls (all moved with P and Q), α = 1, same rule, seeds 3–5. Secondary: α* (H2 rule); mechanism
+  ablations (descriptive): plain-corpus read + vocabulary write; task read + Procrustes write; reference organ grown
+  in the receiver at the same layer from 64 labels.
+
+## H4: vocabulary-anchored transplant, cross family
+
+H3's method with donor Qwen2.5-0.5B-Instruct (the experiment 1–2 donor) and the same receiver. Shared vocabulary =
+token strings present in both byte-level BPE vocabularies. Matched positions re-computed for this pair. Run whatever
+H3's outcome is. Seeds 3–5, same rule and controls.
+
+## What is reported no matter what
+
+Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,
+threshold, layer, seed or control is changed after its results are seen. Any deviation forced by a crash or the
+memory watchdog is logged below with time and reason.
+
+## Deviation log
+
+(none yet)
