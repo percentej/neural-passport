@@ -106,7 +106,7 @@ while len(RULES) < len(SEEDS) + 1:
 RULE_OF = {**{s: RULES[i] for i, s in enumerate(SEEDS)}, PILOT_SEED: RULES[-1]}
 # replication seeds (added 2026-12-24, before any run on them): rules continue the SAME random stream, so the
 # rules of seeds 0-2 and the pilot are unchanged; each new seed gets a rule distinct from all earlier ones
-REPL_SEEDS = [3, 4, 5]
+REPL_SEEDS = [3, 4, 5, 6, 7, 8, 9, 10, 11]   # 6-11 added 2026-12-24 for H5, before any run on them
 _n0 = len(RULES)
 while len(RULES) < _n0 + len(REPL_SEEDS):
     p = [int(x) for x in _rr.permutation(4)]

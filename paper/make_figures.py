@@ -37,7 +37,7 @@ def groups():
 
 def fig_main():
     G = groups(); keys = ["untouched", "transfer", "wrong-skill", "random", "copy", "grown"]
-    W, H, ml, mb, mt = 120 + 150 * len(G), 380, 60, 70, 40; ph = H - mb - mt; bw = 18
+    W, H, ml, mb, mt = max(120 + 150 * len(G), 800), 380, 60, 70, 40; ph = H - mb - mt; bw = 18
     y = lambda v: mt + ph * (1 - v)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" font-family="Helvetica, Arial" font-size="11">',
          f'<rect width="{W}" height="{H}" fill="white"/>']

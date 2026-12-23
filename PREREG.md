@@ -73,6 +73,27 @@ and H3 (last layer), seeds 3-5, the receiver grows its own organ from N = 4, 8, 
 the seed's pool order; N = 64 already exists), same recipe as the reference arm. Reported: the accuracy curve and
 N* = smallest N whose mean test accuracy ≥ the transplant's mean test accuracy at α = 1. No pass/fail.
 
+## H5 (added 2026-12-24 ~02:20, AFTER seeing H1; on new seeds never run before): rule content, seed-level test
+
+Seen in H1 (exploratory, explore_h1.py): every TRAINED organ, once moved into the receiver (true or wrong rule), pushes
+animal words to the letter C (77-96% of animal answers), while random organs do not (4-15%); this rule-independent push
+matched the true rule in seeds 4-5 and inflated H1's accuracy. The comparison that cancels any push shared by the two
+trained organs is the difference-in-differences
+    DiD = [acc(T, true rule) − acc(W, true rule)] + [acc(W, wrong rule) − acc(T, wrong rule)],
+T = moved true-rule organ, W = moved wrong-rule organ, both scored on the 208 test words at α = 1.
+In H1 (seeds 3-5) DiD was positive in 3/3 seeds (+0.168), but 3 seeds cannot give a seed-level p below 0.125.
+
+- Protocol: experiment 3 / H1 exactly (donor SmolLM2-1.7B layer 14, same Procrustes translator, receiver layer from
+  held-out R², α = 1), receiver on MPS as in H1. Fresh seeds 6, 7, 8, 9, 10, 11; their rules continue the same random
+  stream (distinct from all earlier rules where possible). To save time only the arms needed are run: untouched,
+  transfer, wrong-skill, random ×5, no translation, at α = 1 (no receiver-grown organs, no α sweep).
+- **H5 passes** only if BOTH: (a) DiD > 0 in the exact one-sided sign-flip test over the 6 seeds at p < 0.05 (i.e. at
+  least 6/6 positive, or 5/6 with the negative one small enough; exact enumeration of 64 sign patterns), and (b) the
+  word-bootstrap 95% CI of the mean DiD over the 6 seeds is above 0.
+- Also reported (descriptive): the H1 four-control rule on seeds 6-11, the share of animal words answered C per arm,
+  and DiD pooled over seeds 3-11.
+- H5 is a new hypothesis, outside the H1-H4 Holm family; it is reported as a single follow-up test at 0.05.
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,

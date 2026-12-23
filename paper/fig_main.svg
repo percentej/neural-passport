@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="380" font-family="Helvetica, Arial" font-size="11">
-<rect width="420" height="380" fill="white"/>
-<line x1="60" x2="410" y1="310" y2="310" stroke="#e5e5e5"/><text x="54" y="314" text-anchor="end">0.00</text>
-<line x1="60" x2="410" y1="242.5" y2="242.5" stroke="#e5e5e5"/><text x="54" y="246.5" text-anchor="end">0.25</text>
-<line x1="60" x2="410" y1="175.0" y2="175.0" stroke="#e5e5e5"/><text x="54" y="179.0" text-anchor="end">0.50</text>
-<line x1="60" x2="410" y1="107.5" y2="107.5" stroke="#e5e5e5"/><text x="54" y="111.5" text-anchor="end">0.75</text>
-<line x1="60" x2="410" y1="40" y2="40" stroke="#e5e5e5"/><text x="54" y="44" text-anchor="end">1.00</text>
-<line x1="60" x2="410" y1="242.5" y2="242.5" stroke="#555" stroke-dasharray="4 3"/><text x="408" y="238.5" text-anchor="end" fill="#555">chance</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" font-family="Helvetica, Arial" font-size="11">
+<rect width="800" height="380" fill="white"/>
+<line x1="60" x2="790" y1="310" y2="310" stroke="#e5e5e5"/><text x="54" y="314" text-anchor="end">0.00</text>
+<line x1="60" x2="790" y1="242.5" y2="242.5" stroke="#e5e5e5"/><text x="54" y="246.5" text-anchor="end">0.25</text>
+<line x1="60" x2="790" y1="175.0" y2="175.0" stroke="#e5e5e5"/><text x="54" y="179.0" text-anchor="end">0.50</text>
+<line x1="60" x2="790" y1="107.5" y2="107.5" stroke="#e5e5e5"/><text x="54" y="111.5" text-anchor="end">0.75</text>
+<line x1="60" x2="790" y1="40" y2="40" stroke="#e5e5e5"/><text x="54" y="44" text-anchor="end">1.00</text>
+<line x1="60" x2="790" y1="242.5" y2="242.5" stroke="#555" stroke-dasharray="4 3"/><text x="788" y="238.5" text-anchor="end" fill="#555">chance</text>
 <text x="16" y="175.0" transform="rotate(-90 16 175.0)" text-anchor="middle">test accuracy (208 words)</text>
 <rect x="80" y="253.31730769230768" width="18" height="56.68269230769232" fill="#9aa5b1"><title>untouched: 0.210</title></rect>
 <rect x="100" y="253.75" width="18" height="56.25" fill="#d4a017"><title>transfer: 0.208</title></rect>

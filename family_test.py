@@ -46,6 +46,8 @@ def log(*a): print(f"[{time.time()-T0:6.0f}s]", *a, flush=True)
 
 SEEDS, RANK, LR, NEUTRAL_PEN, STEPS = [int(x) for x in os.environ.get("NP_SEEDS", "0,1,2").split(",")], RA.RANK, RA.LR, RA.NEUTRAL_PEN, ST.PT_STEPS
 ALPHAS, TRIM_FRAC, DONOR_MIN_ACC, N_RANDOM, BOOT = RA.ALPHAS, RA.TRIM_FRAC, RA.DONOR_MIN_ACC, RA.N_RANDOM, 2000
+LIGHT = os.environ.get("NP_LIGHT") == "1"     # H5: only α = 1, no receiver-grown organs
+if LIGHT: ALPHAS = [1]
 if SMOKE: SEEDS, STEPS, ALPHAS, N_RANDOM, DONOR_MIN_ACC = [0], 3, [1], 2, 0.0
 TW = [w for w, _ in ST.TEST]
 
@@ -221,7 +223,7 @@ def phase_receiver():
         for k in range(N_RANDOM):
             Mr = rs.randn(d, RANK) @ rs.randn(RANK, d); arms[f"random organ #{k}"] = theseus(Mr / np.linalg.norm(Mr) * nrm)
         true_pool = [(w, S["rule"][ci]) for w, ci in S["pool"]]
-        for name, items in (("receiver-grown organ, 160 own labels", true_pool), ("receiver-grown organ, 64 own labels", true_pool[:64])):
+        for name, items in (() if LIGHT else (("receiver-grown organ, 160 own labels", true_pool), ("receiver-grown organ, 64 own labels", true_pool[:64]))):
             W, _, _ = grow(tok, m, labids, items, RL, neutral_r, 700 + seed + len(items)); arms[name] = (W, None)
         pu = predict(tok, m, labids, TW)
         res = {"untouched": {"test": ST.correct_vec(pu, ST.TEST, S["rule"]).tolist(), "pred": [int(x) for x in pu]}, "arms": {}}
