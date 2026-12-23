@@ -27,9 +27,12 @@ DT = {"bfloat16": torch.bfloat16, "float32": torch.float32, "float16": torch.flo
 DEV_D, DEV_R = os.environ.get("NP_DEVICE_D", "mps"), os.environ.get("NP_DEVICE_R", "mps")
 SMOKE = os.environ.get("NP_SMOKE") == "1"
 SEEDS = [int(x) for x in os.environ.get("NP_SEEDS", "3,4,5").split(",")]
-OUT = os.path.join(ROOT, "results", f"vocab_{DONOR}" + ("_smoke" if SMOKE else "")); os.makedirs(OUT, exist_ok=True)
+TAG = os.environ.get("NP_TAG", "")
+LIGHT = os.environ.get("NP_LIGHT") == "1"      # H6/H7: α = 1 only, no ablations, no receiver-grown reference
+OUT = os.path.join(ROOT, "results", f"vocab_{DONOR}" + TAG + ("_smoke" if SMOKE else "")); os.makedirs(OUT, exist_ok=True)
 EXP1 = os.path.join(ROOT, "results", "exp1")
 ALPHAS, N_RANDOM, RANK, BOOT, MIN_ACC = [0.25, 0.5, 1, 2, 4], 5, 8, 2000, 0.60
+if LIGHT: ALPHAS = [1]
 if SMOKE: SEEDS, ALPHAS, N_RANDOM, MIN_ACC = SEEDS[:1], [1], 1, 0.0
 FT.STEPS = 3 if SMOKE else FT.STEPS
 TW = [w for w, _ in ST.TEST]
@@ -189,11 +192,12 @@ def phase_receiver():
         arms = {n: (*mv(W), W) for n, W in src.items()}
         Z = np.zeros((m.config.hidden_size,) * 2, np.float32); kk = min(d, Z.shape[0]); Z[:kk, :kk] = D["true_W"][:kk, :kk]
         arms["no translation (truncated/padded copy)"] = (Z, None, D["true_W"])
-        arms["ablation: plain read + vocabulary write"] = (*mv(D["true_W"], P=MP["P_plain"], M=pl), D["true_W"])
-        arms["ablation: task read + Procrustes write"] = (*mv(D["true_W"], Q=MP["Q_proc"]), D["true_W"])
-        true_pool = [(w, S["rule"][ci]) for w, ci in S["pool"]]
-        Wg, _, _ = FT.grow(tok, m, labids, true_pool[:64], RL, neutral_r, 700 + seed + 64)
-        arms["reference: receiver-grown organ, 64 own labels"] = (Wg, None, None)
+        if not LIGHT:
+            arms["ablation: plain read + vocabulary write"] = (*mv(D["true_W"], P=MP["P_plain"], M=pl), D["true_W"])
+            arms["ablation: task read + Procrustes write"] = (*mv(D["true_W"], Q=MP["Q_proc"]), D["true_W"])
+            true_pool = [(w, S["rule"][ci]) for w, ci in S["pool"]]
+            Wg, _, _ = FT.grow(tok, m, labids, true_pool[:64], RL, neutral_r, 700 + seed + 64)
+            arms["reference: receiver-grown organ, 64 own labels"] = (Wg, None, None)
         pu = FT.predict(tok, m, labids, TW)
         res = {"untouched": {"test": ST.correct_vec(pu, ST.TEST, S["rule"]).tolist(), "pred": [int(x) for x in pu]}, "arms": {}}
         log(f"seed {seed}: untouched {np.mean(res['untouched']['test']):.3f}")
@@ -249,6 +253,7 @@ def phase_report():
         L.append("| receiver untouched | " + " | ".join(f"{u.mean():.3f}" for u in U) + f" | {np.mean([u.mean() for u in U]):.3f} |")
         for n in names:
             if which == "star" and n.startswith("reference"): continue
+            if n != "random" and n not in R[0]["arms"]: continue
             v = vec(n, which if which == "star" else "one")
             L.append(f"| {n}{' (mean of 5)' if n == 'random' else ''} | " + " | ".join(f"{x.mean():.3f}" for x in v) + f" | {np.mean([x.mean() for x in v]):.3f} |")
         t = B(vec("transfer", which))

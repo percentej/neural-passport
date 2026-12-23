@@ -94,6 +94,21 @@ In H1 (seeds 3-5) DiD was positive in 3/3 seeds (+0.168), but 3 seeds cannot giv
   and DiD pooled over seeds 3-11.
 - H5 is a new hypothesis, outside the H1-H4 Holm family; it is reported as a single follow-up test at 0.05.
 
+## H6 and H7 (added 2026-12-24 ~02:58, after H3 passed and BEFORE any H4 receiver result existed)
+
+H3 (last-layer organ, same family) passed with transfer 0.989 vs ≤ 0.38 for every control on seeds 3-5, but three
+seeds cannot give a seed-level p below 0.125. H6 and H7 repeat the H3 / H4 method on the six fresh seeds 6-11
+(rules from the same random stream; also used by H5, no result on them exists yet), arms: untouched, transfer,
+wrong-skill, random ×5, no translation, at α = 1 (no ablations, no receiver-grown reference, no α sweep).
+
+- **H6 (same family, SmolLM2-1.7B → SmolLM2-360M)** and **H7 (cross family, Qwen2.5-0.5B → SmolLM2-360M)** each pass
+  only if ALL of: (a) the four-control rule of H1-H4 (all four word-bootstrap 95% CIs > 0, seeds 6-11 pooled);
+  (b) transfer − random > 0 in the exact one-sided sign-flip test over the 6 seeds at p < 0.05;
+  (c) DiD (as in H5) > 0 in the exact sign-flip test over the 6 seeds at p < 0.05.
+- H5, H6, H7 form a second family; Holm-Bonferroni over these three at 0.05 (hypothesis p = the largest of its
+  component p-values, where the sign-flip p-values are exact).
+- Order of runs: H6, H7, then H5, then E5 (H5 and E5 unchanged).
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,
