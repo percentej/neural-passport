@@ -280,6 +280,20 @@ confirmed under Holm (thresholds 0.0167 and 0.025). The difference-in-difference
 
 H5_PLACEHOLDER
 
+## 5.11 A second, spelling-based skill (H8; untestable as pre-registered, plus exploration)
+
+To test generality we pre-registered a second skill whose answer depends on a word's *spelling*: "Glim" classes are
+the range of a word's first letter (A–C, D–K, L–P, Q–Z), mapped to letters by each seed's rule (192 test words), moved
+across families with the H4 method. The donor precondition failed: a rank-8 organ after Qwen's last layer reached only
+0.500 / 0.531 (layers 23 / 22, seed 3) against the 0.60 threshold, so **H8 is untestable** as pre-registered.
+
+*Exploration (not pre-registered; `results/vocab_qwen_glim_explore/table.md`).* With the precondition disabled, the
+partially trained donor organs (0.500 / 0.505 / 0.526 in the donor) were moved anyway. The receiver rose from 0.233 to
+0.307, while the wrong-rule organ (0.222), random organs (0.241) and the untranslated matrix (0.245) did not; all four
+differences had 95% CIs above zero (+0.063 to +0.085). The transplant therefore carried roughly 30% of the donor's
+own gain over chance (+0.07 of +0.26). We read this as a hint that output-interface transplants are not specific to
+the category rule, with the caveat that the donor itself could not represent the spelling rule well at that layer.
+
 MORE_RESULTS_PLACEHOLDER
 
 # 6 Discussion

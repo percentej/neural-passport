@@ -363,3 +363,77 @@ seed-level: transfer > random in 6/6 (sign-flip p 0.0156); DiD > 0 in 6/6 (sign-
 [     5s] donor smollm17: 24 layers, hidden 2048, dtype torch.bfloat16, device mps; organ layer 14
 [    62s] donor corpus states (12000, 2048)
 [    73s]    grow step 0: loss 1.791
+[   124s]    grow step 50: loss 0.248
+[   169s]    grow step 100: loss 0.000
+[   217s]    grow step 150: loss 0.000
+[   272s] seed 6 donor true-skill organ: test acc 0.986 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0017
+[   272s]    grow step 0: loss 1.677
+[   320s]    grow step 50: loss 0.083
+[   368s]    grow step 100: loss 0.000
+[   415s]    grow step 150: loss 0.000
+[   472s] seed 6 donor wrong-skill organ: test acc 0.995 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0016
+[   488s] seed 6 trimmed organ: donor test acc 0.611
+[   498s]    grow step 0: loss 1.712
+[   545s]    grow step 50: loss 0.019
+[   595s]    grow step 100: loss 0.000
+[   643s]    grow step 150: loss 0.000
+[   700s] seed 7 donor true-skill organ: test acc 0.957 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0018
+[   701s]    grow step 0: loss 1.753
+[   750s]    grow step 50: loss 0.003
+[   798s]    grow step 100: loss 0.000
+[   847s]    grow step 150: loss 0.000
+[   905s] seed 7 donor wrong-skill organ: test acc 0.976 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0013
+[   921s] seed 7 trimmed organ: donor test acc 0.274
+[   931s]    grow step 0: loss 1.497
+[   978s]    grow step 50: loss 0.107
+[  1026s]    grow step 100: loss 0.000
+[  1073s]    grow step 150: loss 0.000
+[  1129s] seed 8 donor true-skill organ: test acc 0.971 (donor untouched 0.260), loss 0.000, ordinary-text ratio 0.0013
+[  1130s]    grow step 0: loss 1.513
+[  1177s]    grow step 50: loss 1.152
+[  1226s]    grow step 100: loss 0.004
+[  1274s]    grow step 150: loss 0.000
+[  1330s] seed 8 donor wrong-skill organ: test acc 1.000 (donor untouched 0.260), loss 0.000, ordinary-text ratio 0.0018
+[  1346s] seed 8 trimmed organ: donor test acc 0.534
+[  1355s]    grow step 0: loss 1.800
+[  1403s]    grow step 50: loss 0.002
+[  1452s]    grow step 100: loss 0.000
+[  1500s]    grow step 150: loss 0.000
+[  1556s] seed 9 donor true-skill organ: test acc 0.971 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0017
+[  1557s]    grow step 0: loss 1.822
+[  1606s]    grow step 50: loss 0.578
+[  1654s]    grow step 100: loss 0.001
+[  1702s]    grow step 150: loss 0.000
+[  1760s] seed 9 donor wrong-skill organ: test acc 0.971 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0015
+[  1776s] seed 9 trimmed organ: donor test acc 0.375
+[  1787s]    grow step 0: loss 1.505
+[  1836s]    grow step 50: loss 0.185
+[  1886s]    grow step 100: loss 0.000
+[  1937s]    grow step 150: loss 0.000
+[  1998s] seed 10 donor true-skill organ: test acc 0.986 (donor untouched 0.250), loss 0.000, ordinary-text ratio 0.0011
+[  1999s]    grow step 0: loss 1.741
+[  2049s]    grow step 50: loss 0.624
+[  2101s]    grow step 100: loss 0.001
+[  2152s]    grow step 150: loss 0.000
+[  2213s] seed 10 donor wrong-skill organ: test acc 0.971 (donor untouched 0.250), loss 0.000, ordinary-text ratio 0.0013
+[  2230s] seed 10 trimmed organ: donor test acc 0.260
+[  2241s]    grow step 0: loss 1.862
+[  2293s]    grow step 50: loss 1.013
+[  2344s]    grow step 100: loss 0.003
+[  2396s]    grow step 150: loss 0.000
+[  2456s] seed 11 donor true-skill organ: test acc 0.986 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0020
+[  2457s]    grow step 0: loss 1.757
+[  2509s]    grow step 50: loss 0.142
+[  2560s]    grow step 100: loss 0.000
+[  2612s]    grow step 150: loss 0.000
+[  2674s] seed 11 donor wrong-skill organ: test acc 0.981 (donor untouched 0.245), loss 0.000, ordinary-text ratio 0.0021
+[  2691s] seed 11 trimmed organ: donor test acc 0.255
+=== H5 donor OK Thu Dec 24 05:22:44 IST 2026
+=== H5 receiver try 1 Thu Dec 24 05:22:44 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<01:17,  3.71it/s]Loading weights:  44%|████▍     | 129/290 [00:00<00:00, 428.84it/s]Loading weights:  68%|██████▊   | 197/290 [00:00<00:00, 483.50it/s]Loading weights:  90%|█████████ | 261/290 [00:00<00:00, 497.53it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 432.28it/s]
+[     2s] receiver device mps
+[    30s] donor layer 14 -> receiver layer 19: held-out R2 0.592
+[    38s] seed 6: untouched 0.370
+[    47s] seed 6 transfer: α=1 test 0.212 (damage +0.028); label-tuned α=1 test 0.212
+[    55s] seed 6 transfer, trimmed (5% channels): α=1 test 0.332 (damage +0.006); label-tuned α=1 test 0.332
+[    64s] seed 6 wrong-skill organ: α=1 test 0.264 (damage +0.123); label-tuned α=1 test 0.264

@@ -340,3 +340,10 @@ results/vocab_qwen/table.md. Holm-Bonferroni over H1-H4: **all four confirmed.**
   is translated with a map anchored on unlabelled task prompts; the vocabulary write map is not the decisive part.
 - Deviation: receivers ran on MPS float32 (gate: 208/208 identical answers vs CPU); logged in PREREG.md.
 - Running at the time of writing: H5-H7 (fresh seeds 6-11) and H8 (second, spelling-based skill).
+- **H6 / H7 (last-layer transplant, fresh seeds 6-11): both CONFIRMED** (Holm over H5-H7). Same family 0.983, cross
+  family 0.933 vs untouched 0.216, random 0.216 / 0.198, no translation 0.191 / 0.240; transfer > random and DiD > 0
+  in 6/6 seeds each (exact sign-flip p = 1/64). Ordinary-text damage at α = 1: +0.006-0.033 (same), +0.043-0.070
+  (cross) nats/token. results/FAMILY2_RESULTS.md.
+- **H8 (second skill, "Glim", spelling-based): UNTESTABLE** - the donor organ reached only 0.500 (layer 23) / 0.531
+  (layer 22) < 0.60. Exploratory follow-up with the precondition off: receiver 0.307 vs untouched 0.233, wrong 0.222,
+  random 0.241, copy 0.245 (all CIs > 0) - about 30% of the donor's partial gain carried over.
