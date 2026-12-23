@@ -196,6 +196,33 @@ acc(T, wrong)]. DiD was +0.346, +0.048 and +0.111 in seeds 3–5 (mean +0.168, w
 i.e. each organ carries some of *its own* rule into the receiver. With three seeds the smallest attainable seed-level
 p is 0.125, so we pre-registered a new test on six fresh seeds (H5, Section 5.10) before running it.
 
+## 5.8 Transplanting at the output interface (H3, same family, seeds 3–5)
+
+Motivated by the diagnostic, H3 places the organ after the **last** decoder layer of both models, where its output
+passes only through the final norm and the language-model head, and translates its two sides separately: the read
+side with the task-anchored map (no labels), the write side with a least-squares map between the two models'
+(norm-scaled) unembedding matrices over their shared vocabulary (49,149 tokens; the map explains 27% of the variance of
+the donor's unembedding). The organ again worked inside the donor at this layer (0.966 / 0.962 / 0.957).
+
+| arm (α = 1, mean of seeds 3–5) | accuracy on the true rule | accuracy on the wrong rule | ordinary-text damage (nats/token) |
+|---|---|---|---|
+| receiver untouched | 0.377 | – | – |
+| **transplanted organ** | **0.989** | 0.003 | +0.005 to +0.032 |
+| transplanted wrong-rule organ | 0.011 | **0.981** | +0.016 to +0.040 |
+| random organs (mean of 5) | 0.372 | – | +0.005 to +0.013 (draw #0) |
+| donor matrix, no translation | 0.362 | – | +0.004 to +0.008 |
+| ablation: plain read + vocabulary write | 0.921 | – | – |
+| ablation: task read + Procrustes write | 0.987 | – | – |
+| reference: organ grown in the receiver from 64 labels | 0.995 | – | +0.13 to +0.19 |
+
+The transplanted organ beat every control by more than 0.6 (all four CIs above +0.57; H3 **passed**, p < 0.001,
+`results/vocab_smollm17/table.md`). The wrong-rule organ installs *its own* rule almost perfectly (0.98 on the wrong
+rule), so the receiver gains rule content, not a generic push. The organ is robust to its strength (0.90–0.995 for
+α from 0.25 to 4; the label-free α* = 1.09–1.35 gave 0.990) and damages ordinary text less than an organ the receiver
+grows itself. The ablations locate the cause: once the organ sits at the output interface, even the plain Procrustes
+write map works (0.987); a task-anchored read map adds a few points over a plain one (0.989 vs 0.921). Within one
+family the decisive factor is therefore *where* the organ is transplanted, not the vocabulary write map.
+
 MORE_RESULTS_PLACEHOLDER
 
 # 6 Discussion

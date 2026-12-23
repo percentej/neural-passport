@@ -254,3 +254,7 @@ transfer vs untouched +0.614 [+0.575, +0.652] p=0.0000; wrong-skill +0.979 [+0.9
 [    97s]    grow step 50: loss 0.800
 [   105s]    grow step 100: loss 0.117
 [   113s]    grow step 150: loss 0.031
+[   123s] layer 23 seed 4 donor true organ: test acc 0.976 (untouched 0.250), ordinary-text ratio 0.0170
+[   123s]    grow step 0: loss 3.330
+[   132s]    grow step 50: loss 0.436
+[   140s]    grow step 100: loss 0.096
