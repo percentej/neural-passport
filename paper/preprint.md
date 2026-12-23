@@ -18,9 +18,10 @@ mid-layer organ passed a pre-registered replication, but exploratory analysis sh
 rule-independent push shared by all trained organs. Placing the organ after the **last** decoder layer, where its
 output feeds only the language-model head, and translating its read side with a map fitted on unlabelled task prompts,
 changed the picture: the receiver answered by the transplanted rule on 98.3% (same family) and 93.3% (across
-families) of held-out words in six fresh, pre-registered seeds (controls 19–24%; exact seed-level p = 1/64 each,
+families) of held-out words in six fresh, pre-registered seeds (untouched, random-organ and untranslated controls 19–24%; exact seed-level p = 1/64 each,
 Holm-confirmed), and a transplanted wrong-rule organ made the receiver follow the wrong rule just as faithfully. The
-transplant barely changes the receiver's loss on ordinary text. A second, spelling-based skill could not be grown in
+transplant raises the receiver's loss on held-out ordinary text by only 0.006–0.07 nats per token (an organ grown
+in the receiver itself: 0.13–0.19). A second, spelling-based skill could not be grown in
 the donor at the last layer, so it remains untested. COST_ABSTRACT_PLACEHOLDER All hypotheses, success rules and
 deviations were committed to version control before the corresponding runs, and every result, including all negative
 ones, is reported.
