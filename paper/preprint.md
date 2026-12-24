@@ -21,7 +21,11 @@ changed the picture: the receiver answered by the transplanted rule on 98.3% (sa
 families) of held-out words in six fresh, pre-registered seeds (untouched, random-organ and untranslated controls 19–24%; exact seed-level p = 1/64 each,
 Holm-confirmed), and a transplanted wrong-rule organ made the receiver follow the wrong rule just as faithfully. The
 transplant raises the receiver's loss on held-out ordinary text by only 0.006–0.07 nats per token (an organ grown
-in the receiver itself: 0.13–0.19). A second, spelling-based skill could not be grown in
+in the receiver itself: 0.13–0.19). A further pre-registered test moved knowledge the receiver cannot infer: 208
+arbitrary word–letter facts memorised by a donor organ. The receiver recalled 39.5% (same family) and 35.3% (across
+families) of them, against 24.6% untouched and 19–25% for every control, in all six fresh seeds (p = 1/64 each,
+Holm-confirmed). This is a real but partial transfer, closing about one fifth of the gap to an organ grown in the
+receiver from the same facts. A second, spelling-based skill could not be grown in
 the donor at the last layer, so it remains untested. The transplanted organ is worth 16–32 of the receiver's own labelled examples, while the donor needed 64 to grow
 it; a transplant saves labels only when the organ already exists or is reused. All hypotheses, success rules and
 deviations were committed to version control before the corresponding runs, and every result, including all negative
@@ -57,6 +61,9 @@ report every outcome. Our contributions are:
 4. A cost comparison against simply teaching the receiver, and a documented limit: a spelling-based skill that the
    donor could not hold at the output interface (Sections 5.11–5.12), and an exploratory depth sweep showing that the
    transfer works only after the very last layer (Section 5.13).
+5. A pre-registered test of *knowledge* transfer: 208 arbitrary word–letter facts that the receiver cannot infer
+   move through the same output-interface transplant within and across families, above every control on all six
+   seeds, but only partially (Section 5.14).
 
 # 2 Related work
 
@@ -360,6 +367,44 @@ layer before the last, two partial variants did (0.59–0.74) but the full metho
 every variant work. With a single seed this is descriptive, but it agrees with the diagnostic of Section 5.5: whatever
 the organ writes must reach the unembedding without passing through further model-specific layers.
 
+## 5.14 Moving facts the receiver cannot infer (H9, H10, seeds 12–17)
+
+The Zorb rule maps a feature the receiver already computes onto letters, so a successful transplant could in
+principle be little more than a re-labelling of existing knowledge. To test whether the method can carry
+*information the receiver does not have*, we pre-registered a knowledge task (H9 same family, H10 cross family;
+`KNOWLEDGE_DESIGN.md`, PREREG.md, committed before any receiver run). Each of the 208 test words gets its own random
+letter, balanced so that every letter occurs 13 times within each category. Any constant answer and any answer
+computed from the category therefore scores exactly 0.25. The wrong-facts control uses letter + 1 (mod 4) for every
+word. A rank-8 organ after the donor's last layer memorises all 208 facts (800 steps, fixed from a donor-only pilot
+on a separate seed before any receiver run; the pilot rule had not foreseen Qwen landing between 0.60 and 0.95, and
+this deviation is logged). The organ is then moved with the H4/H7 method (Section 5.9) and tested on the same 208
+words with the training prompt. The success rule, controls and statistics are those of H6/H7. H9 and H10 form their
+own Holm family.
+
+| seeds 12–17 | donor (own organ) | untouched | **transplant** | wrong-facts organ | random (5) | no translation | receiver-grown (208 labels) | seeds transfer > random | seeds DiD > 0 |
+|---|---|---|---|---|---|---|---|---|---|
+| H9, same family | 1.000 | 0.246 | **0.395** (0.351–0.447) | 0.191 | 0.250 | 0.253 | 0.924 | 6/6 | 6/6 |
+| H10, cross family | 0.78–0.93 | 0.246 | **0.353** (0.298–0.389) | 0.216 | 0.247 | 0.249 | 0.925 | 6/6 | 6/6 |
+
+Both hypotheses pass every component of their rule and are confirmed under Holm (both p = 0.0156; thresholds 0.025
+and 0.05; `results/KNOWLEDGE_RESULTS.md`). The word-bootstrap 95% CIs of transplant minus control are +0.106 to +0.244
+(same family) and +0.071 to +0.174 (cross family) across the four controls. The wrong-facts organ pushes the receiver
+*below* chance (0.191, 0.216), so the transplant carries the specific word–letter pairs rather than a generic push.
+Three descriptive measures, registered without pass/fail rules:
+
+- **Bridge identity (D0, label-free).** For 87.0% (same family) and 77.4% (cross family) of the 208 test words, the
+  receiver's translated last-layer state is nearer to the donor's state for the same word than to any other word's
+  (top-5: 97.6%, 93.8%; chance 0.5%). The read map therefore preserves word identity, not only category.
+- **Paraphrase (D1).** Asked in a different wording, the transplant gives 0.304 / 0.303 against 0.251 untouched, and
+  the receiver-grown organ gives 0.456 / 0.450. The donor itself recalls only 0.25–0.49 under the paraphrase: the
+  facts are largely bound to the training prompt, in every model.
+- **Damage (D2).** The transplant raises the loss on held-out ordinary text by 0.047–0.073 (same family) and
+  0.101–0.207 (cross family) nats per token. The organ grown in the receiver costs 0.88–1.98.
+
+The transfer is real but partial. It closes about 22% (same family) and 16% (cross family) of the gap between the
+untouched receiver and an organ grown in the receiver from the 208 labels, whereas the rule transplant of H6/H7
+closed almost all of it. These facts were taught to the donor for this test rather than acquired in pre-training.
+
 # 6 Discussion
 
 **Where the organ sits decides whether it can be moved.** The same organ design, trained the same way, failed to
@@ -375,11 +420,15 @@ text alone transfers most of the skill across families (0.764), while one anchor
 transfers nearly all of it (0.958).
 
 **What exactly moves.** The Zorb skill is a mapping from a feature both models already compute, a word's category, to
-an answer letter. The transplanted organ supplies that mapping; it does not create the feature. This is a narrower
-claim than moving *knowledge*: a receiver that does not represent the needed feature has nothing for the organ to read.
-Our attempt at a second skill that depends on spelling did not get that far, since the donor itself could not hold the
-spelling rule in a last-layer organ (0.50 against the 0.60 precondition). Whether output-interface transplants extend
-to skills that need intermediate computation, multi-token answers or genuine domain knowledge is open.
+an answer letter. The transplanted organ supplies that mapping; it does not create the feature. The knowledge test
+(Section 5.14) removes the shortcut: each word's letter is arbitrary, so the receiver can only answer above chance if
+the organ carries word-specific information. It does, within and across families, but only about one fifth of it
+arrives. The read map preserves word identity well (77–87% nearest-neighbour identity), yet most of the stored
+facts are lost. We did not test where they are lost. One possibility is that telling 208 individual words apart needs
+a more exact translation of the organ's input than telling four categories apart. Our attempt at a second skill that depends on spelling did not get that far, since the donor
+itself could not hold the spelling rule in a last-layer organ (0.50 against the 0.60 precondition). Whether
+output-interface transplants extend to skills that need intermediate computation, multi-token answers or knowledge
+acquired in pre-training is open.
 
 **Controls that matter.** Norm-matched random organs were not enough to detect the artifact we found in H1: every
 *trained* organ, whatever rule it encoded, pushed animal words towards one letter after transport, while random organs
@@ -395,23 +444,28 @@ receivers, including receivers from another model family, at the cost of a linea
 **Relation to the original goal.** The motivating question was whether a domain such as security could be cut out of a
 large multi-domain model and pasted into a smaller one. Our results support a much narrower statement: a
 compact, separately grown organ that maps features the receiver already has onto output tokens can be pasted across
-model families without training the receiver, if it is placed at the output interface. They do not show that domain
-knowledge can be moved this way, and the literature suggests that subject knowledge is not stored in separable units.
+model families without training the receiver, if it is placed at the output interface. Arbitrary facts held in such
+an organ also move, but only in part, and they stay bound to the wording they were learned with. These results do not
+show that knowledge a model acquired in pre-training can be moved this way. The literature suggests that such subject
+knowledge is not stored in separable units, whereas our facts were placed in a separable organ by construction.
 
 # 7 Limitations
 
 - **One working skill type.** The positive results concern a category-to-letter rule with single-token answers. A second,
   spelling-based skill could not be held by the donor at the output interface (H8 untestable); the exploratory
-  transfer of its partial organ is suggestive only. Skills that need multi-step computation, multi-token answers or
-  knowledge the receiver lacks are untested.
-- **The receiver must already compute the feature.** The output-interface organ maps features the receiver already
-  represents (word category) onto answer tokens. It cannot supply a missing representation, so it is not evidence that
-  *knowledge* can be transplanted.
+  transfer of its partial organ is suggestive only. Skills that need multi-step computation or multi-token answers
+  are untested.
+- **Knowledge transfer is partial and synthetic.** The rule transplant maps features the receiver already represents
+  (word category) onto answer tokens. The knowledge test (H9/H10) shows that word-specific facts also move, but
+  only about 16–22% of the attainable gain arrives. The facts were memorised by the donor's organ for this test, not
+  acquired in pre-training, and they barely survive a paraphrase in either model.
 - **Small models, one receiver.** 0.36–1.7B parameters, a single receiver (SmolLM2-360M) and two donors, on one laptop.
 - **Unlabelled in-domain data for the read map.** The best read map uses 224 unlabelled prompts built from words of the
   task's categories. A map fitted on ordinary text alone transfers less (0.764 vs 0.958 across families).
-- **Seeds.** Pre-registered tests used 3 (H1–H4) or 6 (H5–H7) seeds. The last-layer result is consistent across all 18
-  of its seeds; the mid-layer results vary strongly between seeds.
+- **Seeds.** Pre-registered tests used 3 (H1–H4) or 6 (H5–H7, H9–H10) seeds. The last-layer rule result is consistent
+  across all 18 of its seeds and the knowledge result across all 12; the mid-layer results vary strongly between seeds.
+- **Tested on the training prompt.** In the knowledge test the organ is trained and tested on the same 208 words,
+  because the task is memorisation; generalisation is measured only through the paraphrase prompt (descriptive).
 - **Closed-form maps only.** Trained translators (e.g. MATCHA or adapter interfaces) were not compared.
 - **Numerical settings.** bfloat16 donors and MPS receivers, after stability gates; deviations are logged in PREREG.md.
 
