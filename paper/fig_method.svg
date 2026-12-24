@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" font-family="Georgia, 'Times New Roman', serif" font-size="13">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="400" fill="#fff"/>
+
+  <!-- DONOR -->
+  <text x="130" y="24" text-anchor="middle" font-weight="bold" font-size="15">Donor model</text>
+  <text x="130" y="42" text-anchor="middle" fill="#555">e.g. Qwen2.5-0.5B · weights frozen</text>
+  <rect x="40" y="56" width="180" height="26" rx="4" fill="#eef1f5" stroke="#8a96a8"/>
+  <text x="130" y="74" text-anchor="middle">"Word: tiger  Zorb class:"</text>
+  <rect x="40" y="92" width="180" height="22" rx="3" fill="#dfe6ef" stroke="#8a96a8"/><text x="130" y="108" text-anchor="middle">layer 1</text>
+  <text x="130" y="128" text-anchor="middle" fill="#555">⋮</text>
+  <rect x="40" y="134" width="180" height="22" rx="3" fill="#dfe6ef" stroke="#8a96a8"/><text x="130" y="150" text-anchor="middle">last layer (24)</text>
+  <rect x="40" y="166" width="180" height="40" rx="6" fill="#f6c89a" stroke="#c46a1a" stroke-width="2"/>
+  <text x="130" y="183" text-anchor="middle" font-weight="bold">organ  W  (rank 8)</text>
+  <text x="130" y="199" text-anchor="middle" font-size="11.5">grown here: h → h + α·hW</text>
+  <rect x="40" y="216" width="180" height="24" rx="3" fill="#dfe6ef" stroke="#8a96a8"/><text x="130" y="233" text-anchor="middle">final norm + unembedding E</text>
+  <rect x="70" y="252" width="120" height="26" rx="4" fill="#e3f1e3" stroke="#5f9a5f"/>
+  <text x="130" y="270" text-anchor="middle">answer: C</text>
+  <line x1="130" y1="82" x2="130" y2="91" stroke="#333" marker-end="url(#ar)"/>
+  <line x1="130" y1="156" x2="130" y2="165" stroke="#333" marker-end="url(#ar)"/>
+  <line x1="130" y1="206" x2="130" y2="215" stroke="#333" marker-end="url(#ar)"/>
+  <line x1="130" y1="240" x2="130" y2="251" stroke="#333" marker-end="url(#ar)"/>
+
+  <!-- MAPS -->
+  <text x="450" y="24" text-anchor="middle" font-weight="bold" font-size="15">Translation (no training, no answers)</text>
+  <text x="450" y="42" text-anchor="middle" fill="#555">two maps fitted on text both models read</text>
+  <rect x="320" y="70" width="260" height="56" rx="6" fill="#e8e4f3" stroke="#7a6aa8"/>
+  <text x="450" y="91" text-anchor="middle" font-weight="bold">read map P</text>
+  <text x="450" y="109" text-anchor="middle" font-size="12">receiver state → donor-like state</text>
+  <text x="450" y="121" text-anchor="middle" font-size="11" fill="#555">(Procrustes fit, Section 4.4)</text>
+  <rect x="320" y="140" width="260" height="56" rx="6" fill="#e8e4f3" stroke="#7a6aa8"/>
+  <text x="450" y="161" text-anchor="middle" font-weight="bold">write map Q</text>
+  <text x="450" y="179" text-anchor="middle" font-size="12">donor change → same change of answer scores</text>
+  <text x="450" y="191" text-anchor="middle" font-size="11" fill="#555">(fit between unembeddings E_d, E_r)</text>
+  <rect x="320" y="212" width="260" height="56" rx="6" fill="#fff7ee" stroke="#c46a1a" stroke-dasharray="5,3"/>
+  <text x="450" y="235" text-anchor="middle" font-weight="bold">moved organ</text>
+  <text x="450" y="256" text-anchor="middle" font-style="italic" font-size="14">W<tspan font-size="10" dy="3">r</tspan><tspan dy="-3"> = P W Q ,   c = (μ</tspan><tspan font-size="10" dy="3">d</tspan><tspan dy="-3"> − μ</tspan><tspan font-size="10" dy="3">r</tspan><tspan dy="-3"> P) W Q</tspan></text>
+  <path d="M220,186 C270,186 280,240 319,240" fill="none" stroke="#c46a1a" stroke-width="2" marker-end="url(#ar)"/>
+  <path d="M581,240 C620,240 630,186 679,186" fill="none" stroke="#c46a1a" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- RECEIVER -->
+  <text x="770" y="24" text-anchor="middle" font-weight="bold" font-size="15">Receiver model</text>
+  <text x="770" y="42" text-anchor="middle" fill="#555">SmolLM2-360M · weights frozen</text>
+  <rect x="680" y="56" width="180" height="26" rx="4" fill="#eef1f5" stroke="#8a96a8"/>
+  <text x="770" y="74" text-anchor="middle">"Word: tiger  Zorb class:"</text>
+  <rect x="680" y="92" width="180" height="22" rx="3" fill="#dfe6ef" stroke="#8a96a8"/><text x="770" y="108" text-anchor="middle">layer 1</text>
+  <text x="770" y="128" text-anchor="middle" fill="#555">⋮</text>
+  <rect x="680" y="134" width="180" height="22" rx="3" fill="#dfe6ef" stroke="#8a96a8"/><text x="770" y="150" text-anchor="middle">last layer (32)</text>
+  <rect x="680" y="166" width="180" height="40" rx="6" fill="#f6c89a" stroke="#c46a1a" stroke-width="2"/>
+  <text x="770" y="183" text-anchor="middle" font-weight="bold">moved organ  W<tspan font-size="10" dy="3">r</tspan><tspan dy="-3">, c</tspan></text>
+  <text x="770" y="199" text-anchor="middle" font-size="11.5">h → h + α·(hW<tspan font-size="9" dy="3">r</tspan><tspan dy="-3"> + c)</tspan></text>
+  <rect x="680" y="216" width="180" height="24" rx="3" fill="#dfe6ef" stroke="#8a96a8"/><text x="770" y="233" text-anchor="middle">final norm + unembedding E</text>
+  <rect x="710" y="252" width="120" height="26" rx="4" fill="#e3f1e3" stroke="#5f9a5f"/>
+  <text x="770" y="270" text-anchor="middle">answer: C ?</text>
+  <line x1="770" y1="82" x2="770" y2="91" stroke="#333" marker-end="url(#ar)"/>
+  <line x1="770" y1="156" x2="770" y2="165" stroke="#333" marker-end="url(#ar)"/>
+  <line x1="770" y1="206" x2="770" y2="215" stroke="#333" marker-end="url(#ar)"/>
+  <line x1="770" y1="240" x2="770" y2="251" stroke="#333" marker-end="url(#ar)"/>
+
+  <!-- CONTROLS -->
+  <rect x="40" y="304" width="820" height="80" rx="6" fill="#fafafa" stroke="#bbb"/>
+  <text x="56" y="326" font-weight="bold">Compared against controls that get exactly the same treatment (Section 4.6):</text>
+  <text x="56" y="348">① no organ   ② an organ grown on a wrong answer key   ③ five random organs of equal size   ④ the donor's organ copied without translation</text>
+  <text x="56" y="370" fill="#555">The transplant counts only if it beats all four, with the success rule written down before the run.</text>
+</svg>

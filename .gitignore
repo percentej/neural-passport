@@ -6,3 +6,5 @@ __pycache__/
 *.npz
 viz/vendor/
 .cache/
+.DS_Store
+out.txt

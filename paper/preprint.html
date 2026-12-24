@@ -20,7 +20,6 @@ width: 0.8em;
 margin: 0 0.8em 0.2em -1.6em;
 vertical-align: middle;
 }
-.display.math{display: block; text-align: center; margin: 0.5rem auto;}
 </style>
   <style type="text/css">body { max-width: 780px; margin: 2em auto; font-family: "Times New Roman", Georgia, serif; font-size: 11pt; line-height: 1.45; color: #111; padding: 0 1em; }
 h1 { font-size: 15pt; margin-top: 1.6em; } h2 { font-size: 12.5pt; margin-top: 1.3em; }
@@ -32,6 +31,11 @@ figure { margin: 1em 0; text-align: center; } figure img { max-width: 100%; }
 figcaption { font-size: 9pt; text-align: left; color: #333; margin-top: 0.4em; }
 code { font-size: 9pt; } p { text-align: justify; }
 @media print { body { margin: 0 auto; } h1, h2 { page-break-after: avoid; } table, figure { page-break-inside: avoid; } }
+math { font-family: "STIX Two Math", "Latin Modern Math", "Cambria Math", serif; font-size: 1.05em; }
+math[display="block"] { display: block math; margin: 0.9em 0; font-size: 1.1em; }
+.plain { border: 1px solid #bbb; background: #fafafa; padding: 0.6em 0.9em; }
+math[display="block"] { text-align: center !important; width: 100%; }
+p:has(> math[display="block"]) { text-align: center; }
 </style>
 </head>
 <body>
@@ -39,7 +43,7 @@ code { font-size: 9pt; } p { text-align: justify; }
 <h1 class="title">The Last Layer Is All You Need? Transplanting Skills
 and Facts Between Language Models Without Training the Receiver</h1>
 <p class="author">Tej Gokani</p>
-<p class="date">Draft, December 2026</p>
+<p class="date">December 2026</p>
 </header>
 <h1 id="abstract">Abstract</h1>
 <p>We ask whether a skill that one language model has acquired can be
@@ -83,6 +87,19 @@ labels only when the organ already exists or is reused. All hypotheses,
 success rules and deviations were committed to version control before
 the corresponding runs, and every result, including all negative ones,
 is reported.</p>
+<p><strong>In plain words.</strong> Large AI language models learn many
+skills at once. We asked whether one skill can be cut out of one model
+and pasted into a different model, like an organ transplant, without
+retraining the model that receives it. We invented a skill that neither
+model knew and grew it as a small add-on (an “organ”) inside a donor
+model. We then translated the organ into the receiving model with
+formulas fitted on ordinary text, and compared the result against fake
+transplants. Pasted into the middle of the receiving model, the organ
+did nothing. Pasted at the very end, just before the model chooses its
+next word, it worked almost perfectly, even between models built by
+different companies. Arbitrary facts memorised by the organ also moved,
+but only about a fifth of them arrived. Every test was fixed in writing
+before it was run, and all failures are reported.</p>
 <h1 id="introduction">1 Introduction</h1>
 <p>Large language models acquire many capabilities at once. A practical
 question is whether one capability, for example a body of domain
@@ -130,6 +147,212 @@ word–letter facts that the receiver cannot infer move through the same
 output-interface transplant within and across families, above every
 control on all six seeds, but only partially (Section 5.14).</li>
 </ol>
+<h2 id="a-primer-for-readers-new-to-the-field">1.1 A primer for readers
+new to the field</h2>
+<p>This section explains, without assuming any background, the ideas the
+rest of the paper uses.</p>
+<p><strong>Language model.</strong> A program that reads text and
+predicts the next piece of text. Text is cut into
+<strong>tokens</strong> (words or parts of words), and the model gives
+every token in its vocabulary (about 50,000 to 150,000 of them) a
+probability of coming next. Chat assistants are language models that
+repeat this prediction token by token.</p>
+<p><strong>Layers and hidden states.</strong> Inside, the model is a
+stack of identical blocks called <strong>decoder layers</strong> (24 or
+32 here). Each token is carried through the stack as a list of numbers,
+its <strong>hidden state</strong>. The length of the list is the model’s
+<strong>width</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+(between 896 and 2,048 here). Each layer reads all the hidden states so
+far and adds a correction to them, so the hidden state gradually turns
+from “which word is this” into “what should come next”.</p>
+<p><strong>Unembedding.</strong> After the last layer, the hidden state
+is turned into one score (<strong>logit</strong>) per vocabulary token
+by a large matrix, the <strong>unembedding</strong> or language-model
+head. The token with the highest score is the model’s best guess. A
+<strong>softmax</strong> turns the scores into probabilities.</p>
+<p><strong>Weights and training.</strong> All the numbers inside the
+layers are the model’s <strong>weights</strong> (from 360 million to 1.7
+billion here). Training adjusts them, a little at each
+<strong>step</strong>, to reduce a <strong>loss</strong>: a number that
+is large when the model’s predictions are wrong. <em>Freezing</em> a
+model means not changing its weights at all.</p>
+<p><strong>Families.</strong> Models from the same company and recipe
+(here the SmolLM2 family) are trained in similar ways and share a
+tokenizer. Models from different families (here Qwen2.5 and SmolLM2)
+were trained independently, with different data, sizes and tokenizers.
+Their hidden states use entirely different “coordinates”: number 17 of
+one model’s list has no relation to number 17 of the other’s.</p>
+<p><strong>The question of this paper.</strong> Can a skill that one
+model (the <strong>donor</strong>) has learned be cut out as a small
+block of numbers and pasted into another model (the
+<strong>receiver</strong>) <strong>without training the
+receiver</strong>? We call the block an <strong>organ</strong>: a small
+add-on (an <em>adapter</em>, similar to LoRA; Hu et al., 2021) that is
+grown inside the donor while the donor’s own weights stay frozen.
+Because the two models use different coordinates, the organ must be
+<strong>translated</strong>. We do this with <strong>maps</strong>:
+formulas fitted on text that both models read, which turn one model’s
+hidden states into the other’s (Section 4).</p>
+<p><strong>A skill neither model has.</strong> To know for certain that
+any skill the receiver shows came from the transplant, the skill must be
+new to both models. We invent one, the <strong>Zorb rule</strong>
+(Section 3): every word gets a made-up “Zorb class” A, B, C or D
+according to its category (animal, food, country or occupation). A model
+guessing blindly is right 25% of the time (<strong>chance
+level</strong>). The second task (Section 5.14) goes further: every word
+gets its own random letter, so the answers cannot be worked out from
+anything; they can only be remembered.</p>
+<p><strong>Controls.</strong> Adding <em>any</em> block of numbers to a
+model changes its answers somewhat, sometimes for the better by luck. A
+transplant is therefore only credited if it beats
+<strong>controls</strong>: things that are treated identically but
+should not carry the skill (an organ trained on a <em>wrong</em> rule,
+random organs of the same size, the organ copied without translation,
+and no organ at all; Section 4.6).</p>
+<p><strong>Seeds, held-out words and statistics.</strong> A
+<strong>seed</strong> fixes all the random choices of one complete
+repetition of an experiment. Different seeds give different rules, data
+splits and organs. Test words are <strong>held out</strong>: never used
+to grow an organ or fit a map. A <strong>95% confidence
+interval</strong> is a range that, by the usual statistical convention,
+contains the true value with 95% confidence. A <strong>p-value</strong>
+is the probability of a result at least this extreme if the transplant
+actually did nothing; small values (below 0.05 by convention) count as
+evidence of a real effect. Section 4.8 explains the exact tests.</p>
+<p><strong>Pre-registration.</strong> Before each main run, we wrote
+down the exact success rule and committed it to version control (git),
+so that the rule could not be adjusted after seeing the results. Tests
+named H1–H10 are pre-registered; results marked <em>exploratory</em> are
+not.</p>
+<h2 id="notation">1.2 Notation</h2>
+<p><strong>Table 1.</strong> Symbols used in this paper.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>symbol</th>
+<th>meaning</th>
+<th>size or value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>d</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>d</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">d_d,\ d_r</annotation></semantics></math></td>
+<td>width of the donor and of the receiver</td>
+<td>896 (Qwen2.5-0.5B), 2048 (SmolLM2-1.7B); 960 (SmolLM2-360M)</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>y</mi></mrow><annotation encoding="application/x-tex">x,\ y</annotation></semantics></math></td>
+<td>a hidden state of the donor, of the receiver (a row of numbers)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>d</mi></msub><annotation encoding="application/x-tex">d_d</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+numbers</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math></td>
+<td>a hidden state of whichever model holds the organ</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+numbers</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math></td>
+<td>the organ’s matrix in the donor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mi>A</mi><mi>⊤</mi></msup><msup><mi>B</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">W = A^{\top}B^{\top}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>d</mi></msub><mo>×</mo><msub><mi>d</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">d_d \times d_d</annotation></semantics></math>,
+rank 8</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>B</mi></mrow><annotation encoding="application/x-tex">A,\ B</annotation></semantics></math></td>
+<td>the two thin matrices that make up the organ (the only trained
+numbers)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">8 \times d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">d \times 8</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>r</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><mi>c</mi></mrow><annotation encoding="application/x-tex">W_r,\ c</annotation></semantics></math></td>
+<td>the translated organ in the receiver: matrix and constant
+offset</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>×</mo><msub><mi>d</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">d_r \times d_r</annotation></semantics></math>;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+numbers</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></td>
+<td>strength of the organ (0 = off, 1 = as trained)</td>
+<td>usually 1</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math></td>
+<td>strength chosen without labels (Section 4.7)</td>
+<td></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>μ</mi><mi>d</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>μ</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">\mu_d,\ \mu_r</annotation></semantics></math></td>
+<td>average hidden state of the donor, of the receiver</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>d</mi></msub><annotation encoding="application/x-tex">d_d</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+numbers</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>s</mi></mrow><annotation encoding="application/x-tex">R,\ s</annotation></semantics></math></td>
+<td>rotation and scale of a Procrustes map (Section 4.3)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>d</mi></msub><mo>×</mo><msub><mi>d</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">d_d \times d_r</annotation></semantics></math>;
+one number</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+<td>read map, receiver → donor (Section 4.4)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>×</mo><msub><mi>d</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">d_r \times d_d</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math></td>
+<td>write map, donor → receiver (Section 4.4)</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>d</mi></msub><mo>×</mo><msub><mi>d</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">d_d \times d_r</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>d</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><msub><mi>E</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">E_d,\ E_r</annotation></semantics></math></td>
+<td>unembedding matrices over the tokens both models share</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>×</mo><msub><mi>d</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">V \times d_d</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>×</mo><msub><mi>d</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">V \times d_r</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">‖</mo><mi>v</mi><mo stretchy="true" form="postfix">‖</mo></mrow><annotation encoding="application/x-tex">\lVert v \rVert</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>M</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi></msub><annotation encoding="application/x-tex">\lVert M \rVert_F</annotation></semantics></math></td>
+<td>size of a vector, of a matrix (square root of the sum of
+squares)</td>
+<td></td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>M</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">M^{\top}</annotation></semantics></math></td>
+<td>transpose of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+(rows and columns swapped)</td>
+<td></td>
+</tr>
+<tr>
+<td>acc</td>
+<td>accuracy: fraction of the 208 test words answered correctly</td>
+<td>chance = 0.25</td>
+</tr>
+<tr>
+<td>DiD</td>
+<td>difference in differences between the true- and wrong-rule organs
+(Section 4.8)</td>
+<td>from −2 to 2</td>
+</tr>
+<tr>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math></td>
+<td>p-value of a test (Section 4.8)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
 <h1 id="related-work">2 Related work</h1>
 <p><strong>Locating capabilities.</strong> “Decodable but not
 detachable” (2026) found no neurons specific to subjects such as biology
@@ -188,46 +411,458 @@ reward), and 0.24–0.26 for the donors. Seeds 0–2 were used in
 experiments 1–3; seeds 3–5, 6–11 and 12–17 were used only for the
 pre-registered tests.</p>
 <h1 id="method">4 Method</h1>
-<p><strong>Growing the organ.</strong> In the donor we train a rank-8
-residual adapter after one decoder layer, h ← h + α (h W), W = AᵀBᵀ, on
-the 64 donor items for 200 steps, with all donor weights frozen and a
-penalty that keeps the organ’s output small on ordinary text. A donor
-precondition (organ accuracy ≥ 0.60 inside the donor) is checked before
-any transfer.</p>
-<p><strong>Transporting it.</strong> With an affine map between the
-donor and receiver residual spaces, the organ is moved in closed form.
-For the Procrustes map y ≈ s (x − μ_d) R + μ_r, the THESEUS-style
-transported organ is W_r = Rᵀ W R and c = s μ_d W R − μ_r Rᵀ W R
-(mid-layer organs, Sections 5.4 and 5.6–5.7). The output-interface
-variant (Sections 5.8–5.10) places the organ after the last decoder
-layer and uses a separate read map P (receiver → donor, from a
-task-anchored Procrustes fit without labels) and write map Q (donor →
-receiver, a least-squares fit between the two models’ unembedding
-matrices over shared tokens): W_r = P W Q, c = (μ_d − μ_r P) W Q.</p>
-<p><strong>Controls (identical treatment).</strong> (i) untouched
-receiver; (ii) wrong-skill organ: grown on the deranged rule and moved
-with the same map; (iii) random organs: five rank-8 matrices with the
-true organ’s Frobenius norm, moved with the same map, averaged; (iv) no
-translation: the donor matrix truncated or zero-padded into the
-receiver. Reference: an organ of the same form grown directly in the
-receiver from its own labels.</p>
-<p><strong>Statistics.</strong> Paired bootstrap over the 208 test words
-(2000 resamples), each seed resampled with its own indices and seed
-means averaged. A transfer counts as successful only if it beats all
-four controls with 95% CIs above zero (intersection–union). Because
-word-level bootstraps ignore variation between training runs, the later
-families of tests (H5–H7 and H9–H10, six seeds each) adds exact
-one-sided sign-flip tests over seeds (all 2⁶ sign patterns; smallest
-attainable p = 1/64). Holm–Bonferroni is applied within each family
-(H1–H4; H5–H7; H9–H10) at 0.05. All rules were written before the
-corresponding runs: in script headers for experiments 1–3 and in
+<p>This section gives every computation in the order it happens. Figure
+3 shows the whole pipeline, and Table 1 (Section 1.2) lists every
+symbol. Readers who only want the results can skip to Section 5. The
+statistics are explained in Section 4.8.</p>
+<figure>
+<img role="img" aria-label="Figure 3. The transplant pipeline at the output interface (Sections 4.1–4.4). Left: the organ is grown in the donor, after its last decoder layer, while the donor itself stays frozen. Middle: two maps fitted without any answers translate between the models. The read map P turns receiver states into donor states; the write map Q turns a change the organ wants to make in the donor into the equivalent change in the receiver. Right: the translated organ W_r = PWQ, c is inserted after the receiver’s last decoder layer. No receiver weight is trained." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNDAwIiBmb250LWZhbWlseT0iR2VvcmdpYSwgJ1RpbWVzIE5ldyBSb21hbicsIHNlcmlmIiBmb250LXNpemU9IjEzIj4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImFyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTTAsMCBMMTAsNSBMMCwxMCB6IiBmaWxsPSIjMzMzIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjkwMCIgaGVpZ2h0PSI0MDAiIGZpbGw9IiNmZmYiLz4KCiAgPCEtLSBET05PUiAtLT4KICA8dGV4dCB4PSIxMzAiIHk9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxNSI+RG9ub3IgbW9kZWw8L3RleHQ+CiAgPHRleHQgeD0iMTMwIiB5PSI0MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzU1NSI+ZS5nLiBRd2VuMi41LTAuNUIgwrcgd2VpZ2h0cyBmcm96ZW48L3RleHQ+CiAgPHJlY3QgeD0iNDAiIHk9IjU2IiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjI2IiByeD0iNCIgZmlsbD0iI2VlZjFmNSIgc3Ryb2tlPSIjOGE5NmE4Ii8+CiAgPHRleHQgeD0iMTMwIiB5PSI3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+IldvcmQ6IHRpZ2VyICBab3JiIGNsYXNzOiI8L3RleHQ+CiAgPHJlY3QgeD0iNDAiIHk9IjkyIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2RmZTZlZiIgc3Ryb2tlPSIjOGE5NmE4Ii8+PHRleHQgeD0iMTMwIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmxheWVyIDE8L3RleHQ+CiAgPHRleHQgeD0iMTMwIiB5PSIxMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM1NTUiPuKLrjwvdGV4dD4KICA8cmVjdCB4PSI0MCIgeT0iMTM0IiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2RmZTZlZiIgc3Ryb2tlPSIjOGE5NmE4Ii8+PHRleHQgeD0iMTMwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmxhc3QgbGF5ZXIgKDI0KTwvdGV4dD4KICA8cmVjdCB4PSI0MCIgeT0iMTY2IiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iI2Y2Yzg5YSIgc3Ryb2tlPSIjYzQ2YTFhIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSIxMzAiIHk9IjE4MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPm9yZ2FuICBXICAocmFuayA4KTwvdGV4dD4KICA8dGV4dCB4PSIxMzAiIHk9IjE5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMS41Ij5ncm93biBoZXJlOiBoIOKGkiBoICsgzrHCt2hXPC90ZXh0PgogIDxyZWN0IHg9IjQwIiB5PSIyMTYiIHdpZHRoPSIxODAiIGhlaWdodD0iMjQiIHJ4PSIzIiBmaWxsPSIjZGZlNmVmIiBzdHJva2U9IiM4YTk2YTgiLz48dGV4dCB4PSIxMzAiIHk9IjIzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZmluYWwgbm9ybSArIHVuZW1iZWRkaW5nIEU8L3RleHQ+CiAgPHJlY3QgeD0iNzAiIHk9IjI1MiIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIyNiIgcng9IjQiIGZpbGw9IiNlM2YxZTMiIHN0cm9rZT0iIzVmOWE1ZiIvPgogIDx0ZXh0IHg9IjEzMCIgeT0iMjcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5hbnN3ZXI6IEM8L3RleHQ+CiAgPGxpbmUgeDE9IjEzMCIgeTE9IjgyIiB4Mj0iMTMwIiB5Mj0iOTEiIHN0cm9rZT0iIzMzMyIgbWFya2VyLWVuZD0idXJsKCNhcikiLz4KICA8bGluZSB4MT0iMTMwIiB5MT0iMTU2IiB4Mj0iMTMwIiB5Mj0iMTY1IiBzdHJva2U9IiMzMzMiIG1hcmtlci1lbmQ9InVybCgjYXIpIi8+CiAgPGxpbmUgeDE9IjEzMCIgeTE9IjIwNiIgeDI9IjEzMCIgeTI9IjIxNSIgc3Ryb2tlPSIjMzMzIiBtYXJrZXItZW5kPSJ1cmwoI2FyKSIvPgogIDxsaW5lIHgxPSIxMzAiIHkxPSIyNDAiIHgyPSIxMzAiIHkyPSIyNTEiIHN0cm9rZT0iIzMzMyIgbWFya2VyLWVuZD0idXJsKCNhcikiLz4KCiAgPCEtLSBNQVBTIC0tPgogIDx0ZXh0IHg9IjQ1MCIgeT0iMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIiBmb250LXNpemU9IjE1Ij5UcmFuc2xhdGlvbiAobm8gdHJhaW5pbmcsIG5vIGFuc3dlcnMpPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM1NTUiPnR3byBtYXBzIGZpdHRlZCBvbiB0ZXh0IGJvdGggbW9kZWxzIHJlYWQ8L3RleHQ+CiAgPHJlY3QgeD0iMzIwIiB5PSI3MCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSI1NiIgcng9IjYiIGZpbGw9IiNlOGU0ZjMiIHN0cm9rZT0iIzdhNmFhOCIvPgogIDx0ZXh0IHg9IjQ1MCIgeT0iOTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5yZWFkIG1hcCBQPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iMTA5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIj5yZWNlaXZlciBzdGF0ZSDihpIgZG9ub3ItbGlrZSBzdGF0ZTwvdGV4dD4KICA8dGV4dCB4PSI0NTAiIHk9IjEyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzU1NSI+KFByb2NydXN0ZXMgZml0LCBTZWN0aW9uIDQuNCk8L3RleHQ+CiAgPHJlY3QgeD0iMzIwIiB5PSIxNDAiIHdpZHRoPSIyNjAiIGhlaWdodD0iNTYiIHJ4PSI2IiBmaWxsPSIjZThlNGYzIiBzdHJva2U9IiM3YTZhYTgiLz4KICA8dGV4dCB4PSI0NTAiIHk9IjE2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPndyaXRlIG1hcCBRPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iMTc5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIj5kb25vciBjaGFuZ2Ug4oaSIHNhbWUgY2hhbmdlIG9mIGFuc3dlciBzY29yZXM8L3RleHQ+CiAgPHRleHQgeD0iNDUwIiB5PSIxOTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM1NTUiPihmaXQgYmV0d2VlbiB1bmVtYmVkZGluZ3MgRV9kLCBFX3IpPC90ZXh0PgogIDxyZWN0IHg9IjMyMCIgeT0iMjEyIiB3aWR0aD0iMjYwIiBoZWlnaHQ9IjU2IiByeD0iNiIgZmlsbD0iI2ZmZjdlZSIgc3Ryb2tlPSIjYzQ2YTFhIiBzdHJva2UtZGFzaGFycmF5PSI1LDMiLz4KICA8dGV4dCB4PSI0NTAiIHk9IjIzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPm1vdmVkIG9yZ2FuPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iMjU2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXN0eWxlPSJpdGFsaWMiIGZvbnQtc2l6ZT0iMTQiPlc8dHNwYW4gZm9udC1zaXplPSIxMCIgZHk9IjMiPnI8L3RzcGFuPjx0c3BhbiBkeT0iLTMiPiA9IFAgVyBRICwgICBjID0gKM68PC90c3Bhbj48dHNwYW4gZm9udC1zaXplPSIxMCIgZHk9IjMiPmQ8L3RzcGFuPjx0c3BhbiBkeT0iLTMiPiDiiJIgzrw8L3RzcGFuPjx0c3BhbiBmb250LXNpemU9IjEwIiBkeT0iMyI+cjwvdHNwYW4+PHRzcGFuIGR5PSItMyI+IFApIFcgUTwvdHNwYW4+PC90ZXh0PgogIDxwYXRoIGQ9Ik0yMjAsMTg2IEMyNzAsMTg2IDI4MCwyNDAgMzE5LDI0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzQ2YTFhIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXIpIi8+CiAgPHBhdGggZD0iTTU4MSwyNDAgQzYyMCwyNDAgNjMwLDE4NiA2NzksMTg2IiBmaWxsPSJub25lIiBzdHJva2U9IiNjNDZhMWEiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcikiLz4KCiAgPCEtLSBSRUNFSVZFUiAtLT4KICA8dGV4dCB4PSI3NzAiIHk9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIxNSI+UmVjZWl2ZXIgbW9kZWw8L3RleHQ+CiAgPHRleHQgeD0iNzcwIiB5PSI0MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzU1NSI+U21vbExNMi0zNjBNIMK3IHdlaWdodHMgZnJvemVuPC90ZXh0PgogIDxyZWN0IHg9IjY4MCIgeT0iNTYiIHdpZHRoPSIxODAiIGhlaWdodD0iMjYiIHJ4PSI0IiBmaWxsPSIjZWVmMWY1IiBzdHJva2U9IiM4YTk2YTgiLz4KICA8dGV4dCB4PSI3NzAiIHk9Ijc0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4iV29yZDogdGlnZXIgIFpvcmIgY2xhc3M6IjwvdGV4dD4KICA8cmVjdCB4PSI2ODAiIHk9IjkyIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjIyIiByeD0iMyIgZmlsbD0iI2RmZTZlZiIgc3Ryb2tlPSIjOGE5NmE4Ii8+PHRleHQgeD0iNzcwIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmxheWVyIDE8L3RleHQ+CiAgPHRleHQgeD0iNzcwIiB5PSIxMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM1NTUiPuKLrjwvdGV4dD4KICA8cmVjdCB4PSI2ODAiIHk9IjEzNCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkZmU2ZWYiIHN0cm9rZT0iIzhhOTZhOCIvPjx0ZXh0IHg9Ijc3MCIgeT0iMTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5sYXN0IGxheWVyICgzMik8L3RleHQ+CiAgPHJlY3QgeD0iNjgwIiB5PSIxNjYiIHdpZHRoPSIxODAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjZjZjODlhIiBzdHJva2U9IiNjNDZhMWEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9Ijc3MCIgeT0iMTgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+bW92ZWQgb3JnYW4gIFc8dHNwYW4gZm9udC1zaXplPSIxMCIgZHk9IjMiPnI8L3RzcGFuPjx0c3BhbiBkeT0iLTMiPiwgYzwvdHNwYW4+PC90ZXh0PgogIDx0ZXh0IHg9Ijc3MCIgeT0iMTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjExLjUiPmgg4oaSIGggKyDOscK3KGhXPHRzcGFuIGZvbnQtc2l6ZT0iOSIgZHk9IjMiPnI8L3RzcGFuPjx0c3BhbiBkeT0iLTMiPiArIGMpPC90c3Bhbj48L3RleHQ+CiAgPHJlY3QgeD0iNjgwIiB5PSIyMTYiIHdpZHRoPSIxODAiIGhlaWdodD0iMjQiIHJ4PSIzIiBmaWxsPSIjZGZlNmVmIiBzdHJva2U9IiM4YTk2YTgiLz48dGV4dCB4PSI3NzAiIHk9IjIzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZmluYWwgbm9ybSArIHVuZW1iZWRkaW5nIEU8L3RleHQ+CiAgPHJlY3QgeD0iNzEwIiB5PSIyNTIiIHdpZHRoPSIxMjAiIGhlaWdodD0iMjYiIHJ4PSI0IiBmaWxsPSIjZTNmMWUzIiBzdHJva2U9IiM1ZjlhNWYiLz4KICA8dGV4dCB4PSI3NzAiIHk9IjI3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+YW5zd2VyOiBDID88L3RleHQ+CiAgPGxpbmUgeDE9Ijc3MCIgeTE9IjgyIiB4Mj0iNzcwIiB5Mj0iOTEiIHN0cm9rZT0iIzMzMyIgbWFya2VyLWVuZD0idXJsKCNhcikiLz4KICA8bGluZSB4MT0iNzcwIiB5MT0iMTU2IiB4Mj0iNzcwIiB5Mj0iMTY1IiBzdHJva2U9IiMzMzMiIG1hcmtlci1lbmQ9InVybCgjYXIpIi8+CiAgPGxpbmUgeDE9Ijc3MCIgeTE9IjIwNiIgeDI9Ijc3MCIgeTI9IjIxNSIgc3Ryb2tlPSIjMzMzIiBtYXJrZXItZW5kPSJ1cmwoI2FyKSIvPgogIDxsaW5lIHgxPSI3NzAiIHkxPSIyNDAiIHgyPSI3NzAiIHkyPSIyNTEiIHN0cm9rZT0iIzMzMyIgbWFya2VyLWVuZD0idXJsKCNhcikiLz4KCiAgPCEtLSBDT05UUk9MUyAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMzA0IiB3aWR0aD0iODIwIiBoZWlnaHQ9IjgwIiByeD0iNiIgZmlsbD0iI2ZhZmFmYSIgc3Ryb2tlPSIjYmJiIi8+CiAgPHRleHQgeD0iNTYiIHk9IjMyNiIgZm9udC13ZWlnaHQ9ImJvbGQiPkNvbXBhcmVkIGFnYWluc3QgY29udHJvbHMgdGhhdCBnZXQgZXhhY3RseSB0aGUgc2FtZSB0cmVhdG1lbnQgKFNlY3Rpb24gNC42KTo8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjM0OCI+4pGgIG5vIG9yZ2FuICAg4pGhIGFuIG9yZ2FuIGdyb3duIG9uIGEgd3JvbmcgYW5zd2VyIGtleSAgIOKRoiBmaXZlIHJhbmRvbSBvcmdhbnMgb2YgZXF1YWwgc2l6ZSAgIOKRoyB0aGUgZG9ub3IncyBvcmdhbiBjb3BpZWQgd2l0aG91dCB0cmFuc2xhdGlvbjwvdGV4dD4KICA8dGV4dCB4PSI1NiIgeT0iMzcwIiBmaWxsPSIjNTU1Ij5UaGUgdHJhbnNwbGFudCBjb3VudHMgb25seSBpZiBpdCBiZWF0cyBhbGwgZm91ciwgd2l0aCB0aGUgc3VjY2VzcyBydWxlIHdyaXR0ZW4gZG93biBiZWZvcmUgdGhlIHJ1bi48L3RleHQ+Cjwvc3ZnPgo=" alt="Figure 3. The transplant pipeline at the output interface (Sections 4.1–4.4). Left: the organ is grown in the donor, after its last decoder layer, while the donor itself stays frozen. Middle: two maps fitted without any answers translate between the models. The read map P turns receiver states into donor states; the write map Q turns a change the organ wants to make in the donor into the equivalent change in the receiver. Right: the translated organ W_r = PWQ, c is inserted after the receiver’s last decoder layer. No receiver weight is trained." />
+<figcaption aria-hidden="true"><strong>Figure 3.</strong> The transplant
+pipeline at the output interface (Sections 4.1–4.4). Left: the organ is
+grown in the donor, after its last decoder layer, while the donor itself
+stays frozen. Middle: two maps fitted without any answers translate
+between the models. The read map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+turns receiver states into donor states; the write map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+turns a change the organ wants to make in the donor into the equivalent
+change in the receiver. Right: the translated organ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>r</mi></msub><mo>=</mo><mi>P</mi><mi>W</mi><mi>Q</mi></mrow><annotation encoding="application/x-tex">W_r = PWQ</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+is inserted after the receiver’s last decoder layer. No receiver weight
+is trained.</figcaption>
+</figure>
+<h2 id="the-organ">4.1 The organ</h2>
+<p>The organ is a small add-on inserted right after one decoder layer.
+At every token position the hidden state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+leaving that layer is replaced by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mspace width="0.278em"></mspace><mo>←</mo><mspace width="0.278em"></mspace><mi>h</mi><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mi>α</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>h</mi><mspace width="0.167em"></mspace><mi>W</mi><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mi>c</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>W</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msup><mi>A</mi><mi>⊤</mi></msup><msup><mi>B</mi><mi>⊤</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+h \;\longleftarrow\; h \;+\; \alpha \,\bigl( h\,W \;+\; c \bigr),
+\qquad\qquad
+W \;=\; A^{\top} B^{\top},
+</annotation></semantics></math></p>
+<p>where</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+is the hidden state: a row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+numbers
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>896</mn></mrow><annotation encoding="application/x-tex">d = 896</annotation></semantics></math>
+in Qwen2.5-0.5B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2048</mn><annotation encoding="application/x-tex">2048</annotation></semantics></math>
+in SmolLM2-1.7B,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>960</mn><annotation encoding="application/x-tex">960</annotation></semantics></math>
+in SmolLM2-360M);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+is a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">d \times d</annotation></semantics></math>
+matrix that decides how the organ reacts to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>.
+It is built as the product of two thin matrices,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">8 \times d</annotation></semantics></math>)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>×</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">d \times 8</annotation></semantics></math>),
+so it has <strong>rank</strong> at most 8. It can only push the hidden
+state along 8 directions, and it is stored as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>8</mn><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">2 \times 8 \times d</annotation></semantics></math>
+numbers (about 14,000 for Qwen) instead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>d</mi><mn>2</mn></msup><annotation encoding="application/x-tex">d^2</annotation></semantics></math>
+(about 800,000);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+is a constant row of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+numbers added at every position. It is zero in the donor and appears
+only after translation (Sections 4.3 and 4.4);</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+is a strength knob:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\alpha = 0</annotation></semantics></math>
+switches the organ off, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math>
+is the strength it was trained at;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>A</mi><mi>⊤</mi></msup><annotation encoding="application/x-tex">A^{\top}</annotation></semantics></math>
+is the transpose of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+(rows and columns swapped).</li>
+</ul>
+<p>Every weight of the model itself is left unchanged.</p>
+<h2 id="growing-the-organ-in-the-donor">4.2 Growing the organ in the
+donor</h2>
+<p>The organ is trained (“grown”) inside the donor. Only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+change; all of the donor’s own weights are frozen.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+starts as small random numbers and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+starts at zero, so the organ starts switched off. Each training step
+does four things:</p>
+<ol type="1">
+<li>It takes 16 task prompts with their correct letters, for example
+<em>“…Word: tiger↵Zorb class:”</em> → <strong>C</strong>.</li>
+<li>It runs the donor with the organ switched on and measures how wrong
+it is, with the cross-entropy loss
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">task</mtext></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mo>−</mo><mfrac><mn>1</mn><mn>16</mn></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>16</mn></munderover><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><msub><mi>p</mi><mi>i</mi></msub><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{L}_{\text{task}} \;=\; -\frac{1}{16} \sum_{i=1}^{16} \log p_i\!\left(y_i\right),
+</annotation></semantics></math> where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>y</mi><mi>i</mi></msub><annotation encoding="application/x-tex">y_i</annotation></semantics></math>
+is the correct letter of prompt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p_i(y_i)</annotation></semantics></math>
+is the probability the model gives to that letter as its next token. The
+loss is 0 when the model is certain of every correct letter and grows as
+it puts probability elsewhere.</li>
+<li>It adds a penalty that keeps the organ quiet on ordinary text, so
+that it changes the task answers but little else:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">quiet</mtext></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mrow><msub><mrow><mi mathvariant="normal">mean</mi><mo>⁡</mo></mrow><mi>n</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>n</mi><mspace width="0.167em"></mspace><mi>W</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow><mrow><msub><mrow><mi mathvariant="normal">mean</mi><mo>⁡</mo></mrow><mi>n</mi></msub><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>n</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{L}_{\text{quiet}} \;=\; \frac{\operatorname{mean}_n \lVert n\,W \rVert^2}{\operatorname{mean}_n \lVert n \rVert^2},
+</annotation></semantics></math> where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+runs over 64 hidden states taken at the same layer from ordinary
+sentences, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>v</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup><annotation encoding="application/x-tex">\lVert v \rVert^2</annotation></semantics></math>
+is the sum of the squares of the numbers in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>.
+The ratio is the organ’s output size relative to the hidden state’s own
+size.</li>
+<li>It nudges
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+to reduce the total loss
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="script">ℒ</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">task</mtext></msub><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mi>λ</mi><mspace width="0.167em"></mspace><msub><mi mathvariant="script">ℒ</mi><mtext mathvariant="normal">quiet</mtext></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>λ</mi><mo>=</mo><mn>1</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathcal{L} \;=\; \mathcal{L}_{\text{task}} \;+\; \lambda\,\mathcal{L}_{\text{quiet}}, \qquad \lambda = 1,
+</annotation></semantics></math> using the AdamW optimiser with learning
+rate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">10^{-3}</annotation></semantics></math>.</li>
+</ol>
+<p>The rule task uses 64 donor words for 200 steps; the knowledge task
+(Section 5.14) uses all 208 facts for 800 steps. Before any transfer we
+check a <strong>donor precondition</strong>: with its organ switched on,
+the donor itself must answer at least 60% of the test words correctly.
+Otherwise there is nothing to transplant, and the test is declared
+untestable.</p>
+<h2 id="translating-between-the-two-models-the-procrustes-map">4.3
+Translating between the two models: the Procrustes map</h2>
+<p>The donor and the receiver describe the same text with different
+numbers, of different lengths
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>d</mi></msub><annotation encoding="application/x-tex">d_d</annotation></semantics></math>
+for the donor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>r</mi></msub><annotation encoding="application/x-tex">d_r</annotation></semantics></math>
+for the receiver). We connect them with a map that predicts the
+receiver’s hidden state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>y</mi><mo accent="true">̂</mo></mover><annotation encoding="application/x-tex">\hat{y}</annotation></semantics></math>
+from the donor’s hidden state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+for the same piece of text:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">̂</mo></mover><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>d</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>R</mi><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><msub><mi>μ</mi><mi>r</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\hat{y} \;=\; s\,\bigl(x - \mu_d\bigr)\,R \;+\; \mu_r ,
+</annotation></semantics></math></p>
+<p>where</p>
+<ul>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\mu_d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>r</mi></msub><annotation encoding="application/x-tex">\mu_r</annotation></semantics></math>
+are the average hidden states of the donor and the receiver over the
+fitting text; subtracting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>d</mi></msub><annotation encoding="application/x-tex">\mu_d</annotation></semantics></math>
+centres the donor’s cloud of points, and adding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>r</mi></msub><annotation encoding="application/x-tex">\mu_r</annotation></semantics></math>
+moves it to where the receiver’s cloud sits;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+is a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>d</mi></msub><mo>×</mo><msub><mi>d</mi><mi>r</mi></msub></mrow><annotation encoding="application/x-tex">d_d \times d_r</annotation></semantics></math>
+<strong>rotation</strong>: its rows are orthonormal
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><msup><mi>R</mi><mi>⊤</mi></msup><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">R R^{\top} = I</annotation></semantics></math>).
+It turns the donor’s cloud without stretching or squashing it;</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s &gt; 0</annotation></semantics></math>
+is a single scale factor that makes the two clouds equally large.</li>
+</ul>
+<p><strong>Fitting it.</strong> We collect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+pairs of hidden states, one from each model, at positions where both
+models’ tokens end at the same character of the same text. We stack them
+as the rows of two matrices,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+(donor) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+(receiver), and subtract each model’s mean to get
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>X</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{X}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Y</mi><mo accent="true">̃</mo></mover><annotation encoding="application/x-tex">\tilde{Y}</annotation></semantics></math>.
+The best rotation is given by the singular value decomposition (SVD)
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mover><mi>X</mi><mo accent="true">̃</mo></mover><mi>⊤</mi></msup><mover><mi>Y</mi><mo accent="true">̃</mo></mover><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">\tilde{X}^{\top}\tilde{Y} = U \Sigma V^{\top}</annotation></semantics></math>
+(Schönemann, 1966):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>U</mi><mspace width="0.167em"></mspace><msup><mi>V</mi><mi>⊤</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>s</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mover><mi>Y</mi><mo accent="true">̃</mo></mover><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi></msub><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mover><mi>X</mi><mo accent="true">̃</mo></mover><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi></msub></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+R \;=\; U\,V^{\top},
+\qquad\qquad
+s \;=\; \frac{\lVert \tilde{Y} \rVert_F}{\lVert \tilde{X} \rVert_F},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>M</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi></msub><annotation encoding="application/x-tex">\lVert M \rVert_F</annotation></semantics></math>
+(the Frobenius norm) is the square root of the sum of the squares of all
+entries of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+In the mid-layer experiments the map is fitted on 12,000 matched
+positions of ordinary text. How well it fits is measured on held-out
+pairs by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mn>1</mn><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><mfrac><mrow><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>y</mi><mo>−</mo><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow><mrow><mo>∑</mo><msup><mrow><mo stretchy="true" form="prefix">‖</mo><mi>y</mi><mo>−</mo><msub><mi>μ</mi><mi>r</mi></msub><mo stretchy="true" form="postfix">‖</mo></mrow><mn>2</mn></msup></mrow></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+R^2 \;=\; 1 \;-\; \frac{\sum \lVert y - \hat{y} \rVert^2}{\sum \lVert y - \mu_r \rVert^2},
+</annotation></semantics></math></p>
+<p>the fraction of the receiver’s variation that the map predicts
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">R^2 = 1</annotation></semantics></math>:
+perfect;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">R^2 = 0</annotation></semantics></math>:
+no better than always guessing the average).</p>
+<p><strong>Moving a mid-layer organ</strong> (Sections 5.4, 5.6, 5.7).
+The receiver organ should do to a receiver state
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+what the donor organ would do to the matching donor state. We map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+back into the donor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≈</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>s</mi></mfrac></mstyle><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><msub><mi>μ</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">)</mo><msup><mi>R</mi><mi>⊤</mi></msup><mo>+</mo><msub><mi>μ</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">x \approx \tfrac{1}{s}(y - \mu_r) R^{\top} + \mu_d</annotation></semantics></math>,
+apply the donor organ there, and map the <em>change</em> it makes
+forward again. A change is a difference between two states, so the means
+cancel and only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mspace width="0.167em"></mspace><mi>R</mi></mrow><annotation encoding="application/x-tex">s\,R</annotation></semantics></math>
+is applied:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>α</mi><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>s</mi></mfrac></mstyle><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>−</mo><msub><mi>μ</mi><mi>r</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msup><mi>R</mi><mi>⊤</mi></msup><mo>+</mo><msub><mi>μ</mi><mi>d</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mspace width="0.167em"></mspace><mi>W</mi><mspace width="0.278em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><mi>R</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>α</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>y</mi><mspace width="0.167em"></mspace><msub><mi>W</mi><mi>r</mi></msub><mo>+</mo><mi>c</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta y \;=\; \alpha \Bigl[ \tfrac{1}{s}\,(y - \mu_r)\,R^{\top} + \mu_d \Bigr]\, W \; s\,R
+\;=\; \alpha \,\bigl( y\,W_r + c \bigr),
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>r</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msup><mi>R</mi><mi>⊤</mi></msup><mi>W</mi><mi>R</mi><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>c</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>s</mi><mspace width="0.167em"></mspace><msub><mi>μ</mi><mi>d</mi></msub><mspace width="0.167em"></mspace><mi>W</mi><mi>R</mi><mspace width="0.278em"></mspace><mo>−</mo><mspace width="0.278em"></mspace><msub><mi>μ</mi><mi>r</mi></msub><mspace width="0.167em"></mspace><msup><mi>R</mi><mi>⊤</mi></msup><mi>W</mi><mi>R</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W_r \;=\; R^{\top} W R,
+\qquad\qquad
+c \;=\; s\,\mu_d\,W R \;-\; \mu_r\,R^{\top} W R .
+</annotation></semantics></math></p>
+<p>This closed-form transport has the same form as THESEUS (2026). No
+training happens in this step.</p>
+<h2 id="the-output-interface-transplant">4.4 The output-interface
+transplant</h2>
+<p>In the version that works (Sections 5.8–5.14), the organ sits after
+the <strong>last</strong> decoder layer. Its output then passes only
+through the final normalisation and the <strong>unembedding</strong>
+(the language-model head), which turns the hidden state into one score
+per vocabulary token. The two directions of translation are fitted
+separately.</p>
+<p><strong>Read map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+(receiver → donor).</strong> The organ needs to <em>see</em> a
+donor-like state:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>x</mi><mo accent="true">̂</mo></mover><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><msub><mi>μ</mi><mi>r</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>P</mi><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><msub><mi>μ</mi><mi>d</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>P</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mstyle displaystyle="false"><mfrac><mn>1</mn><mi>s</mi></mfrac></mstyle><mspace width="0.167em"></mspace><msup><mi>R</mi><mi>⊤</mi></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\hat{x} \;=\; \bigl(y - \mu_r\bigr)\,P \;+\; \mu_d ,
+\qquad\qquad
+P \;=\; \tfrac{1}{s}\,R^{\top},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+come from a Procrustes fit at the last layer. In the
+<strong>task-anchored</strong> version, half of the fitting weight is on
+ordinary text and half on the 224 unlabelled task prompts of the
+non-test words. Only the prompts are used, never their answers.</p>
+<p><strong>Write map
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+(donor → receiver).</strong> The organ’s output must <em>act</em> on the
+receiver’s answer scores as it acted on the donor’s. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>d</mi></msub><annotation encoding="application/x-tex">E_d</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>r</mi></msub><annotation encoding="application/x-tex">E_r</annotation></semantics></math>
+be the two models’ unembedding matrices restricted to the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+tokens that both vocabularies contain (one row per token;
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>49</mn><mo>,</mo><mn>149</mn></mrow><annotation encoding="application/x-tex">V = 49{,}149</annotation></semantics></math>
+within the SmolLM2 family and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>39</mn><mo>,</mo><mn>234</mn></mrow><annotation encoding="application/x-tex">39{,}234</annotation></semantics></math>
+across families). A change
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\delta x</annotation></semantics></math>
+of the donor’s last hidden state changes the donor’s token scores by
+about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mi>d</mi></msub><mspace width="0.167em"></mspace><mi>δ</mi><msup><mi>x</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">E_d\,\delta x^{\top}</annotation></semantics></math>.
+To reproduce that in the receiver, we find the matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>r</mi></msub><mo>×</mo><msub><mi>d</mi><mi>d</mi></msub></mrow><annotation encoding="application/x-tex">d_r \times d_d</annotation></semantics></math>)
+that best explains the donor’s unembedding from the receiver’s by least
+squares,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mrow><mi mathvariant="normal">arg</mi><mo>⁡</mo></mrow><munder><mi mathvariant="normal">min</mi><mi>Z</mi></munder><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">∥</mo><msub><mi>E</mi><mi>r</mi></msub><mi>Z</mi><mo>−</mo><msub><mi>E</mi><mi>d</mi></msub><msubsup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msubsup><mi>E</mi><mi>r</mi><mi>⊤</mi></msubsup><msub><mi>E</mi><mi>r</mi></msub><msup><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mrow><mi>−</mi><mn>1</mn></mrow></msup><msubsup><mi>E</mi><mi>r</mi><mi>⊤</mi></msubsup><msub><mi>E</mi><mi>d</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>Q</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>k</mi><mspace width="0.167em"></mspace><msup><mi>Z</mi><mi>⊤</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>k</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mi>r</mi></msub><msub><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><mi>d</mi></msub></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+Z \;=\; \arg\min_{Z} \,\bigl\lVert E_r Z - E_d \bigr\rVert_F^2 \;=\; \bigl(E_r^{\top} E_r\bigr)^{-1} E_r^{\top} E_d ,
+\qquad\qquad
+Q \;=\; k\,Z^{\top},
+\qquad
+k \;=\; \frac{\mathrm{rms}_r}{\mathrm{rms}_d},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">s</mi></mrow><annotation encoding="application/x-tex">\mathrm{rms}</annotation></semantics></math>
+is the typical size (root mean square of the entries) of each model’s
+last hidden state, which corrects for the final normalisation.</p>
+<p><strong>Moving the organ.</strong> Reading with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+applying the donor organ and writing with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mi>y</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>α</mi><mspace width="0.167em"></mspace><mo minsize="180%" maxsize="180%" stretchy="true" form="prefix">[</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>y</mi><mo>−</mo><msub><mi>μ</mi><mi>r</mi></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>P</mi><mo>+</mo><msub><mi>μ</mi><mi>d</mi></msub><mo minsize="180%" maxsize="180%" stretchy="true" form="postfix">]</mo><mspace width="0.167em"></mspace><mi>W</mi><mspace width="0.167em"></mspace><mi>Q</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>α</mi><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>y</mi><mspace width="0.167em"></mspace><msub><mi>W</mi><mi>r</mi></msub><mo>+</mo><mi>c</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\Delta y \;=\; \alpha\,\Bigl[ \bigl(y - \mu_r\bigr)P + \mu_d \Bigr]\, W\, Q
+\;=\; \alpha\,\bigl( y\,W_r + c \bigr),
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>r</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mi>P</mi><mspace width="0.167em"></mspace><mi>W</mi><mspace width="0.167em"></mspace><mi>Q</mi><mo>,</mo><mspace width="2.0em"></mspace><mspace width="2.0em"></mspace><mi>c</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>d</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>r</mi></msub><mi>P</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>W</mi><mspace width="0.167em"></mspace><mi>Q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+W_r \;=\; P\,W\,Q,
+\qquad\qquad
+c \;=\; \bigl(\mu_d - \mu_r P\bigr)\,W\,Q .
+</annotation></semantics></math></p>
+<h2 id="reading-the-answer-and-scoring-it">4.5 Reading the answer and
+scoring it</h2>
+<p>The model’s answer is the letter, among the four letter tokens A, B,
+C and D, that receives the highest score (logit) at the last position of
+the prompt. Accuracy is the fraction of the 208 test words answered
+correctly. Four letters give a chance level of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">1/4 = 0.25</annotation></semantics></math>.</p>
+<h2 id="controls">4.6 Controls</h2>
+<p>Every transfer is compared with controls that receive exactly the
+same treatment:</p>
+<ol type="1">
+<li><strong>Untouched receiver:</strong> no organ at all.</li>
+<li><strong>Wrong-rule organ</strong> (wrong-facts organ in Section
+5.14): an organ grown the same way on a <em>wrong</em> answer key and
+moved with the same maps. If a transplanted organ helps only because
+“some trained organ was added”, this control helps too.</li>
+<li><strong>Random organs:</strong> five random rank-8 matrices with the
+same Frobenius norm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">‖</mo><mi>W</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mi>F</mi></msub><annotation encoding="application/x-tex">\lVert W \rVert_F</annotation></semantics></math>
+as the true organ, moved with the same maps; their accuracies are
+averaged.</li>
+<li><strong>No translation:</strong> the donor’s matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+copied into the receiver without any map (cut off or padded with zeros
+to the receiver’s size).</li>
+</ol>
+<p><strong>Reference</strong> (not a control): an organ of the same form
+grown directly in the receiver from its own labelled examples. It shows
+what the receiver could reach if it were trained.</p>
+<h2 id="strength-and-side-effects">4.7 Strength and side effects</h2>
+<p><strong>Label-free strength
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>.</strong>
+A translated organ may come out too strong or too weak. Without using
+any answers, we compare the organ’s relative output size in the two
+models on unlabelled prompts,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mi>d</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mrow><mi mathvariant="normal">mean</mi><mo>⁡</mo></mrow><mi>x</mi></msub><mfrac><mrow><mo stretchy="true" form="prefix">‖</mo><mi>x</mi><mspace width="0.167em"></mspace><mi>W</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mrow><mo stretchy="true" form="prefix">‖</mo><mi>x</mi><mo stretchy="true" form="postfix">‖</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>ρ</mi><mi>r</mi></msub><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mrow><mi mathvariant="normal">mean</mi><mo>⁡</mo></mrow><mi>y</mi></msub><mfrac><mrow><mo stretchy="true" form="prefix">‖</mo><mi>y</mi><mspace width="0.167em"></mspace><msub><mi>W</mi><mi>r</mi></msub><mo>+</mo><mi>c</mi><mo stretchy="true" form="postfix">‖</mo></mrow><mrow><mo stretchy="true" form="prefix">‖</mo><mi>y</mi><mo stretchy="true" form="postfix">‖</mo></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>α</mi><mo>*</mo></msup><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><msub><mi>ρ</mi><mi>d</mi></msub><msub><mi>ρ</mi><mi>r</mi></msub></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\rho_d \;=\; \operatorname{mean}_x \frac{\lVert x\,W \rVert}{\lVert x \rVert},
+\qquad
+\rho_r \;=\; \operatorname{mean}_y \frac{\lVert y\,W_r + c \rVert}{\lVert y \rVert},
+\qquad
+\alpha^* \;=\; \frac{\rho_d}{\rho_r},
+</annotation></semantics></math></p>
+<p>so that, at strength
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>,
+the moved organ pushes the receiver as hard (relatively) as the original
+pushed the donor.</p>
+<p><strong>Damage to ordinary text.</strong> A transplant should not
+break the model. We measure the average negative log-likelihood of
+held-out ordinary text,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">L</mi></mrow><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mo>−</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mrow><mi mathvariant="normal">log</mi><mo>⁡</mo></mrow><mi>p</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><msub><mtext mathvariant="normal">token</mtext><mi>t</mi></msub><mspace width="0.167em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">|</mo><mspace width="0.167em"></mspace><msub><mtext mathvariant="normal">tokens</mtext><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mtext mathvariant="normal">tokens</mtext><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mtext mathvariant="normal">damage</mtext><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><msub><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">L</mi></mrow><mtext mathvariant="normal">organ on</mtext></msub><mo>−</mo><msub><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">L</mi></mrow><mtext mathvariant="normal">organ off</mtext></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathrm{NLL} \;=\; -\frac{1}{T}\sum_{t=1}^{T} \log p\bigl(\text{token}_t \,\big|\, \text{tokens}_{1},\dots,\text{tokens}_{t-1}\bigr),
+\qquad
+\text{damage} \;=\; \mathrm{NLL}_{\text{organ on}} - \mathrm{NLL}_{\text{organ off}},
+</annotation></semantics></math></p>
+<p>in nats per token
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+is the number of predicted tokens). A damage of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.05</mn></mrow><annotation encoding="application/x-tex">+0.05</annotation></semantics></math>
+means that the model gives the true next token, on average, about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>0.05</mn></mrow></msup><mo>≈</mo><mn>0.95</mn></mrow><annotation encoding="application/x-tex">e^{-0.05} \approx 0.95</annotation></semantics></math>
+times the probability it gave before (5% less).</p>
+<h2 id="statistics">4.8 Statistics</h2>
+<p><strong>Word-level confidence intervals.</strong> For a transfer arm
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+and a control
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+we compute the accuracy difference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>=</mo><mrow><mi mathvariant="normal">acc</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">acc</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>K</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">D = \operatorname{acc}(T) - \operatorname{acc}(K)</annotation></semantics></math>,
+averaged over seeds. To see how much
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+could change by luck in which words happened to be tested, we draw the
+208 test words again <em>with replacement</em> (some words twice, some
+not at all), recompute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>,
+and repeat this 2,000 times (a paired bootstrap). The middle 95% of
+these values is the 95% confidence interval (CI). A transfer counts as
+successful only if the CI lies entirely above zero <strong>for every one
+of the four controls</strong> (intersection–union rule).</p>
+<p><strong>Difference in differences (DiD).</strong> Random organs
+cannot reveal a push shared by <em>all</em> trained organs (Section
+5.7). We therefore score the moved true-rule organ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+and the moved wrong-rule organ
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+on both answer keys:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">D</mi></mrow><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">acc</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">acc</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>,</mo><mtext mathvariant="normal">true</mtext><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mspace width="0.278em"></mspace><mo>+</mo><mspace width="0.278em"></mspace><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mrow><mi mathvariant="normal">acc</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo>,</mo><mtext mathvariant="normal">wrong</mtext><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mrow><mi mathvariant="normal">acc</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>T</mi><mo>,</mo><mtext mathvariant="normal">wrong</mtext><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathrm{DiD} \;=\; \bigl[\operatorname{acc}(T,\text{true}) - \operatorname{acc}(W,\text{true})\bigr]
+\;+\; \bigl[\operatorname{acc}(W,\text{wrong}) - \operatorname{acc}(T,\text{wrong})\bigr].
+</annotation></semantics></math></p>
+<p>Anything the two organs share cancels.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">D</mi></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mathrm{DiD} = 0</annotation></semantics></math>
+means neither organ carries its own rule; the maximum,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">D</mi></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\mathrm{DiD} = 2</annotation></semantics></math>,
+means each organ installs its own rule perfectly.</p>
+<p><strong>Seed-level sign-flip test.</strong> Seeds are independent
+repetitions with new rules, new data splits and newly grown organs. For
+each of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">S = 6</annotation></semantics></math>
+seeds we take one difference
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+(for example transfer minus random), and their mean
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>d</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{d}</annotation></semantics></math>.
+If the transplant had no real effect, each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>s</mi></msub><annotation encoding="application/x-tex">d_s</annotation></semantics></math>
+would be equally likely to be positive or negative. The exact one-sided
+p-value is the fraction of the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>S</mi></msup><mo>=</mo><mn>64</mn></mrow><annotation encoding="application/x-tex">2^S = 64</annotation></semantics></math>
+ways of flipping signs that give a mean at least as large as the one
+observed:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mspace width="0.278em"></mspace><mo>=</mo><mspace width="0.278em"></mspace><mfrac><mn>1</mn><msup><mn>2</mn><mi>S</mi></msup></mfrac><munder><mo>∑</mo><mrow><mi>ε</mi><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>+</mi><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mi>S</mi></msup></mrow></munder><mn mathvariant="bold">𝟏</mn><mspace width="-0.167em"></mspace><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mi>S</mi></mfrac><munderover><mo>∑</mo><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><mi>S</mi></munderover><msub><mi>ε</mi><mi>s</mi></msub><mspace width="0.167em"></mspace><msub><mi>d</mi><mi>s</mi></msub><mspace width="0.278em"></mspace><mo>≥</mo><mspace width="0.278em"></mspace><mover><mi>d</mi><mo accent="true">‾</mo></mover><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+p \;=\; \frac{1}{2^S} \sum_{\varepsilon \in \{-1,+1\}^S}
+\mathbf{1}\!\left[\, \frac{1}{S}\sum_{s=1}^{S} \varepsilon_s\, d_s \;\ge\; \bar{d} \,\right],
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn mathvariant="bold">𝟏</mn><mo stretchy="false" form="prefix">[</mo><mi>⋅</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">\mathbf{1}[\cdot]</annotation></semantics></math>
+is 1 if the condition holds and 0 otherwise. When all six differences
+are positive, only the pattern with no flips reaches
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>d</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar{d}</annotation></semantics></math>,
+so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>64</mn><mo>≈</mo><mn>0.0156</mn></mrow><annotation encoding="application/x-tex">p = 1/64 \approx 0.0156</annotation></semantics></math>,
+the smallest value possible with six seeds. With three seeds the
+smallest possible value is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>0.125</mn></mrow><annotation encoding="application/x-tex">1/8 = 0.125</annotation></semantics></math>,
+which is why the later tests use six.</p>
+<p><strong>Correcting for several tests (Holm–Bonferroni).</strong>
+Testing several hypotheses raises the chance that one passes by luck.
+Within each family of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+hypotheses we sort their p-values,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>≤</mo><msub><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow></msub><mo>≤</mo><mi>…</mi><mo>≤</mo><msub><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>m</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub></mrow><annotation encoding="application/x-tex">p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}</annotation></semantics></math>,
+and confirm hypothesis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+only while</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mo stretchy="false" form="prefix">(</mo><mi>k</mi><mo stretchy="false" form="postfix">)</mo></mrow></msub><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><mfrac><mn>0.05</mn><mrow><mi>m</mi><mo>−</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p_{(k)} \;\le\; \frac{0.05}{m - k + 1}.
+</annotation></semantics></math></p>
+<p>The families are H1–H4, H5–H7 and H9–H10. A hypothesis whose rule has
+several parts takes the largest p-value of its parts.</p>
+<p><strong>Pre-registration.</strong> All rules were written down before
+the corresponding runs: in script headers for experiments 1–3, and in
 PREREG.md, committed to git before each run, for H1–H10 and the
-descriptive analyses E5–E6. Exploratory analyses are labelled as such.
-Experiments 1–2 ran in float32 on CPU. From experiment 3 on, donors ran
-in bfloat16 on Apple MPS and receivers in float32 (on CPU in experiment
-3, on MPS in H1–H10; the exploratory runs of Sections 5.11 and 5.13 on
-CPU), each configuration after a stability gate (identical answers to a
-CPU reference on all 208 test prompts).</p>
+descriptive analyses E5–E6. Exploratory analyses are labelled as
+such.</p>
+<p><strong>Numerical settings.</strong> Experiments 1–2 ran in float32
+on the CPU. From experiment 3 on, donors ran in bfloat16 on Apple MPS
+and receivers in float32 (on CPU in experiment 3, on MPS in H1–H10; the
+exploratory runs of Sections 5.11 and 5.13 on CPU). Each configuration
+first passed a stability gate: identical answers to a CPU float32
+reference on all 208 test prompts.</p>
 <h1 id="results">5 Results</h1>
 <p>All numbers below are copied from the result files named in each
 subsection; none is estimated.</p>
@@ -239,8 +874,10 @@ map or anchor coordinates, reached 18–25% of the receiver’s
 own-direction effect for sentiment, but a <em>topic</em> direction sent
 through the same ridge map moved sentiment by a similar amount with the
 opposite sign, and random directions reached up to 3.42 (vs 2.07–2.87
-for transfer at α = 2). Topic transfer was inside the random range. The
-pre-set criterion (beat wrong-axis and random clearly) was not met
+for transfer at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha = 2</annotation></semantics></math>).
+Topic transfer was inside the random range. The pre-set criterion (beat
+wrong-axis and random clearly) was not met
 (<code>results/step1/</code>).</p>
 <h2 id="soft-prompts-versus-answer-distillation-3-seeds">5.2 Soft
 prompts versus answer distillation (3 seeds)</h2>
@@ -260,22 +897,27 @@ Switched rank-one weight edits across families (experiment 1, 3
 seeds)</h2>
 <p>Following CRT, we wrote per-category switched edits into the
 receiver, translated with a Procrustes map fitted on 12,000 matched
-positions of donor-written text (held-out R² 0.52–0.54, against −1.28 to
-−1.59 for a 200-sentence ridge map). At the label-free strength,
-transfer scored 0.202 vs 0.210 untouched and 0.271 for the wrong-skill
-edits: <strong>not met</strong>. Even installing the receiver’s
-<em>own</em> skill delta through the same mechanism reached only 0.438,
-so this installation route carries only part of the skill
+positions of donor-written text (held-out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+0.52–0.54, against −1.28 to −1.59 for a 200-sentence ridge map). At the
+label-free strength, transfer scored 0.202 vs 0.210 untouched and 0.271
+for the wrong-skill edits: <strong>not met</strong>. Even installing the
+receiver’s <em>own</em> skill delta through the same mechanism reached
+only 0.438, so this installation route carries only part of the skill
 (<code>results/exp1/exp1_table.md</code>).</p>
 <h2 id="transported-organs-across-families-experiment-2-3-seeds">5.4
 Transported organs across families (experiment 2, 3 seeds)</h2>
 <p>The rank-8 organ after Qwen layer 14 reached 0.966 / 0.971 / 0.971
 inside the donor (untouched 0.250). Transported to receiver layer 22
-(held-out R² 0.519), at α = 1 it scored 0.208, against 0.210 untouched,
-0.234 wrong-skill, 0.233 random and 0.229 untranslated: <strong>not
-met</strong>, every difference within ±0.03. No strength in {0.25, …, 4}
-separated it from the controls (Figure 2, left).</p>
-<p><img role="img" aria-label="Figure 2. Accuracy as a function of the strength α of a mid-layer organ, for the transplanted organ, the wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the organ pulls ahead at α ≥ 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iMzAwIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCIgZm9udC1zaXplPSIxMSI+CjxyZWN0IHdpZHRoPSI3NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJ3aGl0ZSIvPgo8dGV4dCB4PSIxOTUuMCIgeT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5Dcm9zcyBmYW1pbHkgKGV4cCAyKSAoMyBzZWVkcyk8L3RleHQ+CjxsaW5lIHgxPSI1MCIgeDI9IjM0MCIgeTE9IjI1MC4wIiB5Mj0iMjUwLjAiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjQ0IiB5PSIyNTQuMCIgdGV4dC1hbmNob3I9ImVuZCI+MC4wPC90ZXh0Pgo8bGluZSB4MT0iNTAiIHgyPSIzNDAiIHkxPSIxODAuMCIgeTI9IjE4MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iMTg0LjAiIHRleHQtYW5jaG9yPSJlbmQiPjAuMjwvdGV4dD4KPGxpbmUgeDE9IjUwIiB4Mj0iMzQwIiB5MT0iMTA5Ljk5OTk5OTk5OTk5OTk5IiB5Mj0iMTA5Ljk5OTk5OTk5OTk5OTk5IiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iMTEzLjk5OTk5OTk5OTk5OTk5IiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjQ8L3RleHQ+CjxsaW5lIHgxPSI1MCIgeDI9IjM0MCIgeTE9IjQwLjAiIHkyPSI0MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iNDQuMCIgdGV4dC1hbmNob3I9ImVuZCI+MC42PC90ZXh0Pgo8dGV4dCB4PSI1MC4wIiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuMjU8L3RleHQ+Cjx0ZXh0IHg9IjEyMi41IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuNTwvdGV4dD4KPHRleHQgeD0iMTk1LjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MTwvdGV4dD4KPHRleHQgeD0iMjY3LjUiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MjwvdGV4dD4KPHRleHQgeD0iMzQwLjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9NDwvdGV4dD4KPHBvbHlsaW5lIHBvaW50cz0iNTAuMCwxNzUuNDAwNjQxMDI1NjQxMDIgMTIyLjUsMTc1Ljk2MTUzODQ2MTUzODQ1IDE5NS4wLDE3Ny4wODMzMzMzMzMzMzMzMSAyNjcuNSwxNjguMTA4OTc0MzU4OTc0MzYgMzQwLjAsMTU5LjY5NTUxMjgyMDUxMjgyIiBmaWxsPSJub25lIiBzdHJva2U9IiNkNGEwMTciIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI1MC4wIiBjeT0iMTc1LjQwMDY0MTAyNTY0MTAyIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MC4yNTogMC4yMTM8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxMjIuNSIgY3k9IjE3NS45NjE1Mzg0NjE1Mzg0NSIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTAuNTogMC4yMTI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxOTUuMCIgY3k9IjE3Ny4wODMzMzMzMzMzMzMzMSIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTE6IDAuMjA4PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNjguMTA4OTc0MzU4OTc0MzYiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT0yOiAwLjIzNDwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM0MC4wIiBjeT0iMTU5LjY5NTUxMjgyMDUxMjgyIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9NDogMC4yNTg8L3RpdGxlPjwvY2lyY2xlPgo8cG9seWxpbmUgcG9pbnRzPSI1MC4wLDE3Mi41OTYxNTM4NDYxNTM4NCAxMjIuNSwxNjguNjY5ODcxNzk0ODcxOCAxOTUuMCwxNjguMTA4OTc0MzU4OTc0MzYgMjY3LjUsMTc5Ljg4NzgyMDUxMjgyMDQ3IDM0MC4wLDE4Ni42MTg1ODk3NDM1ODk3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzA1MDRkIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNTAuMCIgY3k9IjE3Mi41OTYxNTM4NDYxNTM4NCIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTAuMjU6IDAuMjIxPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTIyLjUiIGN5PSIxNjguNjY5ODcxNzk0ODcxOCIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTAuNTogMC4yMzI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxOTUuMCIgY3k9IjE2OC4xMDg5NzQzNTg5NzQzNiIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTE6IDAuMjM0PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNzkuODg3ODIwNTEyODIwNDciIHI9IjMiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbCBvcmdhbiDOsT0yOiAwLjIwMDwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM0MC4wIiBjeT0iMTg2LjYxODU4OTc0MzU4OTcyIiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9NDogMC4xODE8L3RpdGxlPjwvY2lyY2xlPgo8cG9seWxpbmUgcG9pbnRzPSI1MC4wLDE3NC43Mjc1NjQxMDI1NjQxIDEyMi41LDE3Mi4zNzE3OTQ4NzE3OTQ4NiAxOTUuMCwxNjguMzMzMzMzMzMzMzMzMzQgMjY3LjUsMTYyLjgzNjUzODQ2MTUzODQ1IDM0MC4wLDE1OS44MDc2OTIzMDc2OTIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWI3ZmI1IiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNTAuMCIgY3k9IjE3NC43Mjc1NjQxMDI1NjQxIiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTAuMjU6IDAuMjE1PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTIyLjUiIGN5PSIxNzIuMzcxNzk0ODcxNzk0ODYiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MC41OiAwLjIyMjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjE5NS4wIiBjeT0iMTY4LjMzMzMzMzMzMzMzMzM0IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTE6IDAuMjMzPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNjIuODM2NTM4NDYxNTM4NDUiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MjogMC4yNDk8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIzNDAuMCIgY3k9IjE1OS44MDc2OTIzMDc2OTIzMiIgcj0iMyIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbSDOsT00OiAwLjI1ODwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjU1NS4wIiB5PSIyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPlNhbWUgZmFtaWx5IChleHAgMyArIEgxLCBzMC01KSAoNiBzZWVkcyk8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIyNTAuMCIgeTI9IjI1MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0MDQiIHk9IjI1NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjA8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIxODAuMCIgeTI9IjE4MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0MDQiIHk9IjE4NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjI8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIxMDkuOTk5OTk5OTk5OTk5OTkiIHkyPSIxMDkuOTk5OTk5OTk5OTk5OTkiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjQwNCIgeT0iMTEzLjk5OTk5OTk5OTk5OTk5IiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjQ8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSI0MC4wIiB5Mj0iNDAuMCIgc3Ryb2tlPSIjZTVlNWU1Ii8+PHRleHQgeD0iNDA0IiB5PSI0NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjY8L3RleHQ+Cjx0ZXh0IHg9IjQxMC4wIiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuMjU8L3RleHQ+Cjx0ZXh0IHg9IjQ4Mi41IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuNTwvdGV4dD4KPHRleHQgeD0iNTU1LjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MTwvdGV4dD4KPHRleHQgeD0iNjI3LjUiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MjwvdGV4dD4KPHRleHQgeD0iNzAwLjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9NDwvdGV4dD4KPHBvbHlsaW5lIHBvaW50cz0iNDEwLjAsMTM3LjgyMDUxMjgyMDUxMjgyIDQ4Mi41LDEzNi40MTgyNjkyMzA3NjkyMyA1NTUuMCwxMjIuNjc2MjgyMDUxMjgyMDYgNjI3LjUsMTEzLjE0MTAyNTY0MTAyNTY2IDcwMC4wLDExOS4wMzA0NDg3MTc5NDg3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRhMDE3IiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNDEwLjAiIGN5PSIxMzcuODIwNTEyODIwNTEyODIiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT0wLjI1OiAwLjMyMTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjQ4Mi41IiBjeT0iMTM2LjQxODI2OTIzMDc2OTIzIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MC41OiAwLjMyNTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTIyLjY3NjI4MjA1MTI4MjA2IiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MTogMC4zNjQ8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI2MjcuNSIgY3k9IjExMy4xNDEwMjU2NDEwMjU2NiIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTI6IDAuMzkxPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNzAwLjAiIGN5PSIxMTkuMDMwNDQ4NzE3OTQ4NzQiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT00OiAwLjM3NDwvdGl0bGU+PC9jaXJjbGU+Cjxwb2x5bGluZSBwb2ludHM9IjQxMC4wLDEzNy4yNTk2MTUzODQ2MTUzNiA0ODIuNSwxNDEuMTg1ODk3NDM1ODk3NDYgNTU1LjAsMTY0LjQ2MzE0MTAyNTY0MTAyIDYyNy41LDE2OC4xMDg5NzQzNTg5NzQzNiA3MDAuMCwxNTYuNjEwNTc2OTIzMDc2OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzA1MDRkIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNDEwLjAiIGN5PSIxMzcuMjU5NjE1Mzg0NjE1MzYiIHI9IjMiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbCBvcmdhbiDOsT0wLjI1OiAwLjMyMjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjQ4Mi41IiBjeT0iMTQxLjE4NTg5NzQzNTg5NzQ2IiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9MC41OiAwLjMxMTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTY0LjQ2MzE0MTAyNTY0MTAyIiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9MTogMC4yNDQ8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI2MjcuNSIgY3k9IjE2OC4xMDg5NzQzNTg5NzQzNiIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTI6IDAuMjM0PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNzAwLjAiIGN5PSIxNTYuNjEwNTc2OTIzMDc2OSIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTQ6IDAuMjY3PC90aXRsZT48L2NpcmNsZT4KPHBvbHlsaW5lIHBvaW50cz0iNDEwLjAsMTQ2Ljc5NDg3MTc5NDg3MTggNDgyLjUsMTQ3LjYzNjIxNzk0ODcxNzk2IDU1NS4wLDE0Ny42OTIzMDc2OTIzMDc2OCA2MjcuNSwxNDguNDc3NTY0MTAyNTY0MTIgNzAwLjAsMTQ2LjQ1ODMzMzMzMzMzMzMxIiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjdmYjUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI0MTAuMCIgY3k9IjE0Ni43OTQ4NzE3OTQ4NzE4IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTAuMjU6IDAuMjk1PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNDgyLjUiIGN5PSIxNDcuNjM2MjE3OTQ4NzE3OTYiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MC41OiAwLjI5MjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTQ3LjY5MjMwNzY5MjMwNzY4IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTE6IDAuMjkyPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNjI3LjUiIGN5PSIxNDguNDc3NTY0MTAyNTY0MTIiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MjogMC4yOTA8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI3MDAuMCIgY3k9IjE0Ni40NTgzMzMzMzMzMzMzMSIgcj0iMyIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbSDOsT00OiAwLjI5NjwvdGl0bGU+PC9jaXJjbGU+CjxyZWN0IHg9IjYwIiB5PSIyNzgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2Q0YTAxNyIvPjx0ZXh0IHg9Ijc0IiB5PSIyODciPnRyYW5zZmVyPC90ZXh0Pgo8cmVjdCB4PSIyMTAiIHk9IjI3OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjYzA1MDRkIi8+PHRleHQgeD0iMjI0IiB5PSIyODciPndyb25nLXNraWxsIG9yZ2FuPC90ZXh0Pgo8cmVjdCB4PSIzNjAiIHk9IjI3OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjNWI3ZmI1Ii8+PHRleHQgeD0iMzc0IiB5PSIyODciPnJhbmRvbSBvcmdhbnMgKG1lYW4gb2YgNSk8L3RleHQ+Cjwvc3ZnPg==" alt="Figure 2. Accuracy as a function of the strength α of a mid-layer organ, for the transplanted organ, the wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the organ pulls ahead at α ≥ 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable." />
+(held-out
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+0.519), at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math>
+it scored 0.208, against 0.210 untouched, 0.234 wrong-skill, 0.233
+random and 0.229 untranslated: <strong>not met</strong>, every
+difference within ±0.03. No strength in {0.25, …, 4} separated it from
+the controls (Figure 2, left).</p>
+<p><img role="img" aria-label="Figure 2. Accuracy as a function of the strength \alpha of a mid-layer organ, for the transplanted organ, the wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the organ pulls ahead at \alpha \ge 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iMzAwIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCIgZm9udC1zaXplPSIxMSI+CjxyZWN0IHdpZHRoPSI3NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJ3aGl0ZSIvPgo8dGV4dCB4PSIxOTUuMCIgeT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5Dcm9zcyBmYW1pbHkgKGV4cCAyKSAoMyBzZWVkcyk8L3RleHQ+CjxsaW5lIHgxPSI1MCIgeDI9IjM0MCIgeTE9IjI1MC4wIiB5Mj0iMjUwLjAiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjQ0IiB5PSIyNTQuMCIgdGV4dC1hbmNob3I9ImVuZCI+MC4wPC90ZXh0Pgo8bGluZSB4MT0iNTAiIHgyPSIzNDAiIHkxPSIxODAuMCIgeTI9IjE4MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iMTg0LjAiIHRleHQtYW5jaG9yPSJlbmQiPjAuMjwvdGV4dD4KPGxpbmUgeDE9IjUwIiB4Mj0iMzQwIiB5MT0iMTA5Ljk5OTk5OTk5OTk5OTk5IiB5Mj0iMTA5Ljk5OTk5OTk5OTk5OTk5IiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iMTEzLjk5OTk5OTk5OTk5OTk5IiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjQ8L3RleHQ+CjxsaW5lIHgxPSI1MCIgeDI9IjM0MCIgeTE9IjQwLjAiIHkyPSI0MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iNDQuMCIgdGV4dC1hbmNob3I9ImVuZCI+MC42PC90ZXh0Pgo8dGV4dCB4PSI1MC4wIiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuMjU8L3RleHQ+Cjx0ZXh0IHg9IjEyMi41IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuNTwvdGV4dD4KPHRleHQgeD0iMTk1LjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MTwvdGV4dD4KPHRleHQgeD0iMjY3LjUiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MjwvdGV4dD4KPHRleHQgeD0iMzQwLjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9NDwvdGV4dD4KPHBvbHlsaW5lIHBvaW50cz0iNTAuMCwxNzUuNDAwNjQxMDI1NjQxMDIgMTIyLjUsMTc1Ljk2MTUzODQ2MTUzODQ1IDE5NS4wLDE3Ny4wODMzMzMzMzMzMzMzMSAyNjcuNSwxNjguMTA4OTc0MzU4OTc0MzYgMzQwLjAsMTU5LjY5NTUxMjgyMDUxMjgyIiBmaWxsPSJub25lIiBzdHJva2U9IiNkNGEwMTciIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI1MC4wIiBjeT0iMTc1LjQwMDY0MTAyNTY0MTAyIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MC4yNTogMC4yMTM8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxMjIuNSIgY3k9IjE3NS45NjE1Mzg0NjE1Mzg0NSIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTAuNTogMC4yMTI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxOTUuMCIgY3k9IjE3Ny4wODMzMzMzMzMzMzMzMSIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTE6IDAuMjA4PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNjguMTA4OTc0MzU4OTc0MzYiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT0yOiAwLjIzNDwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM0MC4wIiBjeT0iMTU5LjY5NTUxMjgyMDUxMjgyIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9NDogMC4yNTg8L3RpdGxlPjwvY2lyY2xlPgo8cG9seWxpbmUgcG9pbnRzPSI1MC4wLDE3Mi41OTYxNTM4NDYxNTM4NCAxMjIuNSwxNjguNjY5ODcxNzk0ODcxOCAxOTUuMCwxNjguMTA4OTc0MzU4OTc0MzYgMjY3LjUsMTc5Ljg4NzgyMDUxMjgyMDQ3IDM0MC4wLDE4Ni42MTg1ODk3NDM1ODk3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzA1MDRkIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNTAuMCIgY3k9IjE3Mi41OTYxNTM4NDYxNTM4NCIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTAuMjU6IDAuMjIxPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTIyLjUiIGN5PSIxNjguNjY5ODcxNzk0ODcxOCIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTAuNTogMC4yMzI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxOTUuMCIgY3k9IjE2OC4xMDg5NzQzNTg5NzQzNiIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTE6IDAuMjM0PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNzkuODg3ODIwNTEyODIwNDciIHI9IjMiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbCBvcmdhbiDOsT0yOiAwLjIwMDwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM0MC4wIiBjeT0iMTg2LjYxODU4OTc0MzU4OTcyIiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9NDogMC4xODE8L3RpdGxlPjwvY2lyY2xlPgo8cG9seWxpbmUgcG9pbnRzPSI1MC4wLDE3NC43Mjc1NjQxMDI1NjQxIDEyMi41LDE3Mi4zNzE3OTQ4NzE3OTQ4NiAxOTUuMCwxNjguMzMzMzMzMzMzMzMzMzQgMjY3LjUsMTYyLjgzNjUzODQ2MTUzODQ1IDM0MC4wLDE1OS44MDc2OTIzMDc2OTIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWI3ZmI1IiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNTAuMCIgY3k9IjE3NC43Mjc1NjQxMDI1NjQxIiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTAuMjU6IDAuMjE1PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTIyLjUiIGN5PSIxNzIuMzcxNzk0ODcxNzk0ODYiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MC41OiAwLjIyMjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjE5NS4wIiBjeT0iMTY4LjMzMzMzMzMzMzMzMzM0IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTE6IDAuMjMzPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNjIuODM2NTM4NDYxNTM4NDUiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MjogMC4yNDk8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIzNDAuMCIgY3k9IjE1OS44MDc2OTIzMDc2OTIzMiIgcj0iMyIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbSDOsT00OiAwLjI1ODwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjU1NS4wIiB5PSIyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPlNhbWUgZmFtaWx5IChleHAgMyArIEgxLCBzMC01KSAoNiBzZWVkcyk8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIyNTAuMCIgeTI9IjI1MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0MDQiIHk9IjI1NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjA8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIxODAuMCIgeTI9IjE4MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0MDQiIHk9IjE4NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjI8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIxMDkuOTk5OTk5OTk5OTk5OTkiIHkyPSIxMDkuOTk5OTk5OTk5OTk5OTkiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjQwNCIgeT0iMTEzLjk5OTk5OTk5OTk5OTk5IiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjQ8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSI0MC4wIiB5Mj0iNDAuMCIgc3Ryb2tlPSIjZTVlNWU1Ii8+PHRleHQgeD0iNDA0IiB5PSI0NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjY8L3RleHQ+Cjx0ZXh0IHg9IjQxMC4wIiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuMjU8L3RleHQ+Cjx0ZXh0IHg9IjQ4Mi41IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuNTwvdGV4dD4KPHRleHQgeD0iNTU1LjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MTwvdGV4dD4KPHRleHQgeD0iNjI3LjUiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MjwvdGV4dD4KPHRleHQgeD0iNzAwLjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9NDwvdGV4dD4KPHBvbHlsaW5lIHBvaW50cz0iNDEwLjAsMTM3LjgyMDUxMjgyMDUxMjgyIDQ4Mi41LDEzNi40MTgyNjkyMzA3NjkyMyA1NTUuMCwxMjIuNjc2MjgyMDUxMjgyMDYgNjI3LjUsMTEzLjE0MTAyNTY0MTAyNTY2IDcwMC4wLDExOS4wMzA0NDg3MTc5NDg3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRhMDE3IiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNDEwLjAiIGN5PSIxMzcuODIwNTEyODIwNTEyODIiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT0wLjI1OiAwLjMyMTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjQ4Mi41IiBjeT0iMTM2LjQxODI2OTIzMDc2OTIzIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MC41OiAwLjMyNTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTIyLjY3NjI4MjA1MTI4MjA2IiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MTogMC4zNjQ8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI2MjcuNSIgY3k9IjExMy4xNDEwMjU2NDEwMjU2NiIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTI6IDAuMzkxPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNzAwLjAiIGN5PSIxMTkuMDMwNDQ4NzE3OTQ4NzQiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT00OiAwLjM3NDwvdGl0bGU+PC9jaXJjbGU+Cjxwb2x5bGluZSBwb2ludHM9IjQxMC4wLDEzNy4yNTk2MTUzODQ2MTUzNiA0ODIuNSwxNDEuMTg1ODk3NDM1ODk3NDYgNTU1LjAsMTY0LjQ2MzE0MTAyNTY0MTAyIDYyNy41LDE2OC4xMDg5NzQzNTg5NzQzNiA3MDAuMCwxNTYuNjEwNTc2OTIzMDc2OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzA1MDRkIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNDEwLjAiIGN5PSIxMzcuMjU5NjE1Mzg0NjE1MzYiIHI9IjMiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbCBvcmdhbiDOsT0wLjI1OiAwLjMyMjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjQ4Mi41IiBjeT0iMTQxLjE4NTg5NzQzNTg5NzQ2IiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9MC41OiAwLjMxMTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTY0LjQ2MzE0MTAyNTY0MTAyIiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9MTogMC4yNDQ8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI2MjcuNSIgY3k9IjE2OC4xMDg5NzQzNTg5NzQzNiIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTI6IDAuMjM0PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNzAwLjAiIGN5PSIxNTYuNjEwNTc2OTIzMDc2OSIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTQ6IDAuMjY3PC90aXRsZT48L2NpcmNsZT4KPHBvbHlsaW5lIHBvaW50cz0iNDEwLjAsMTQ2Ljc5NDg3MTc5NDg3MTggNDgyLjUsMTQ3LjYzNjIxNzk0ODcxNzk2IDU1NS4wLDE0Ny42OTIzMDc2OTIzMDc2OCA2MjcuNSwxNDguNDc3NTY0MTAyNTY0MTIgNzAwLjAsMTQ2LjQ1ODMzMzMzMzMzMzMxIiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjdmYjUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI0MTAuMCIgY3k9IjE0Ni43OTQ4NzE3OTQ4NzE4IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTAuMjU6IDAuMjk1PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNDgyLjUiIGN5PSIxNDcuNjM2MjE3OTQ4NzE3OTYiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MC41OiAwLjI5MjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTQ3LjY5MjMwNzY5MjMwNzY4IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTE6IDAuMjkyPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNjI3LjUiIGN5PSIxNDguNDc3NTY0MTAyNTY0MTIiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MjogMC4yOTA8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI3MDAuMCIgY3k9IjE0Ni40NTgzMzMzMzMzMzMzMSIgcj0iMyIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbSDOsT00OiAwLjI5NjwvdGl0bGU+PC9jaXJjbGU+CjxyZWN0IHg9IjYwIiB5PSIyNzgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2Q0YTAxNyIvPjx0ZXh0IHg9Ijc0IiB5PSIyODciPnRyYW5zZmVyPC90ZXh0Pgo8cmVjdCB4PSIyMTAiIHk9IjI3OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjYzA1MDRkIi8+PHRleHQgeD0iMjI0IiB5PSIyODciPndyb25nLXNraWxsIG9yZ2FuPC90ZXh0Pgo8cmVjdCB4PSIzNjAiIHk9IjI3OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjNWI3ZmI1Ii8+PHRleHQgeD0iMzc0IiB5PSIyODciPnJhbmRvbSBvcmdhbnMgKG1lYW4gb2YgNSk8L3RleHQ+Cjwvc3ZnPg==" alt="Figure 2. Accuracy as a function of the strength \alpha of a mid-layer organ, for the transplanted organ, the wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the organ pulls ahead at \alpha \ge 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable." />
 The same organ type grown in the receiver from 64 of its own labels
 reached 0.986 (<code>results/exp2/exp2_table.md</code>). Both models can
 host the organ; the translation between them is what fails.</p>
@@ -296,7 +938,8 @@ is localised to what the organ writes.</p>
 <h2 id="the-same-organ-within-one-family-experiment-3-seeds-02">5.6 The
 same organ within one family (experiment 3, seeds 0–2)</h2>
 <p>With SmolLM2-1.7B as donor (organ accuracy in the donor 0.990 / 0.981
-/ 0.952) and the identical protocol, the translator fit improved to R²
+/ 0.952) and the identical protocol, the translator fit improved to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 0.592 and the transported organ scored 0.250 against 0.210 untouched,
 0.130 wrong-skill, 0.215 random and 0.194 untranslated. Three of the
 four comparisons had CIs above zero; transfer − random was +0.035, 95%
@@ -332,9 +975,9 @@ Random organs cannot control for such a push because they were never
 trained on the task.</p>
 <p><em>Rule content beyond the shared push.</em> Comparing the moved
 true-rule organ T with the moved wrong-rule organ W on both rules
-cancels anything the two trained organs share: DiD = [acc(T, true) −
-acc(W, true)] + [acc(W, wrong) − acc(T, wrong)]. DiD was +0.346, +0.048
-and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107,
+cancels anything the two trained organs share (the difference in
+differences, DiD, defined in Section 4.8). DiD was +0.346, +0.048 and
++0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107,
 +0.224]), i.e. each organ carries some of <em>its own</em> rule into the
 receiver. With three seeds the smallest attainable seed-level p is
 0.125, so we pre-registered a new test on six fresh seeds (H5, Section
@@ -342,13 +985,15 @@ receiver. With three seeds the smallest attainable seed-level p is
 effect does not hold up across seeds.</p>
 <p><em>Label-free dose (H2).</em> Setting each moved organ’s strength so
 that its relative output size in the receiver matches the donor’s
-(computed on unlabelled pool prompts) gave α* = 3.2–4.1 for the true
-organ, 2.8–3.5 for the wrong-rule organ, 1.35–1.58 for random organs and
-11–18 for the untranslated copy. At α*, transfer scored 0.438 against
-0.351 (wrong-skill), 0.362 (random), 0.258 (no translation) and 0.377
-(untouched); all four CIs were above zero (H2 <strong>passed</strong>, p
-= 0.012). H2 uses the same mid-layer organs as H1, so the same caveat
-about the rule-independent push applies.</p>
+(computed on unlabelled pool prompts) gave
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>
+= 3.2–4.1 for the true organ, 2.8–3.5 for the wrong-rule organ,
+1.35–1.58 for random organs and 11–18 for the untranslated copy. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>,
+transfer scored 0.438 against 0.351 (wrong-skill), 0.362 (random), 0.258
+(no translation) and 0.377 (untouched); all four CIs were above zero (H2
+<strong>passed</strong>, p = 0.012). H2 uses the same mid-layer organs
+as H1, so the same caveat about the rule-independent push applies.</p>
 <h2 id="transplanting-at-the-output-interface-h3-same-family-seeds-35">5.8
 Transplanting at the output interface (H3, same family, seeds 3–5)</h2>
 <p>Motivated by the diagnostic, H3 places the organ after the
@@ -369,7 +1014,9 @@ this layer (0.966 / 0.962 / 0.957).</p>
 </colgroup>
 <thead>
 <tr>
-<th>arm (α = 1, mean of seeds 3–5)</th>
+<th>arm
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math>,
+mean of seeds 3–5)</th>
 <th>accuracy on the true rule</th>
 <th>accuracy on the wrong rule</th>
 <th>ordinary-text damage (nats/token)</th>
@@ -431,14 +1078,17 @@ CIs above +0.57; H3 <strong>passed</strong>, p &lt; 0.001,
 <code>results/vocab_smollm17/table.md</code>). The wrong-rule organ
 installs <em>its own</em> rule almost perfectly (0.98 on the wrong
 rule), so the receiver gains rule content, not a generic push. The organ
-is robust to its strength (0.90–0.995 for α from 0.25 to 4; the
-label-free α* = 1.09–1.35 gave 0.990) and damages ordinary text less
-than an organ the receiver grows itself. The ablations locate the cause:
-once the organ sits at the output interface, even the plain Procrustes
-write map works (0.987); a task-anchored read map adds a few points over
-a plain one (0.989 vs 0.921). Within one family the decisive factor is
-therefore <em>where</em> the organ is transplanted, not the vocabulary
-write map.</p>
+is robust to its strength (0.90–0.995 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+from 0.25 to 4; the label-free
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>
+= 1.09–1.35 gave 0.990) and damages ordinary text less than an organ the
+receiver grows itself. The ablations locate the cause: once the organ
+sits at the output interface, even the plain Procrustes write map works
+(0.987); a task-anchored read map adds a few points over a plain one
+(0.989 vs 0.921). Within one family the decisive factor is therefore
+<em>where</em> the organ is transplanted, not the vocabulary write
+map.</p>
 <h2 id="across-families-at-the-output-interface-h4-qwen2.5-0.5b-smollm2-360m-seeds-35">5.9
 Across families at the output interface (H4, Qwen2.5-0.5B →
 SmolLM2-360M, seeds 3–5)</h2>
@@ -459,11 +1109,16 @@ them). The organ worked in the Qwen donor at its last layer (0.981 /
 <thead>
 <tr>
 <th>arm (mean of seeds 3–5)</th>
-<th>true rule, α = 1</th>
-<th>wrong rule, α = 1</th>
-<th>damage, α = 1</th>
-<th>true rule, label-free α*</th>
-<th>damage, α*</th>
+<th>true rule,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math></th>
+<th>wrong rule,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math></th>
+<th>damage,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\alpha = 1</annotation></semantics></math></th>
+<th>true rule, label-free
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math></th>
+<th>damage,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math></th>
 </tr>
 </thead>
 <tbody>
@@ -480,7 +1135,9 @@ them). The organ worked in the Qwen donor at its last layer (0.981 /
 <td><strong>0.958</strong></td>
 <td>0.029</td>
 <td>+0.05 to +0.09</td>
-<td><strong>0.963</strong> (α* 0.67–0.73)</td>
+<td><strong>0.963</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>
+0.67–0.73)</td>
 <td>+0.017 to +0.045</td>
 </tr>
 <tr>
@@ -537,9 +1194,13 @@ them). The organ worked in the Qwen donor at its last layer (0.981 /
 <strong>passed</strong>, p &lt; 0.001,
 <code>results/vocab_qwen/table.md</code>). Across families the organ is
 more sensitive to strength than within one family: damage on ordinary
-text rises to +0.4–0.6 nats/token at α = 2 and +2.0–3.2 at α = 4, while
-accuracy stays above 0.90. The label-free dose rule (α* ≈ 0.7) gives the
-best accuracy with the least damage. As within one family, the
+text rises to +0.4–0.6 nats/token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\alpha = 2</annotation></semantics></math>
+and +2.0–3.2 at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\alpha = 4</annotation></semantics></math>,
+while accuracy stays above 0.90. The label-free dose rule
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>α</mi><mo>*</mo></msup><mo>≈</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">\alpha^* \approx 0.7</annotation></semantics></math>)
+gives the best accuracy with the least damage. As within one family, the
 vocabulary write map is not what makes this work (Procrustes write
 0.963); the read map matters more (0.764 with a map fitted on ordinary
 text only, 0.958 with the task-anchored map). The task-anchored map uses
@@ -1043,11 +1704,22 @@ receivers, after stability gates; deviations are logged in
 PREREG.md.</li>
 </ul>
 <h1 id="reproducibility">8 Reproducibility</h1>
-<p>All scripts, logs, pre-registration and result tables are kept in the
-project’s git repository (to be released with this preprint) (git
-history shows that PREREG.md was committed before the corresponding
-runs). Each experiment is one script with fixed seeds; README.md lists
-the exact commands.</p>
+<p>Code, pre-registration, logs and result tables are available at
+<strong><a href="https://github.com/tejgokani/neural-passport" class="uri">https://github.com/tejgokani/neural-passport</a></strong>.
+The git history shows that each part of PREREG.md was committed before
+the run it governs. Each experiment is one script with fixed seeds, and
+<code>README.md</code> lists the exact command for every result in this
+paper. The models are the public Hugging Face checkpoints
+Qwen2.5-0.5B-Instruct, SmolLM2-360M-Instruct and SmolLM2-1.7B-Instruct.
+Everything ran on one Apple-silicon laptop with 16 GB of memory.</p>
+<h1 id="acknowledgements-and-use-of-ai-tools">Acknowledgements and use
+of AI tools</h1>
+<p>The experiment code and the first draft of this text were written
+with the help of an AI assistant (Claude, by Anthropic) working under
+the author’s direction. The author chose the research question and
+approved every experiment, and he takes full responsibility for the
+content of this paper. All numbers are taken from the result files in
+the repository.</p>
 <h1 id="references">References</h1>
 <ul>
 <li>Bansal, Y., Nakkiran, P., Barak, B. (2021). Revisiting Model

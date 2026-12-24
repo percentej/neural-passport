@@ -1,7 +1,7 @@
 ---
 title: "The Last Layer Is All You Need? Transplanting Skills and Facts Between Language Models Without Training the Receiver"
 author: "Tej Gokani"
-date: "Draft, December 2026"
+date: "December 2026"
 ---
 
 # Abstract
@@ -30,6 +30,15 @@ the donor at the last layer, so it remains untested. The transplanted organ is w
 it; a transplant saves labels only when the organ already exists or is reused. All hypotheses, success rules and
 deviations were committed to version control before the corresponding runs, and every result, including all negative
 ones, is reported.
+
+**In plain words.** Large AI language models learn many skills at once. We asked whether one skill can be cut out of
+one model and pasted into a different model, like an organ transplant, without retraining the model that receives it.
+We invented a skill that neither model knew and grew it as a small add-on (an "organ") inside a donor model. We then
+translated the organ into the receiving model with formulas fitted on ordinary text, and compared the result against
+fake transplants. Pasted into the middle of the receiving model, the organ did nothing. Pasted at the very end, just
+before the model chooses its next word, it worked almost perfectly, even between models built by different companies.
+Arbitrary facts memorised by the organ also moved, but only about a fifth of them arrived. Every test was fixed in
+writing before it was run, and all failures are reported.
 
 # 1 Introduction
 
@@ -64,6 +73,86 @@ report every outcome. Our contributions are:
 5. A pre-registered test of *knowledge* transfer: 208 arbitrary word–letter facts that the receiver cannot infer
    move through the same output-interface transplant within and across families, above every control on all six
    seeds, but only partially (Section 5.14).
+
+## 1.1 A primer for readers new to the field
+
+This section explains, without assuming any background, the ideas the rest of the paper uses.
+
+**Language model.** A program that reads text and predicts the next piece of text. Text is cut into **tokens**
+(words or parts of words), and the model gives every token in its vocabulary (about 50,000 to 150,000 of them) a
+probability of coming next. Chat assistants are language models that repeat this prediction token by token.
+
+**Layers and hidden states.** Inside, the model is a stack of identical blocks called **decoder layers** (24 or 32
+here). Each token is carried through the stack as a list of numbers, its **hidden state**. The length of the list is
+the model's **width** $d$ (between 896 and 2,048 here). Each layer reads all the hidden states so far and adds a
+correction to them, so the hidden state gradually turns from "which word is this" into "what should come next".
+
+**Unembedding.** After the last layer, the hidden state is turned into one score (**logit**) per vocabulary token by
+a large matrix, the **unembedding** or language-model head. The token with the highest score is the model's best
+guess. A **softmax** turns the scores into probabilities.
+
+**Weights and training.** All the numbers inside the layers are the model's **weights** (from 360 million to 1.7 billion here).
+Training adjusts them, a little at each **step**, to reduce a **loss**: a number that is large when the model's
+predictions are wrong. *Freezing* a model means not changing its weights at all.
+
+**Families.** Models from the same company and recipe (here the SmolLM2 family) are trained in similar ways and share
+a tokenizer. Models from different families (here Qwen2.5 and SmolLM2) were trained independently, with different
+data, sizes and tokenizers. Their hidden states use entirely different "coordinates": number 17 of one model's list
+has no relation to number 17 of the other's.
+
+**The question of this paper.** Can a skill that one model (the **donor**) has learned be cut out as a small block of
+numbers and pasted into another model (the **receiver**) **without training the receiver**? We call the block an
+**organ**: a small add-on (an *adapter*, similar to LoRA; Hu et al., 2021) that is grown inside the donor while the
+donor's own weights stay frozen. Because the two models use different coordinates, the organ must be **translated**.
+We do this with **maps**: formulas fitted on text that both models read, which turn one model's hidden states into the
+other's (Section 4).
+
+**A skill neither model has.** To know for certain that any skill the receiver shows came from the transplant, the
+skill must be new to both models. We invent one, the **Zorb rule** (Section 3): every word gets a made-up "Zorb class"
+A, B, C or D according to its category (animal, food, country or occupation). A model guessing blindly is right 25%
+of the time (**chance level**). The second task (Section 5.14) goes further: every word gets its own random letter, so
+the answers cannot be worked out from anything; they can only be remembered.
+
+**Controls.** Adding *any* block of numbers to a model changes its answers somewhat, sometimes for the better by luck.
+A transplant is therefore only credited if it beats **controls**: things that are treated identically but should not
+carry the skill (an organ trained on a *wrong* rule, random organs of the same size, the organ copied without
+translation, and no organ at all; Section 4.6).
+
+**Seeds, held-out words and statistics.** A **seed** fixes all the random choices of one complete repetition of an
+experiment. Different seeds give different rules, data splits and organs. Test words are **held out**: never used to
+grow an organ or fit a map. A **95% confidence interval** is a range that, by the usual statistical convention,
+contains the true value with 95% confidence. A **p-value** is the probability of a result at least this extreme if
+the transplant actually did nothing; small values (below 0.05 by convention) count as evidence of a real effect.
+Section 4.8 explains the exact tests.
+
+**Pre-registration.** Before each main run, we wrote down the exact success rule and committed it to version control
+(git), so that the rule could not be adjusted after seeing the results. Tests named H1–H10 are pre-registered; results
+marked *exploratory* are not.
+
+## 1.2 Notation
+
+**Table 1.** Symbols used in this paper.
+
+| symbol | meaning | size or value |
+|---|---|---|
+| $d_d,\ d_r$ | width of the donor and of the receiver | 896 (Qwen2.5-0.5B), 2048 (SmolLM2-1.7B); 960 (SmolLM2-360M) |
+| $x,\ y$ | a hidden state of the donor, of the receiver (a row of numbers) | $d_d$, $d_r$ numbers |
+| $h$ | a hidden state of whichever model holds the organ | $d$ numbers |
+| $W$ | the organ's matrix in the donor, $W = A^{\top}B^{\top}$ | $d_d \times d_d$, rank 8 |
+| $A,\ B$ | the two thin matrices that make up the organ (the only trained numbers) | $8 \times d$ and $d \times 8$ |
+| $W_r,\ c$ | the translated organ in the receiver: matrix and constant offset | $d_r \times d_r$; $d_r$ numbers |
+| $\alpha$ | strength of the organ (0 = off, 1 = as trained) | usually 1 |
+| $\alpha^*$ | strength chosen without labels (Section 4.7) | |
+| $\mu_d,\ \mu_r$ | average hidden state of the donor, of the receiver | $d_d$, $d_r$ numbers |
+| $R,\ s$ | rotation and scale of a Procrustes map (Section 4.3) | $d_d \times d_r$; one number |
+| $P$ | read map, receiver → donor (Section 4.4) | $d_r \times d_d$ |
+| $Q$ | write map, donor → receiver (Section 4.4) | $d_d \times d_r$ |
+| $E_d,\ E_r$ | unembedding matrices over the tokens both models share | $V \times d_d$, $V \times d_r$ |
+| $\lVert v \rVert$, $\lVert M \rVert_F$ | size of a vector, of a matrix (square root of the sum of squares) | |
+| $M^{\top}$ | transpose of $M$ (rows and columns swapped) | |
+| acc | accuracy: fraction of the 208 test words answered correctly | chance = 0.25 |
+| DiD | difference in differences between the true- and wrong-rule organs (Section 4.8) | from −2 to 2 |
+| $p$ | p-value of a test (Section 4.8) | |
 
 # 2 Related work
 
@@ -110,34 +199,285 @@ seeds 3–5, 6–11 and 12–17 were used only for the pre-registered tests.
 
 # 4 Method
 
-**Growing the organ.** In the donor we train a rank-8 residual adapter after one decoder layer,
-h ← h + α (h W), W = AᵀBᵀ, on the 64 donor items for 200 steps, with all donor weights frozen and a penalty that keeps
-the organ's output small on ordinary text. A donor precondition (organ accuracy ≥ 0.60 inside the donor) is checked
-before any transfer.
+This section gives every computation in the order it happens. Figure 3 shows the whole pipeline, and Table 1
+(Section 1.2) lists every symbol. Readers who only want the results can skip to Section 5. The statistics are
+explained in Section 4.8.
 
-**Transporting it.** With an affine map between the donor and receiver residual spaces, the organ is moved in closed
-form. For the Procrustes map y ≈ s (x − μ_d) R + μ_r, the THESEUS-style transported organ is
-W_r = Rᵀ W R and c = s μ_d W R − μ_r Rᵀ W R (mid-layer organs, Sections 5.4 and 5.6–5.7). The output-interface variant
-(Sections 5.8–5.10) places the organ after the last decoder layer and uses a
-separate read map P (receiver → donor, from a task-anchored Procrustes fit without labels) and write map Q
-(donor → receiver, a least-squares fit between the two models' unembedding matrices over shared tokens):
-W_r = P W Q, c = (μ_d − μ_r P) W Q.
+![**Figure 3.** The transplant pipeline at the output interface (Sections 4.1–4.4). Left: the organ is grown in the
+donor, after its last decoder layer, while the donor itself stays frozen. Middle: two maps fitted without any answers
+translate between the models. The read map $P$ turns receiver states into donor states; the write map $Q$ turns a change
+the organ wants to make in the donor into the equivalent change in the receiver. Right: the translated organ
+$W_r = PWQ$, $c$ is inserted after the receiver's last decoder layer. No receiver weight is trained.](fig_method.svg)
 
-**Controls (identical treatment).** (i) untouched receiver; (ii) wrong-skill organ: grown on the deranged rule and
-moved with the same map; (iii) random organs: five rank-8 matrices with the true organ's Frobenius norm, moved with the
-same map, averaged; (iv) no translation: the donor matrix truncated or zero-padded into the receiver. Reference: an
-organ of the same form grown directly in the receiver from its own labels.
+## 4.1 The organ
 
-**Statistics.** Paired bootstrap over the 208 test words (2000 resamples), each seed resampled with its own indices and
-seed means averaged. A transfer counts as successful only if it beats all four controls with 95% CIs above zero
-(intersection–union). Because word-level bootstraps ignore variation between training runs, the later families of
-tests (H5–H7 and H9–H10, six seeds each) adds exact one-sided sign-flip tests over seeds (all 2⁶ sign patterns; smallest
-attainable p = 1/64). Holm–Bonferroni is applied within each family (H1–H4; H5–H7; H9–H10) at 0.05. All rules were written
-before the corresponding runs: in script headers for experiments 1–3 and in PREREG.md, committed to git before each
-run, for H1–H10 and the descriptive analyses E5–E6. Exploratory analyses are labelled as such. Experiments 1–2 ran in
-float32 on CPU. From experiment 3 on, donors ran in bfloat16 on Apple MPS and receivers in float32 (on CPU in
-experiment 3, on MPS in H1–H10; the exploratory runs of Sections 5.11 and 5.13 on CPU), each configuration after a
-stability gate (identical answers to a CPU reference on all 208 test prompts).
+The organ is a small add-on inserted right after one decoder layer. At every token position the hidden state $h$
+leaving that layer is replaced by
+
+$$
+h \;\longleftarrow\; h \;+\; \alpha \,\bigl( h\,W \;+\; c \bigr),
+\qquad\qquad
+W \;=\; A^{\top} B^{\top},
+$$
+
+where
+
+- $h$ is the hidden state: a row of $d$ numbers ($d = 896$ in Qwen2.5-0.5B, $2048$ in SmolLM2-1.7B, $960$ in
+  SmolLM2-360M);
+- $W$ is a $d \times d$ matrix that decides how the organ reacts to $h$. It is built as the product of two thin
+  matrices, $A$ ($8 \times d$) and $B$ ($d \times 8$), so it has **rank** at most 8. It can only push the hidden state
+  along 8 directions, and it is stored as $2 \times 8 \times d$ numbers (about 14,000 for Qwen) instead of $d^2$
+  (about 800,000);
+- $c$ is a constant row of $d$ numbers added at every position. It is zero in the donor and appears only after
+  translation (Sections 4.3 and 4.4);
+- $\alpha$ is a strength knob: $\alpha = 0$ switches the organ off, and $\alpha = 1$ is the strength it was trained at;
+- $A^{\top}$ is the transpose of $A$ (rows and columns swapped).
+
+Every weight of the model itself is left unchanged.
+
+## 4.2 Growing the organ in the donor
+
+The organ is trained ("grown") inside the donor. Only $A$ and $B$ change; all of the donor's own weights are frozen.
+$A$ starts as small random numbers and $B$ starts at zero, so the organ starts switched off. Each training step does
+four things:
+
+1. It takes 16 task prompts with their correct letters, for example *"…Word: tiger↵Zorb class:"* → **C**.
+2. It runs the donor with the organ switched on and measures how wrong it is, with the cross-entropy loss
+   $$
+   \mathcal{L}_{\text{task}} \;=\; -\frac{1}{16} \sum_{i=1}^{16} \log p_i\!\left(y_i\right),
+   $$
+   where $y_i$ is the correct letter of prompt $i$ and $p_i(y_i)$ is the probability the model gives to that letter
+   as its next token. The loss is 0 when the model is certain of every correct letter and grows as it puts
+   probability elsewhere.
+3. It adds a penalty that keeps the organ quiet on ordinary text, so that it changes the task answers but little
+   else:
+   $$
+   \mathcal{L}_{\text{quiet}} \;=\; \frac{\operatorname{mean}_n \lVert n\,W \rVert^2}{\operatorname{mean}_n \lVert n \rVert^2},
+   $$
+   where $n$ runs over 64 hidden states taken at the same layer from ordinary sentences, and $\lVert v \rVert^2$ is
+   the sum of the squares of the numbers in $v$. The ratio is the organ's output size relative to the hidden state's
+   own size.
+4. It nudges $A$ and $B$ to reduce the total loss
+   $$
+   \mathcal{L} \;=\; \mathcal{L}_{\text{task}} \;+\; \lambda\,\mathcal{L}_{\text{quiet}}, \qquad \lambda = 1,
+   $$
+   using the AdamW optimiser with learning rate $10^{-3}$.
+
+The rule task uses 64 donor words for 200 steps; the knowledge task (Section 5.14) uses all 208 facts for 800 steps.
+Before any transfer we check a **donor precondition**: with its organ switched on, the donor itself must answer at
+least 60% of the test words correctly. Otherwise there is nothing to transplant, and the test is declared untestable.
+
+## 4.3 Translating between the two models: the Procrustes map
+
+The donor and the receiver describe the same text with different numbers, of different lengths ($d_d$ for the donor,
+$d_r$ for the receiver). We connect them with a map that predicts the receiver's hidden state $\hat{y}$ from the donor's
+hidden state $x$ for the same piece of text:
+
+$$
+\hat{y} \;=\; s\,\bigl(x - \mu_d\bigr)\,R \;+\; \mu_r ,
+$$
+
+where
+
+- $\mu_d$ and $\mu_r$ are the average hidden states of the donor and the receiver over the fitting text; subtracting
+  $\mu_d$ centres the donor's cloud of points, and adding $\mu_r$ moves it to where the receiver's cloud sits;
+- $R$ is a $d_d \times d_r$ **rotation**: its rows are orthonormal ($R R^{\top} = I$). It turns the donor's cloud
+  without stretching or squashing it;
+- $s > 0$ is a single scale factor that makes the two clouds equally large.
+
+**Fitting it.** We collect $N$ pairs of hidden states, one from each model, at positions where both models' tokens end
+at the same character of the same text. We stack them as the rows of two matrices, $X$ (donor) and $Y$ (receiver), and
+subtract each model's mean to get $\tilde{X}$ and $\tilde{Y}$. The best rotation is given by the singular value
+decomposition (SVD) $\tilde{X}^{\top}\tilde{Y} = U \Sigma V^{\top}$ (Schönemann, 1966):
+
+$$
+R \;=\; U\,V^{\top},
+\qquad\qquad
+s \;=\; \frac{\lVert \tilde{Y} \rVert_F}{\lVert \tilde{X} \rVert_F},
+$$
+
+where $\lVert M \rVert_F$ (the Frobenius norm) is the square root of the sum of the squares of all entries of $M$.
+In the mid-layer experiments the map is fitted on 12,000 matched positions of ordinary text. How well it fits is
+measured on held-out pairs by
+
+$$
+R^2 \;=\; 1 \;-\; \frac{\sum \lVert y - \hat{y} \rVert^2}{\sum \lVert y - \mu_r \rVert^2},
+$$
+
+the fraction of the receiver's variation that the map predicts ($R^2 = 1$: perfect; $R^2 = 0$: no better than always
+guessing the average).
+
+**Moving a mid-layer organ** (Sections 5.4, 5.6, 5.7). The receiver organ should do to a receiver state $y$ what the
+donor organ would do to the matching donor state. We map $y$ back into the donor,
+$x \approx \tfrac{1}{s}(y - \mu_r) R^{\top} + \mu_d$, apply the donor organ there, and map the *change* it makes
+forward again. A change is a difference between two states, so the means cancel and only $s\,R$ is applied:
+
+$$
+\Delta y \;=\; \alpha \Bigl[ \tfrac{1}{s}\,(y - \mu_r)\,R^{\top} + \mu_d \Bigr]\, W \; s\,R
+\;=\; \alpha \,\bigl( y\,W_r + c \bigr),
+$$
+
+$$
+W_r \;=\; R^{\top} W R,
+\qquad\qquad
+c \;=\; s\,\mu_d\,W R \;-\; \mu_r\,R^{\top} W R .
+$$
+
+This closed-form transport has the same form as THESEUS (2026). No training happens in this step.
+
+## 4.4 The output-interface transplant
+
+In the version that works (Sections 5.8–5.14), the organ sits after the **last** decoder layer. Its output then passes
+only through the final normalisation and the **unembedding** (the language-model head), which turns the hidden state
+into one score per vocabulary token. The two directions of translation are fitted separately.
+
+**Read map $P$ (receiver → donor).** The organ needs to *see* a donor-like state:
+
+$$
+\hat{x} \;=\; \bigl(y - \mu_r\bigr)\,P \;+\; \mu_d ,
+\qquad\qquad
+P \;=\; \tfrac{1}{s}\,R^{\top},
+$$
+
+where $R$ and $s$ come from a Procrustes fit at the last layer. In the **task-anchored** version, half of the fitting
+weight is on ordinary text and half on the 224 unlabelled task prompts of the non-test words. Only the prompts are
+used, never their answers.
+
+**Write map $Q$ (donor → receiver).** The organ's output must *act* on the receiver's answer scores as it acted on the
+donor's. Let $E_d$ and $E_r$ be the two models' unembedding matrices restricted to the $V$ tokens that both vocabularies
+contain (one row per token; $V = 49{,}149$ within the SmolLM2 family and $39{,}234$ across families). A change
+$\delta x$ of the donor's last hidden state changes the donor's token scores by about $E_d\,\delta x^{\top}$. To
+reproduce that in the receiver, we find the matrix $Z$ ($d_r \times d_d$) that best explains the donor's unembedding
+from the receiver's by least squares,
+
+$$
+Z \;=\; \arg\min_{Z} \,\bigl\lVert E_r Z - E_d \bigr\rVert_F^2 \;=\; \bigl(E_r^{\top} E_r\bigr)^{-1} E_r^{\top} E_d ,
+\qquad\qquad
+Q \;=\; k\,Z^{\top},
+\qquad
+k \;=\; \frac{\mathrm{rms}_r}{\mathrm{rms}_d},
+$$
+
+where $\mathrm{rms}$ is the typical size (root mean square of the entries) of each model's last hidden state, which
+corrects for the final normalisation.
+
+**Moving the organ.** Reading with $P$, applying the donor organ and writing with $Q$ gives
+
+$$
+\Delta y \;=\; \alpha\,\Bigl[ \bigl(y - \mu_r\bigr)P + \mu_d \Bigr]\, W\, Q
+\;=\; \alpha\,\bigl( y\,W_r + c \bigr),
+$$
+
+$$
+W_r \;=\; P\,W\,Q,
+\qquad\qquad
+c \;=\; \bigl(\mu_d - \mu_r P\bigr)\,W\,Q .
+$$
+
+## 4.5 Reading the answer and scoring it
+
+The model's answer is the letter, among the four letter tokens A, B, C and D, that receives the highest score
+(logit) at the last position of the prompt. Accuracy is the fraction of the 208 test words answered correctly. Four
+letters give a chance level of $1/4 = 0.25$.
+
+## 4.6 Controls
+
+Every transfer is compared with controls that receive exactly the same treatment:
+
+1. **Untouched receiver:** no organ at all.
+2. **Wrong-rule organ** (wrong-facts organ in Section 5.14): an organ grown the same way on a *wrong* answer key and
+   moved with the same maps. If a transplanted organ helps only because "some trained organ was added", this control
+   helps too.
+3. **Random organs:** five random rank-8 matrices with the same Frobenius norm $\lVert W \rVert_F$ as the true organ,
+   moved with the same maps; their accuracies are averaged.
+4. **No translation:** the donor's matrix $W$ copied into the receiver without any map (cut off or padded with zeros
+   to the receiver's size).
+
+**Reference** (not a control): an organ of the same form grown directly in the receiver from its own labelled
+examples. It shows what the receiver could reach if it were trained.
+
+## 4.7 Strength and side effects
+
+**Label-free strength $\alpha^*$.** A translated organ may come out too strong or too weak. Without using any answers,
+we compare the organ's relative output size in the two models on unlabelled prompts,
+
+$$
+\rho_d \;=\; \operatorname{mean}_x \frac{\lVert x\,W \rVert}{\lVert x \rVert},
+\qquad
+\rho_r \;=\; \operatorname{mean}_y \frac{\lVert y\,W_r + c \rVert}{\lVert y \rVert},
+\qquad
+\alpha^* \;=\; \frac{\rho_d}{\rho_r},
+$$
+
+so that, at strength $\alpha^*$, the moved organ pushes the receiver as hard (relatively) as the original pushed the
+donor.
+
+**Damage to ordinary text.** A transplant should not break the model. We measure the average negative
+log-likelihood of held-out ordinary text,
+
+$$
+\mathrm{NLL} \;=\; -\frac{1}{T}\sum_{t=1}^{T} \log p\bigl(\text{token}_t \,\big|\, \text{tokens}_{1},\dots,\text{tokens}_{t-1}\bigr),
+\qquad
+\text{damage} \;=\; \mathrm{NLL}_{\text{organ on}} - \mathrm{NLL}_{\text{organ off}},
+$$
+
+in nats per token ($T$ is the number of predicted tokens). A damage of $+0.05$ means that the model gives the true next
+token, on average, about $e^{-0.05} \approx 0.95$ times the probability it gave before (5% less).
+
+## 4.8 Statistics
+
+**Word-level confidence intervals.** For a transfer arm $T$ and a control $K$ we compute the accuracy difference
+$D = \operatorname{acc}(T) - \operatorname{acc}(K)$, averaged over seeds. To see how much $D$ could change by luck in
+which words happened to be tested, we draw the 208 test words again *with replacement* (some words twice, some not at
+all), recompute $D$, and repeat this 2,000 times (a paired bootstrap). The middle 95% of these values is the 95%
+confidence interval (CI). A transfer counts as successful only if the CI lies entirely above zero **for every one of
+the four controls** (intersection–union rule).
+
+**Difference in differences (DiD).** Random organs cannot reveal a push shared by *all* trained organs (Section 5.7).
+We therefore score the moved true-rule organ $T$ and the moved wrong-rule organ $W$ on both answer keys:
+
+$$
+\mathrm{DiD} \;=\; \bigl[\operatorname{acc}(T,\text{true}) - \operatorname{acc}(W,\text{true})\bigr]
+\;+\; \bigl[\operatorname{acc}(W,\text{wrong}) - \operatorname{acc}(T,\text{wrong})\bigr].
+$$
+
+Anything the two organs share cancels. $\mathrm{DiD} = 0$ means neither organ carries its own rule; the maximum,
+$\mathrm{DiD} = 2$, means each organ installs its own rule perfectly.
+
+**Seed-level sign-flip test.** Seeds are independent repetitions with new rules, new data splits and newly grown
+organs. For each of the $S = 6$ seeds we take one difference $d_s$ (for example transfer minus random), and their mean
+$\bar{d}$. If the transplant had no real effect, each $d_s$ would be equally likely to be positive or negative. The
+exact one-sided p-value is the fraction of the $2^S = 64$ ways of flipping signs that give a mean at least as large as
+the one observed:
+
+$$
+p \;=\; \frac{1}{2^S} \sum_{\varepsilon \in \{-1,+1\}^S}
+\mathbf{1}\!\left[\, \frac{1}{S}\sum_{s=1}^{S} \varepsilon_s\, d_s \;\ge\; \bar{d} \,\right],
+$$
+
+where $\mathbf{1}[\cdot]$ is 1 if the condition holds and 0 otherwise. When all six differences are positive, only the
+pattern with no flips reaches $\bar{d}$, so $p = 1/64 \approx 0.0156$, the smallest value possible with six seeds.
+With three seeds the smallest possible value is $1/8 = 0.125$, which is why the later tests use six.
+
+**Correcting for several tests (Holm–Bonferroni).** Testing several hypotheses raises the chance that one passes by
+luck. Within each family of $m$ hypotheses we sort their p-values,
+$p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}$, and confirm hypothesis $k$ only while
+
+$$
+p_{(k)} \;\le\; \frac{0.05}{m - k + 1}.
+$$
+
+The families are H1–H4, H5–H7 and H9–H10. A hypothesis whose rule has several parts takes the largest p-value of its
+parts.
+
+**Pre-registration.** All rules were written down before the corresponding runs: in script headers for experiments
+1–3, and in PREREG.md, committed to git before each run, for H1–H10 and the descriptive analyses E5–E6. Exploratory
+analyses are labelled as such.
+
+**Numerical settings.** Experiments 1–2 ran in float32 on the CPU. From experiment 3 on, donors ran in bfloat16 on Apple
+MPS and receivers in float32 (on CPU in experiment 3, on MPS in H1–H10; the exploratory runs of Sections 5.11 and 5.13
+on CPU). Each configuration first passed a stability gate: identical answers to a CPU float32 reference on all 208
+test prompts.
 
 # 5 Results
 
@@ -148,7 +488,7 @@ All numbers below are copied from the result files named in each subsection; non
 Mean-difference directions for sentiment and topic, mapped from Qwen2.5-0.5B layer 12 to SmolLM2-360M layer 16 with a
 200-sentence ridge map or anchor coordinates, reached 18–25% of the receiver's own-direction effect for sentiment, but
 a *topic* direction sent through the same ridge map moved sentiment by a similar amount with the opposite sign, and
-random directions reached up to 3.42 (vs 2.07–2.87 for transfer at α = 2). Topic transfer was inside the random range.
+random directions reached up to 3.42 (vs 2.07–2.87 for transfer at $\alpha = 2$). Topic transfer was inside the random range.
 The pre-set criterion (beat wrong-axis and random clearly) was not met (`results/step1/`).
 
 ## 5.2 Soft prompts versus answer distillation (3 seeds)
@@ -163,7 +503,7 @@ Sending the donor's *answers* instead, 512 bytes of text, and training a LoRA (H
 ## 5.3 Switched rank-one weight edits across families (experiment 1, 3 seeds)
 
 Following CRT, we wrote per-category switched edits into the receiver, translated with a Procrustes map fitted on
-12,000 matched positions of donor-written text (held-out R² 0.52–0.54, against −1.28 to −1.59 for a 200-sentence ridge
+12,000 matched positions of donor-written text (held-out $R^2$ 0.52–0.54, against −1.28 to −1.59 for a 200-sentence ridge
 map). At the label-free strength, transfer scored 0.202 vs 0.210 untouched and 0.271 for the wrong-skill edits: **not
 met**. Even installing the receiver's *own* skill delta through the same mechanism reached only 0.438, so this
 installation route carries only part of the skill (`results/exp1/exp1_table.md`).
@@ -171,14 +511,14 @@ installation route carries only part of the skill (`results/exp1/exp1_table.md`)
 ## 5.4 Transported organs across families (experiment 2, 3 seeds)
 
 The rank-8 organ after Qwen layer 14 reached 0.966 / 0.971 / 0.971 inside the donor (untouched 0.250). Transported to
-receiver layer 22 (held-out R² 0.519), at α = 1 it scored 0.208, against 0.210 untouched, 0.234 wrong-skill, 0.233
+receiver layer 22 (held-out $R^2$ 0.519), at $\alpha = 1$ it scored 0.208, against 0.210 untouched, 0.234 wrong-skill, 0.233
 random and 0.229 untranslated: **not met**, every difference within ±0.03. No strength in {0.25, …, 4} separated it
 from the controls (Figure 2, left).
 
-![**Figure 2.** Accuracy as a function of the strength α of a mid-layer organ, for the transplanted organ, the
+![**Figure 2.** Accuracy as a function of the strength $\alpha$ of a mid-layer organ, for the transplanted organ, the
 wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and
 H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the
-organ pulls ahead at α ≥ 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable.](fig_dose.svg) The same organ type grown in the receiver from 64 of its own labels reached 0.986
+organ pulls ahead at $\alpha \ge 1$, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable.](fig_dose.svg) The same organ type grown in the receiver from 64 of its own labels reached 0.986
 (`results/exp2/exp2_table.md`). Both models can host the organ; the translation between them is what fails.
 
 ## 5.5 Which side of the organ breaks? (diagnostic, 3 seeds)
@@ -194,7 +534,7 @@ reference: the read side can be translated. **Write side** (the donor organ's ou
 ## 5.6 The same organ within one family (experiment 3, seeds 0–2)
 
 With SmolLM2-1.7B as donor (organ accuracy in the donor 0.990 / 0.981 / 0.952) and the identical protocol, the
-translator fit improved to R² 0.592 and the transported organ scored 0.250 against 0.210 untouched, 0.130 wrong-skill,
+translator fit improved to $R^2$ 0.592 and the transported organ scored 0.250 against 0.210 untouched, 0.130 wrong-skill,
 0.215 random and 0.194 untranslated. Three of the four comparisons had CIs above zero; transfer − random was +0.035,
 95% CI [−0.002, +0.074]: **not met**, by 0.002 (`results/exp3_smollm17/exp3_table.md`).
 
@@ -219,14 +559,13 @@ rule happens to map animals to C, which inflates the headline accuracy; in seed 
 costs accuracy. Random organs cannot control for such a push because they were never trained on the task.
 
 *Rule content beyond the shared push.* Comparing the moved true-rule organ T with the moved wrong-rule organ W on both
-rules cancels anything the two trained organs share: DiD = [acc(T, true) − acc(W, true)] + [acc(W, wrong) −
-acc(T, wrong)]. DiD was +0.346, +0.048 and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107, +0.224]),
+rules cancels anything the two trained organs share (the difference in differences, DiD, defined in Section 4.8). DiD was +0.346, +0.048 and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107, +0.224]),
 i.e. each organ carries some of *its own* rule into the receiver. With three seeds the smallest attainable seed-level
 p is 0.125, so we pre-registered a new test on six fresh seeds (H5, Section 5.10) before running it. That test failed (Section 5.10): the mid-layer effect does not hold up across seeds.
 
 *Label-free dose (H2).* Setting each moved organ's strength so that its relative output size in the receiver matches
-the donor's (computed on unlabelled pool prompts) gave α* = 3.2–4.1 for the true organ, 2.8–3.5 for the wrong-rule
-organ, 1.35–1.58 for random organs and 11–18 for the untranslated copy. At α*, transfer scored 0.438 against 0.351
+the donor's (computed on unlabelled pool prompts) gave $\alpha^*$ = 3.2–4.1 for the true organ, 2.8–3.5 for the wrong-rule
+organ, 1.35–1.58 for random organs and 11–18 for the untranslated copy. At $\alpha^*$, transfer scored 0.438 against 0.351
 (wrong-skill), 0.362 (random), 0.258 (no translation) and 0.377 (untouched); all four CIs were above zero (H2
 **passed**, p = 0.012). H2 uses the same mid-layer organs as H1, so the same caveat about the rule-independent push
 applies.
@@ -239,7 +578,7 @@ side with the task-anchored map (no labels), the write side with a least-squares
 (norm-scaled) unembedding matrices over their shared vocabulary (49,149 tokens; the map explains 27% of the variance of
 the donor's unembedding). The organ again worked inside the donor at this layer (0.966 / 0.962 / 0.957).
 
-| arm (α = 1, mean of seeds 3–5) | accuracy on the true rule | accuracy on the wrong rule | ordinary-text damage (nats/token) |
+| arm ($\alpha = 1$, mean of seeds 3–5) | accuracy on the true rule | accuracy on the wrong rule | ordinary-text damage (nats/token) |
 |---|---|---|---|
 | receiver untouched | 0.377 | – | – |
 | **transplanted organ** | **0.989** | 0.003 | +0.005 to +0.032 |
@@ -253,7 +592,7 @@ the donor's unembedding). The organ again worked inside the donor at this layer 
 The transplanted organ beat every control by more than 0.6 (all four CIs above +0.57; H3 **passed**, p < 0.001,
 `results/vocab_smollm17/table.md`). The wrong-rule organ installs *its own* rule almost perfectly (0.98 on the wrong
 rule), so the receiver gains rule content, not a generic push. The organ is robust to its strength (0.90–0.995 for
-α from 0.25 to 4; the label-free α* = 1.09–1.35 gave 0.990) and damages ordinary text less than an organ the receiver
+$\alpha$ from 0.25 to 4; the label-free $\alpha^*$ = 1.09–1.35 gave 0.990) and damages ordinary text less than an organ the receiver
 grows itself. The ablations locate the cause: once the organ sits at the output interface, even the plain Procrustes
 write map works (0.987); a task-anchored read map adds a few points over a plain one (0.989 vs 0.921). Within one
 family the decisive factor is therefore *where* the organ is transplanted, not the vocabulary write map.
@@ -264,10 +603,10 @@ The same method across families, with the shared vocabulary defined as the 39,23
 byte-level BPE vocabularies (the write map explains 40% of the variance of Qwen's unembedding on them). The organ
 worked in the Qwen donor at its last layer (0.981 / 0.976 / 0.957).
 
-| arm (mean of seeds 3–5) | true rule, α = 1 | wrong rule, α = 1 | damage, α = 1 | true rule, label-free α* | damage, α* |
+| arm (mean of seeds 3–5) | true rule, $\alpha = 1$ | wrong rule, $\alpha = 1$ | damage, $\alpha = 1$ | true rule, label-free $\alpha^*$ | damage, $\alpha^*$ |
 |---|---|---|---|---|---|
 | receiver untouched | 0.377 | – | – | 0.377 | – |
-| **transplanted organ** | **0.958** | 0.029 | +0.05 to +0.09 | **0.963** (α* 0.67–0.73) | +0.017 to +0.045 |
+| **transplanted organ** | **0.958** | 0.029 | +0.05 to +0.09 | **0.963** ($\alpha^*$ 0.67–0.73) | +0.017 to +0.045 |
 | transplanted wrong-rule organ | 0.043 | **0.948** | +0.05 to +0.08 | 0.046 | – |
 | random organs (mean of 5) | 0.336 | – | – | 0.303 | – |
 | donor matrix, no translation | 0.359 | – | – | 0.306 | – |
@@ -277,8 +616,8 @@ worked in the Qwen donor at its last layer (0.981 / 0.976 / 0.957).
 
 All four comparisons were far above zero (+0.58 to +0.92; H4 **passed**, p < 0.001,
 `results/vocab_qwen/table.md`). Across families the organ is more sensitive to strength than within one family:
-damage on ordinary text rises to +0.4–0.6 nats/token at α = 2 and +2.0–3.2 at α = 4, while accuracy stays above 0.90.
-The label-free dose rule (α* ≈ 0.7) gives the best accuracy with the least damage. As within one family, the
+damage on ordinary text rises to +0.4–0.6 nats/token at $\alpha = 2$ and +2.0–3.2 at $\alpha = 4$, while accuracy stays above 0.90.
+The label-free dose rule ($\alpha^* \approx 0.7$) gives the best accuracy with the least damage. As within one family, the
 vocabulary write map is not what makes this work (Procrustes write 0.963); the read map matters more (0.764 with a map
 fitted on ordinary text only, 0.958 with the task-anchored map). The task-anchored map uses 224 *unlabelled* prompts
 built from words of the four categories; the ordinary-text-only map, which uses no task data at all, still transfers
@@ -471,10 +810,18 @@ knowledge is not stored in separable units, whereas our facts were placed in a s
 
 # 8 Reproducibility
 
-All scripts, logs, pre-registration and result tables are kept in the project's git repository (to be released with
-this preprint) (git history shows that PREREG.md
-was committed before the corresponding runs). Each experiment is one script with fixed seeds; README.md lists the exact
-commands.
+Code, pre-registration, logs and result tables are available at
+**<https://github.com/tejgokani/neural-passport>**. The git history shows that each part of PREREG.md was committed
+before the run it governs. Each experiment is one script with fixed seeds, and `README.md` lists the exact command for
+every result in this paper. The models are the public Hugging Face checkpoints Qwen2.5-0.5B-Instruct,
+SmolLM2-360M-Instruct and SmolLM2-1.7B-Instruct. Everything ran on one Apple-silicon laptop with 16 GB of memory.
+
+# Acknowledgements and use of AI tools
+
+The experiment code and the first draft of this text were written with the help of an AI assistant (Claude, by
+Anthropic) working under the author's direction. The author chose the research question and approved every
+experiment, and he takes full responsibility for the content of this paper. All numbers are taken from the result
+files in the repository.
 
 # References
 
