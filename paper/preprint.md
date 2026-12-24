@@ -106,7 +106,7 @@ tokens; chance is 0.25. There are 208 fixed test words (52 per category); per se
 160 further words form a pool that is used only for label-free statistics or, where stated, for label-based baselines.
 Neither model knows the rule: untouched accuracy is 0.08–0.45 for the receiver depending on the seed's rule (it
 prefers A or B, which some rules reward), and 0.24–0.26 for the donors. Seeds 0–2 were used in experiments 1–3;
-seeds 3–5 and 6–11 were used only for the pre-registered overnight tests.
+seeds 3–5, 6–11 and 12–17 were used only for the pre-registered tests.
 
 # 4 Method
 
@@ -130,13 +130,13 @@ organ of the same form grown directly in the receiver from its own labels.
 
 **Statistics.** Paired bootstrap over the 208 test words (2000 resamples), each seed resampled with its own indices and
 seed means averaged. A transfer counts as successful only if it beats all four controls with 95% CIs above zero
-(intersection–union). Because word-level bootstraps ignore variation between training runs, the second family of
-tests (H5–H7, six seeds each) adds exact one-sided sign-flip tests over seeds (all 2⁶ sign patterns; smallest
-attainable p = 1/64). Holm–Bonferroni is applied within each family (H1–H4; H5–H7) at 0.05. All rules were written
+(intersection–union). Because word-level bootstraps ignore variation between training runs, the later families of
+tests (H5–H7 and H9–H10, six seeds each) adds exact one-sided sign-flip tests over seeds (all 2⁶ sign patterns; smallest
+attainable p = 1/64). Holm–Bonferroni is applied within each family (H1–H4; H5–H7; H9–H10) at 0.05. All rules were written
 before the corresponding runs: in script headers for experiments 1–3 and in PREREG.md, committed to git before each
-run, for H1–H8 and the descriptive analyses E5–E6. Exploratory analyses are labelled as such. Experiments 1–2 ran in
+run, for H1–H10 and the descriptive analyses E5–E6. Exploratory analyses are labelled as such. Experiments 1–2 ran in
 float32 on CPU. From experiment 3 on, donors ran in bfloat16 on Apple MPS and receivers in float32 (on CPU in
-experiment 3, on MPS in H1–H8; the exploratory runs of Sections 5.11 and 5.13 on CPU), each configuration after a
+experiment 3, on MPS in H1–H10; the exploratory runs of Sections 5.11 and 5.13 on CPU), each configuration after a
 stability gate (identical answers to a CPU reference on all 208 test prompts).
 
 # 5 Results
