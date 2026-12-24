@@ -36,6 +36,9 @@ def load(name):
     S.update(name=name, tok=tok, m=m, lab=[tok.encode(l, add_special_tokens=False)[0] for l in LABELS])
 
 
+TOP = os.path.join(ROOT, "results", "viz_top_organs_seed3.npz")
+
+
 def organs(name):
     e2 = os.path.join(ROOT, "results", "exp2", "donor_organ_seed0.npz")
     dg = os.path.join(ROOT, "results", "diag", "maps.npz")
@@ -44,12 +47,19 @@ def organs(name):
         if name == "qwen": out += ["Zorb organ (true skill, seed 0)", "Zorb organ (wrong skill, seed 0)"]
         elif os.path.exists(dg): out += ["transplanted organ — plain translator", "transplanted organ — task translator",
                                          "transplanted WRONG-skill organ — task translator"]
+    if os.path.exists(TOP):     # overnight 2026-12-24: organ after the LAST layer, moved across families (H4, seed 3)
+        out += (["Zorb organ, top layer (seed 3)", "Zorb organ, top layer, WRONG rule (seed 3)"] if name == "qwen" else
+                ["transplanted organ — top layer (from Qwen)", "transplanted WRONG-rule organ — top layer (from Qwen)"])
     return out
 
 
 def organ_spec(name, organ):
     """-> (layer, W, c) in the current model's space, or None."""
     if organ == "none" or organ not in organs(name): return None
+    if "top layer" in organ:
+        Z = np.load(TOP); k = "wrong" if "WRONG" in organ else "true"
+        if name == "qwen": return int(Z["qwen_layer"]), Z[f"qwen_{k}_W"], None
+        return int(Z["smollm_layer"]), Z[f"smollm_{k}_W"], Z[f"smollm_{k}_c"]
     D = np.load(os.path.join(ROOT, "results", "exp2", "donor_organ_seed0.npz"))
     if name == "qwen":
         return 14, D["wrong_W" if "wrong" in organ else "true_W"], None
@@ -150,32 +160,41 @@ def weights(q):
 
 
 def meta(q):
-    """Facts for the 3D story, read from saved experiment results (nothing is recomputed)."""
+    """Facts for the 3D story, read from saved experiment results (nothing is recomputed). The story shows the
+    overnight top-layer transplant (H4, Qwen -> SmolLM, seed 3); the earlier mid-layer result is kept for comparison."""
     import sys; sys.path.insert(0, ROOT)
     import skill_test as ST
     cats = ["animals", "foods", "countries", "jobs"]
     quick = []
     for ci in range(4): quick += [w for w, c in ST.TEST if c == ci][:2]
     word_cat = {w: c for w, c in ST.TEST}; word_cat.update({w: ci for ci in range(4) for w in ST.REST[ci]})
-    e2 = os.path.join(ROOT, "results", "exp2")
-    D = [np.load(os.path.join(e2, f"donor_organ_seed{k}.npz")) for k in range(3)]
-    R = [json.load(open(os.path.join(e2, f"receiver_seed{k}.json"))) for k in range(3)]
-    def acc(name):
+    def load_runs(d, seeds): return [json.load(open(os.path.join(ROOT, "results", d, f"receiver_seed{k}.json"))) for k in seeds]
+    def acc(R, name):
         if name == "untouched": return float(np.mean([np.mean(x["untouched"]["test"]) for x in R]))
         ks = [k for k in R[0]["arms"] if (k.startswith("random organ #") if name == "random organ" else k == name)]
         return float(np.mean([np.mean(next(c for c in x["arms"][k]["curve"] if c["alpha"] == 1)["test"]) for x in R for k in ks]))
+    def wrong_on_wrong(R, seeds):
+        return float(np.mean([ST.correct_vec(np.array(next(c for c in x["arms"]["wrong-skill organ"]["curve"] if c["alpha"] == 1)["pred"]),
+                                             ST.TEST, ST.seed_setup(k)["wrong"]).mean() for x, k in zip(R, seeds)]))
+    E2 = load_runs("exp2", [0, 1, 2]); H4 = load_runs("vocab_qwen", [3, 4, 5]); H7 = load_runs("vocab_qwen_h7", list(range(6, 12)))
+    D = [np.load(os.path.join(ROOT, "results", "vocab_qwen", f"donor_organ_seed{k}.npz")) for k in (3, 4, 5)]
+    vm = json.load(open(os.path.join(ROOT, "results", "vocab_qwen", "receiver_meta.json")))
     sv = np.linalg.svd(D[0]["true_W"].astype(np.float64), compute_uv=False)[:8]
-    dmeta = json.load(open(os.path.join(ROOT, "results", "diag", "meta.json")))
-    rmeta = json.load(open(os.path.join(e2, "receiver_meta.json")))
-    return {"cats": cats, "rule": [int(x) for x in ST.RULE_OF[0]], "labels": [l.strip() for l in LABELS], "quick": quick, "word_cat": word_cat,
+    return {"cats": cats, "rule": [int(x) for x in ST.RULE_OF[3]], "seed": 3, "labels": [l.strip() for l in LABELS], "quick": quick, "word_cat": word_cat,
             "organ": {"numbers": int(D[0]["true_W"].size), "rank": 8, "sv": r(sv, 3), "trained_on": 64,
                       "donor_acc": float(np.mean([float(d["true_donor_test_acc"]) for d in D])),
                       "donor_base": float(np.mean([float(d["donor_base_test_acc"]) for d in D]))},
-            "translator": {"r2_ordinary": rmeta["R2_by_receiver_layer"]["22"],
-                           "r2_task_answer": dmeta["R2_task_on_test_answer_position"], "r2_plain_answer": dmeta["R2_plain_on_test_answer_position"]},
-            "results": {"receiver untouched": acc("untouched"), "receiver + transplanted organ": acc("transfer"),
-                        "receiver + random organ": acc("random organ"), "receiver + wrong-skill organ": acc("wrong-skill organ"),
-                        "receiver grows its own organ (64 examples)": acc("receiver-grown organ, 64 own labels"),
+            "translator": {"r2_task": vm["R2_task_heldout"], "r2_plain": vm["R2_plain_heldout"], "shared_vocab": vm["shared_vocab"],
+                           "vocab_r2": vm["vocab_map_R2"]},
+            "results": {"receiver untouched": acc(H4, "untouched"), "receiver + transplanted organ": acc(H4, "transfer"),
+                        "receiver + random organ": acc(H4, "random organ"), "receiver + wrong-skill organ": acc(H4, "wrong-skill organ"),
+                        "wrong-skill organ, scored on its own rule": wrong_on_wrong(H4, [3, 4, 5]),
+                        "receiver + untranslated copy": acc(H4, "no translation (truncated/padded copy)"),
+                        "receiver grows its own organ (64 examples)": acc(H4, "reference: receiver-grown organ, 64 own labels"),
+                        "six fresh seeds: transplanted": acc(H7, "transfer"), "six fresh seeds: untouched": acc(H7, "untouched"),
+                        "six fresh seeds: random organ": acc(H7, "random organ"),
+                        "mid layer (old): transplanted": acc(E2, "transfer"), "mid layer (old): random organ": acc(E2, "random organ"),
+                        "mid layer (old): untouched": acc(E2, "untouched"),
                         "donor without organ": float(np.mean([float(d["donor_base_test_acc"]) for d in D])),
                         "donor with organ": float(np.mean([float(d["true_donor_test_acc"]) for d in D]))}}
 

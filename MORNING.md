@@ -60,5 +60,5 @@
 ## Not done / not verified
 
 - **E6, the depth sweep** (which layers work), was still running on the CPU when I wrote this; see the end of `results/SUMMARY.md`.
-- **The 3D viewer** still tells the old story and doesn't show the new top-layer transplant yet.
+- **The 3D viewer** (http://127.0.0.1:8790, restart with `~/np/bin/python viz/server.py`) now tells the new story: the ring sits at the top, and the live run on "goose" goes from A to the right answer B. Its seed-3 organ was checked to reproduce the paper result exactly (0.909).
 - **No one but me has reviewed the paper.** Check the related-work descriptions against the papers themselves before submitting anywhere.

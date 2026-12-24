@@ -95,9 +95,9 @@ const BARC = [0x5aa9ff, 0xffb347, 0x3fd0c0, 0xff6b8b];
 const BARC_CSS = ["#5aa9ff", "#ffb347", "#3fd0c0", "#ff6b8b"];
 const SPEC = {
   d: { key: "qwen", name: "Big brain", model: "Qwen2.5-0.5B-Instruct", L: 24, x: -8, rad: 3.2, tint: 0x5aa9ff,
-       organ: "Zorb organ (true skill, seed 0)", organLayer: 14, hidden: 896, heads: 14, mlp: 4864, params: "494 million" },
+       organ: "Zorb organ, top layer (seed 3)", organLayer: 23, hidden: 896, heads: 14, mlp: 4864, params: "494 million" },
   r: { key: "smollm", name: "Small brain", model: "SmolLM2-360M-Instruct", L: 32, x: 8, rad: 2.6, tint: 0xff8fb1,
-       organ: "transplanted organ — task translator", organLayer: 22, hidden: 960, heads: 15, mlp: 2560, params: "362 million" } };
+       organ: "transplanted organ — top layer (from Qwen)", organLayer: 31, hidden: 960, heads: 15, mlp: 2560, params: "362 million" } };
 const H = 15, Y0 = 1.2, NB = 96;
 const layerY = (T, i) => Y0 + (i + 0.5) * H / SPEC[T].L;
 const organY = T => layerY(T, SPEC[T].organLayer) + 0.5 * H / SPEC[T].L;
@@ -256,13 +256,13 @@ const STEPS = [
       if (tok !== TOKEN) return; await Promise.all([pulse("d", "base", 3.2), pulse("r", "base", 3.8)]); } },
   { title: "The big brain grows a skill",
     text: () => { const a = ans(DATA.d.organ), co = correctOf(WORD), o = META.organ;
-      return `We taught the big brain the Zorb rule, but only inside a small add-on: the <span class="gold">gold ring</span>, our <b>“organ”</b>. It is ${(o.numbers / 1000).toFixed(0)},000 numbers, learned from just ${o.trained_on} examples, and plugged in after layer ${SPEC.d.organLayer}. With it, the big brain now says <b>${a.L}</b> (${pct(a.p)})${co ? `, and the right answer is <span class="gold">${co.L}</span>${a.L !== co.L ? " (this word is one of its rare misses)" : ""}` : ""}. Over 208 test words it is right <b>${pct(o.donor_acc)}</b> of the time, up from ${pct(o.donor_base)}.`; },
+      return `We taught the big brain the Zorb rule, but only inside a small add-on: the <span class="gold">gold ring</span>, our <b>“organ”</b>. It is ${(o.numbers / 1000).toFixed(0)},000 numbers, learned from just ${o.trained_on} examples, and plugged in at the very <b>top</b>, after the last layer (${SPEC.d.organLayer}), right before the brain picks its answer. With it, the big brain now says <b>${a.L}</b> (${pct(a.p)})${co ? `, and the right answer is <span class="gold">${co.L}</span>${a.L !== co.L ? " (this word is one of its rare misses)" : ""}` : ""}. Over 208 test words it is right <b>${pct(o.donor_acc)}</b> of the time, up from ${pct(o.donor_base)}.`; },
     enter: async tok => { reveal("d", null, 0); organD.visible = true; organD.scale.setScalar(0.01);
       await flyTo([-8, 13, 37], [-8, 7.5, 0], 1.3); if (tok !== TOKEN) return;
       await tween(0.8, t => organD.scale.setScalar(0.01 + 0.99 * ease(t))); if (tok !== TOKEN) return;
       await pulse("d", "organ", 3.4); } },
   { title: "The transplant",
-    text: () => `Now we take <b>only the gold ring</b> and move it to the small brain. The two brains store thoughts in different “internal languages”, so the ring must pass through a <b>translator</b> (the bridge). We built the translator from 12,000 snippets of ordinary text, plus Zorb-style questions about other words (without their answers). No training happens in the small brain: it is pure copy, translate and paste.`,
+    text: () => `Now we take <b>only the gold ring</b> and move it to the small brain. The two brains store thoughts in different “internal languages”, so the ring must pass through a <b>translator</b> (the bridge). Its <b>input side</b> is translated with a map built from Zorb-style questions about other words (without their answers) and ordinary text. Its <b>output side</b> is easy at the top: both brains end by choosing a word from almost the same vocabulary (${META.translator.shared_vocab.toLocaleString()} shared words). No training happens in the small brain: it is pure copy, translate and paste.`,
     enter: async tok => { bridgeLbl.visible = true; organR.visible = false;
       await Promise.all([flyTo([0, 22, 46], [0, 6.5, 0], 1.3), tween(1.2, t => bridgeMat.opacity = 0.28 * t)]); if (tok !== TOKEN) return;
       flyer.visible = true; flyLight.intensity = 4;
@@ -271,11 +271,11 @@ const STEPS = [
       organR.visible = true; organR.scale.setScalar(0.01); await tween(0.6, t => organR.scale.setScalar(0.01 + 0.99 * ease(t))); } },
   { title: "The small brain with the transplanted organ",
     text: () => { const a = ans(DATA.r.organ), b = ans(DATA.r.base), co = correctOf(WORD), R = META.results;
-      return `The thought travels up the small brain again, now through the transplanted ring. For “${WORD}” it changes the answer from <b>${b.L}</b> (${pct(b.p)}) to <b>${a.L}</b> (${pct(a.p)})${co ? `; the right answer is <span class="gold">${co.L}</span>` : ""}. But one word can fool you: over 208 test words the small brain is right <b>${pct(R["receiver + transplanted organ"])}</b> of the time, which is no better than with a <b>random</b> ring (${pct(R["receiver + random organ"])}).`; },
+      return `The thought travels up the small brain again, now through the transplanted ring. For “${WORD}” it changes the answer from <b>${b.L}</b> (${pct(b.p)}) to <b>${a.L}</b> (${pct(a.p)})${co ? `; the right answer is <span class="gold">${co.L}</span>` : ""}. Over 208 test words the small brain is now right <b>${pct(R["receiver + transplanted organ"])}</b> of the time, against ${pct(R["receiver untouched"])} on its own and ${pct(R["receiver + random organ"])} with a <b>random</b> ring. A ring trained on a <b>wrong</b> rule makes it follow that wrong rule ${pct(R["wrong-skill organ, scored on its own rule"])} of the time, so the ring really carries the rule.`; },
     enter: async tok => { reveal("r", null, 0); organR.visible = true; organR.scale.setScalar(1);
       await flyTo([8, 13, 37], [8, 7.5, 0], 1.3); if (tok !== TOKEN) return; await pulse("r", "organ", 3.8); } },
   { title: "What we found",
-    text: () => `The <b>skill part is real</b>: inside the big brain it works almost perfectly, and the small brain can grow the same kind of part itself. What breaks is the <b>translation</b> between the two brains: the part's “output side” does not survive the trip. That is what we work on next.`,
+    text: () => { const R = META.results; return `<b>Where the ring sits decides everything.</b> Placed in the <b>middle</b> of the brain (our first tries), the transplanted ring was no better than a random one (${pct(R["mid layer (old): transplanted"])} vs ${pct(R["mid layer (old): random organ"])}): its output got scrambled by the layers above it. Placed at the <b>top</b>, it works across two AI families: ${pct(R["receiver + transplanted organ"])} here, and ${pct(R["six fresh seeds: transplanted"])} on six brand-new rules (vs ${pct(R["six fresh seeds: random organ"])} random). It moves a <b>rule</b> the small brain can apply to things it already understands, not new knowledge.`; },
     enter: async () => { await flyTo([0, 16, 60], [0, 6, 0], 1.4); controls.autoRotate = true; } },
 ];
 
@@ -302,11 +302,13 @@ async function go(k) {
 function barRow(name, v, color) { return `<div class="row"><div class="name" title="${name}">${name}</div><div class="track"><div class="fill" style="width:${(v * 100).toFixed(1)}%;background:${color}"></div></div><div class="val">${pct(v)}</div></div>`; }
 function showScore() {
   const R = META.results;
-  $("score").innerHTML = `<h2>Scoreboard over 208 test words</h2><div class="sub">How often each AI gives the right Zorb class. Pure guessing gets about 25%.</div>
+  $("score").innerHTML = `<h2>Scoreboard over 208 test words (seeds 3–5, top-layer ring)</h2><div class="sub">How often each AI gives the right Zorb class. Pure guessing gets about 25%.</div>
     <div class="bars"><div class="grp">Big brain</div>${barRow("on its own", R["donor without organ"], "#5aa9ff")}${barRow("with its organ", R["donor with organ"], "#f5c542")}
     <div class="grp">Small brain</div>${barRow("on its own", R["receiver untouched"], "#ff8fb1")}${barRow("with the transplanted organ", R["receiver + transplanted organ"], "#f5c542")}
     ${barRow("with a random organ (control)", R["receiver + random organ"], "#5d6b78")}${barRow("with the wrong-skill organ (control)", R["receiver + wrong-skill organ"], "#5d6b78")}
-    ${barRow("growing its own organ (64 examples)", R["receiver grows its own organ (64 examples)"], "#3fd0c0")}</div>`;
+    ${barRow("wrong-skill organ: follows the WRONG rule", R["wrong-skill organ, scored on its own rule"], "#c77dff")}
+    ${barRow("growing its own organ (64 examples)", R["receiver grows its own organ (64 examples)"], "#3fd0c0")}
+    <div class="grp">Earlier: ring in the middle (3 other rules)</div>${barRow("transplanted, middle", R["mid layer (old): transplanted"], "#8a7a4a")}${barRow("random, middle", R["mid layer (old): random organ"], "#5d6b78")}</div>`;
   $("score").style.display = "block";
 }
 
@@ -339,28 +341,28 @@ function detailsOrgan(T) {
   const o = META.organ, S = SPEC[T];
   return `<div class="kind">The skill part</div><h3>The organ ${T === "d" ? "(grown here)" : "(transplanted)"}</h3>
     <p>${T === "d" ? `We grew this inside the big brain. Everything else in the big brain stayed frozen; only these numbers learned. It holds the Zorb rule and nothing else: on ordinary text it stays almost silent.`
-                   : `This is the same organ after passing through the translator. It sits after layer ${S.organLayer} of the small brain, the layer that matches the big brain's layer 14 best.`}</p>
+                   : `This is the same organ after passing through the translator. It sits after the small brain's last layer (${S.organLayer}), right before the answer is chosen.`}</p>
     <div class="bars">${barRow("big brain without it", o.donor_base, "#5d6b78")}${barRow("big brain with it", o.donor_acc, "#f5c542")}
       ${T === "r" ? barRow("small brain with it", META.results["receiver + transplanted organ"], "#ff8fb1") + barRow("small brain, random ring", META.results["receiver + random organ"], "#5d6b78") : ""}</div>
     <details><summary>For the curious (technical)</summary><div class="mono">
-      form: h → h + h·M after decoder layer ${S.organLayer}${T === "r" ? " (+ a constant from the translation)" : ""}<br>
+      form: h → h + h·M after decoder layer ${S.organLayer} (the last)${T === "r" ? " (+ a constant from the translation)" : ""}<br>
       M: ${o.numbers.toLocaleString()} numbers (896 × 896) but only rank ${o.rank}<br>
       strength of its 8 directions (singular values): ${o.sv.join(", ")}<br>
       trained on ${o.trained_on} labelled words, 200 steps, plus a penalty for firing on ordinary text<br>
-      ${T === "r" ? "receiver version: f(h) = (h − μ_r)·Rᵀ·M·R + s·μ_d·M·R (Procrustes translator)" : ""}
+      ${T === "r" ? "receiver version: f(h) = (h·P + μ_d − μ_r·P)·M·Q; P = read map (task-anchored Procrustes), Q = write map (least squares between the two unembeddings over shared tokens)" : ""}
     </div></details>`;
 }
 function detailsBridge() {
-  const t = META.translator;
+  const t = META.translator, R = META.results;
   return `<div class="kind">The translator</div><h3>The bridge between two brains</h3>
-    <p>The two AIs were trained by different companies on different data, so the same idea is stored as different numbers. The translator is a <b>rotation plus a scaling</b> that turns the big brain's internal numbers into the small brain's.</p>
-    <p>We built it by showing both brains the same 12,000 snippets of ordinary text (and Zorb-style questions about other words, without answers) and finding the rotation that lines them up best.</p>
-    <p><b>What we found:</b> it gets the gist of ordinary text about half right. The organ's <b>input side</b> (reading which word it is) survives the translation, but its <b>output side</b> (pushing towards the right letter) does not. So the transplanted organ ends up no better than a random one.</p>
+    <p>The two AIs were trained by different companies on different data, so the same idea is stored as different numbers. The translator has two halves.</p>
+    <p><b>Input side</b> (what the ring reads): a rotation plus scaling, lined up on ordinary text and on Zorb-style questions about <i>other</i> words, with no answers given.</p>
+    <p><b>Output side</b> (what the ring writes): at the top of both brains, the next step is “pick a word”, and both brains know nearly the same ${t.shared_vocab.toLocaleString()} words. So the ring's push towards “C” in the big brain can be turned into a push towards “C” in the small brain.</p>
+    <p><b>What we found:</b> in the middle of the brain the output side gets scrambled (transplant ${pct(R["mid layer (old): transplanted"])} vs random ${pct(R["mid layer (old): random organ"])}). At the top it survives (${pct(R["receiver + transplanted organ"])}).</p>
     <details><summary>For the curious (technical)</summary><div class="mono">
-      T(h) = s·(h − μ_d)·R + μ_r, R from orthogonal Procrustes<br>
-      held-out R² on ordinary text (layer 14 → 22): ${t.r2_ordinary.toFixed(3)}<br>
-      R² on Zorb answer-position states: plain map ${t.r2_plain_answer.toFixed(1)}, task-anchored map ${t.r2_task_answer.toFixed(2)}<br>
-      see results/diag/diag_table.md
+      read map P: task-anchored Procrustes, held-out R² ${t.r2_task.toFixed(3)} (plain-text map ${t.r2_plain.toFixed(3)})<br>
+      write map Q: least squares E_r·X ≈ E_d over ${t.shared_vocab} shared tokens, R² ${t.vocab_r2.toFixed(3)}<br>
+      see results/vocab_qwen/table.md and paper/preprint.pdf
     </div></details>`;
 }
 function detailsAnswer(T) {
