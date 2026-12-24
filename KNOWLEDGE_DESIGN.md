@@ -150,3 +150,10 @@ this form either. Phase 1 is the cheap test that decides whether Phase 2 is wort
   Observation: even inside the donor, paraphrase recall is low (0.29–0.42). The stored facts are largely tied to
   the training prompt, so D1 in the receiver should be read against this donor ceiling.
 - 2026-12-24 10:53: watchdog swap rule restored after the pilot; stray 9-hour fallback timers removed.
+- 2026-12-24 13:15: H9/H10 registered (PREREG.md, commit 927a391); main run started (run_knowledge.sh), order H10,
+  then H9, then report. Swap rule of the watchdog paused for the run.
+- 2026-12-24 ~14:15: run slowed ~8× (battery, Low Power Mode, other jobs on the machine); resumed full speed once
+  plugged in. No restarts, no failed tries.
+- 2026-12-24 18:01: run finished. **H9 and H10 both CONFIRMED** (each 6/6 seeds, p = 0.0156; all four CIs > 0;
+  Holm passes). Transfer 0.395 (same family) / 0.353 (cross) vs untouched 0.246, reference 0.925.
+  results/KNOWLEDGE_RESULTS.md; summary in results/SUMMARY.md. Watchdog restored and fallback timers removed at 18:01.

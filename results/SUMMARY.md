@@ -359,3 +359,35 @@ results/vocab_qwen/table.md. Holm-Bonferroni over H1-H4: **all four confirmed.**
   (receiver 19 / 23 / 27 / 30): transfer 0.139 / 0.240 / 0.250 / 0.322 vs untouched 0.356; only after the last layer
   (H4 seed 3) does it work (0.909). At layer 22 partial variants reached 0.736 (plain read) / 0.587 (Procrustes write).
   results/vocab_qwen_sweep*/table.md.
+
+## Knowledge transplant, 2026-12-24 (H9 / H10, pre-registered in PREREG.md, commit 927a391, before any receiver run)
+
+Task: each of the 208 test words gets its own random Zorb letter (balanced within categories, so any constant or
+category-based answer scores exactly 0.25). The donor's organ memorises these facts (800 steps, last layer); the organ
+is moved to SmolLM2-360M with the same maps as H4/H7 and tested on the same 208 words. Fresh seeds 12-17. Full
+tables: results/KNOWLEDGE_RESULTS.md.
+
+- **H9 (same family, SmolLM2-1.7B → 360M): CONFIRMED.** Transfer 0.395 vs untouched 0.246, wrong facts 0.191,
+  random 0.250, no translation 0.253. Bootstrap CIs (transfer − control): +0.149 [+0.115, +0.183], +0.205
+  [+0.167, +0.244], +0.145 [+0.117, +0.175], +0.142 [+0.106, +0.179]. Transfer > random and DiD > 0 in 6/6 seeds
+  (sign-flip p = 1/64 = 0.0156 each). Donor recall 1.000 on every seed.
+- **H10 (cross family, Qwen2.5-0.5B → 360M): CONFIRMED.** Transfer 0.353 vs untouched 0.246, wrong facts 0.216,
+  random 0.247, no translation 0.249. CIs: +0.107 [+0.071, +0.143], +0.137 [+0.101, +0.174], +0.106 [+0.078, +0.132],
+  +0.103 [+0.071, +0.135]. 6/6 seeds on both seed-level tests (p = 0.0156). Donor recall 0.78-0.93.
+- Holm over H9, H10: both rejected (0.0156 < 0.025 and < 0.05).
+- Descriptive, no pass/fail:
+  - **D0, bridge identity:** a mapped receiver state's nearest donor state is the same word 0.870 (same family)
+    and 0.774 (cross) of the time; chance is 0.005.
+  - **D1, paraphrase recall:** transfer 0.304 / 0.303 vs untouched 0.251 and receiver-grown 0.456 / 0.450. The donor
+    itself recalls only 0.25-0.49 under the paraphrase.
+  - **D2, ordinary-text damage at α = 1:** transfer +0.047 to +0.073 (same) and +0.101 to +0.207 (cross)
+    nats/token; the receiver-grown reference costs +0.88 to +1.98.
+- What this shows: arbitrary per-word facts, which the receiver cannot infer from anything it already knows, move
+  through the transplant above every control, within and across families. The wrong-facts organ pushes the receiver
+  below chance, so the content is carried, not just a generic perturbation.
+- What it does NOT show:
+  - The transfer is partial. Only about 22% (same family) and 16% (cross family) of the gap between untouched
+    and the receiver-grown reference (0.925) is recovered; the rule transplant (H6/H7) recovered almost all of it.
+  - The facts barely generalise to a paraphrased question, in the donor as well as the receiver.
+  - These are 208 synthetic facts on small models. The facts were taught to the donor for this test, not
+    acquired in pre-training (that is Phase 2 in KNOWLEDGE_DESIGN.md, not run).
