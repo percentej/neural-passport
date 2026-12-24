@@ -6,7 +6,7 @@ date: "Draft, December 2026"
 
 # Abstract
 
-We ask whether a skill learned by one language model can be moved into another model as a compact block of numbers
+We ask whether a skill that one language model has acquired can be moved into another model as a compact block of numbers
 (an "organ"), with no training of the receiver. The skill is a made-up rule that maps a word's semantic category to one
 of four letters, so neither model knows it in advance. A rank-8 residual adapter is grown in a donor (95–99% accuracy
 inside the donor) and transported in closed form into SmolLM2-360M; every transfer is compared with four controls
@@ -479,20 +479,21 @@ commands.
 # References
 
 - Bansal, Y., Nakkiran, P., Barak, B. (2021). Revisiting Model Stitching to Compare Neural Representations. NeurIPS. arXiv:2106.07682.
-- Decodable But Not Detachable (2026). arXiv:2608.10214.
-- ACT: Ability Transfer and Recovery via Modularized Parameters Localization (2026). arXiv:2601.09398.
-- Seeking Neural Nuggets (2024). ICLR. arXiv:2310.11451.
-- Knowledge Offloading, KOFF (2026). arXiv:2605.29075.
+- Decodable But Not Detachable: Training Data Granularity Determines Parametric Modularity in Large Language Models (2026). arXiv:2608.10214.
+- Jin, S., Zhou, K., Li, W., Wang, P., Huang, B. (2026). Ability Transfer and Recovery via Modularized Parameters Localization (ACT). arXiv:2601.09398.
+- Zhong, M., An, C., Chen, W., Han, J., He, P. (2024). Seeking Neural Nuggets: Knowledge Transfer in Large Language Models from a Parametric Perspective. ICLR. arXiv:2310.11451.
+- Galliamov, K., Choenni, R., Titov, I. (2026). Knowledge Offloading: Decomposing LLMs into Sparse Backbones and Memory Modules (KOFF). arXiv:2605.29075.
 - Moschella, L. et al. (2023). Relative representations enable zero-shot latent space communication. ICLR. arXiv:2209.15430.
-- Oozeer, N. et al. (2025). Activation Space Interventions Can Be Transferred Between Large Language Models. ICML. arXiv:2503.04429.
-- MATCHA: Learning Cross-Model Activation Alignments with Many-to-Many Layer Maps (2026). arXiv:2610.09058.
-- One Adapter Pair per Model: A Universal Activation Interface (2026). arXiv:2608.09521.
+- Oozeer, N. F., Nathawani, D., Prakash, N., Lan, M., Harrasse, A., Abdullah, A. (2025). Activation Space Interventions Can Be Transferred Between Large Language Models. ICML. arXiv:2503.04429.
+- Sudakov, A., Bar-Shalom, G., Frasca, F., Maron, H. (2026). Learning Cross-Model Activation Alignments with Explicit Many-to-Many Layer Maps (MATCHA). arXiv:2610.09058.
+- One Adapter Pair per Model: A Universal Activation Interface for Language Models (2026). arXiv:2608.09521.
 - Cross-model Refusal Transfer, CRT (2026). arXiv:2612.11053.
-- THESEUS: Transporting Task Vectors across Different Architectures without Training (2026). ICML. arXiv:2602.12952.
-- Transport and Merge (2026). arXiv:2602.05495.
-- Neural Incompatibility, LaTen (2025). ACL. arXiv:2505.14436.
-- Beyond Neural Incompatibility, SemAlign (2025). arXiv:2510.24208.
-- PORT: Plug-In Capability Transfer Across Model Families (2026). arXiv:2612.32946.
+- Rinaldi, F., Panariello, A., Salici, G., Porrello, A., Calderara, S. (2026). Transporting Task Vectors across Different Architectures without Training (Theseus). ICML. arXiv:2602.12952.
+- Cui, C., Yang, B., Shen, F., Chen, Y., Zheng, J., Wang, X., Zhang, A., Chua, T.-S. (2026). Transport and Merge: Cross-Architecture Merging for Large Language Models. ICML. arXiv:2602.05495.
+- Tan, Y., He, S., Liu, K., Zhao, J. (2025). Neural Incompatibility: The Unbridgeable Gap of Cross-Scale Parametric Knowledge Transfer in Large Language Models (LaTen). ACL. arXiv:2505.14436.
+- Gu, J., Aleti, A., Chen, C., Zhang, H. (2025). Beyond Neural Incompatibility: Easing Cross-Scale Knowledge Transfer in Large Language Models through Latent Semantic Alignment (SemAlign). arXiv:2510.24208.
+- Zhai, W., Liu, X., Li, Z., Fan, Y., Qian, R., Huang, Q., Liu, L., Dou, D. (2026). PORT: Plug-In Capability Transfer Across Model Families. arXiv:2612.32946.
+- Auditing Current-Vector Selectivity in Cross-Model Residual Transfer (2026). arXiv:2611.38621.
 - Hinton, G., Vinyals, O., Dean, J. (2015). Distilling the Knowledge in a Neural Network. arXiv:1503.02531.
 - Hu, E. et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. arXiv:2106.09685.
 - Schönemann, P. H. (1966). A generalized solution of the orthogonal Procrustes problem. Psychometrika 31(1).
