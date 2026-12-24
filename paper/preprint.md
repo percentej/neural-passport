@@ -14,8 +14,8 @@ fixed in advance (no organ, an organ trained on a wrong rule, norm-matched rando
 matrix). Organs, steering vectors, soft prompts and switched weight edits placed in the **middle** of the network did
 not transfer across families (Qwen2.5-0.5B → SmolLM2-360M): every arm was indistinguishable from the controls, and a
 diagnostic localised the failure to the organ's write side. Within one family (SmolLM2-1.7B → SmolLM2-360M) a
-mid-layer organ passed a pre-registered replication, but exploratory analysis shows that much of that gain is a
-rule-independent push shared by all trained organs. Placing the organ after the **last** decoder layer, where its
+mid-layer organ passed a pre-registered replication on three seeds, but much of that gain was a rule-independent
+push shared by all trained organs, and a second pre-registered test on six further seeds failed. Placing the organ after the **last** decoder layer, where its
 output feeds only the language-model head, and translating its read side with a map fitted on unlabelled task prompts,
 changed the picture: the receiver answered by the transplanted rule on 98.3% (same family) and 93.3% (across
 families) of held-out words in six fresh, pre-registered seeds (untouched, random-organ and untranslated controls 19–24%; exact seed-level p = 1/64 each,
