@@ -1,5 +1,5 @@
 ---
-title: "Can a Skill Be Transplanted Between Language Models Without Training the Receiver? Pre-registered Tests Within and Across Model Families"
+title: "The Last Layer Is All You Need? Transplanting Skills and Facts Between Language Models Without Training the Receiver"
 author: "Tej Gokani"
 date: "Draft, December 2026"
 ---
