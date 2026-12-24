@@ -1,0 +1,9 @@
+{
+ "shared_vocab": 39234,
+ "vocab_map_R2": 0.3995107412338257,
+ "k": 30.634792360288035,
+ "receiver_layer": 30,
+ "donor_layer": 22,
+ "R2_plain_heldout": 0.4424888491630554,
+ "R2_task_heldout": 0.42247880404289273
+}

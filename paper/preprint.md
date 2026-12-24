@@ -55,7 +55,8 @@ report every outcome. Our contributions are:
 3. A positive result: an organ placed at the output interface and translated with a task-anchored read map transfers
    the rule within and across model families, confirmed on six fresh pre-registered seeds (Sections 5.8–5.10).
 4. A cost comparison against simply teaching the receiver, and a documented limit: a spelling-based skill that the
-   donor could not hold at the output interface (Sections 5.11–5.12).
+   donor could not hold at the output interface (Sections 5.11–5.12), and an exploratory depth sweep showing that the
+   transfer works only after the very last layer (Section 5.13).
 
 # 2 Related work
 
@@ -340,10 +341,30 @@ labels alone the transplant is therefore cheaper only when the donor already hol
 reused by several receivers; for a single receiver and a skill this easy, teaching the receiver directly is as cheap.
 
 
+## 5.13 How close to the output must the organ sit? (E6, exploratory, cross family, seed 3)
+
+We repeated the H4 method with the organ after Qwen layers 14, 17, 20 and 22 (receiver layer at the same relative
+depth), on seed 3 only, CPU float32; layer 23 is H4's seed 3 (`results/vocab_qwen_sweep*/table.md`,
+`results/vocab_qwen/receiver_seed3.json`). The donor organ worked at every depth (0.93–0.995 inside the donor).
+
+| donor → receiver layer | untouched | transfer | wrong-rule | random (5) | no translation | plain read + vocab write | task read + Procrustes write |
+|---|---|---|---|---|---|---|---|
+| 14 → 19 | 0.356 | 0.139 | 0.101 | 0.295 | 0.288 | 0.356 | 0.365 |
+| 17 → 23 | 0.356 | 0.240 | 0.250 | 0.308 | 0.317 | 0.303 | 0.226 |
+| 20 → 27 | 0.356 | 0.250 | 0.250 | 0.277 | 0.298 | 0.240 | 0.250 |
+| 22 → 30 | 0.356 | 0.322 | 0.188 | 0.288 | 0.279 | 0.736 | 0.587 |
+| **23 → 31 (last; H4)** | 0.356 | **0.909** | 0.000 | 0.288 | 0.308 | 0.981 | 0.918 |
+
+The transfer is confined to the very end of the network. Up to layer 20 no variant beat the untouched receiver by more than 0.01; one
+layer before the last, two partial variants did (0.59–0.74) but the full method did not; only after the last layer did
+every variant work. With a single seed this is descriptive, but it agrees with the diagnostic of Section 5.5: whatever
+the organ writes must reach the unembedding without passing through further model-specific layers.
+
 # 6 Discussion
 
 **Where the organ sits decides whether it can be moved.** The same organ design, trained the same way, failed to
-transfer across families when placed after a middle layer and succeeded when placed after the last layer (Figure 1).
+transfer across families when placed after a middle layer and succeeded when placed after the last layer (Figure 1). A depth sweep (Section 5.13) shows how sharp this is: even one layer before the last, the full method
+failed.
 The diagnostic of Section 5.5 suggests why. What an organ reads can be translated by a linear map fitted on unlabelled
 task prompts, but what a mid-layer organ writes is processed further by model-specific downstream layers, and a linear
 map between the two residual streams does not preserve the directions those layers react to. After the last layer

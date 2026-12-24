@@ -27,6 +27,8 @@
 
 ## What did NOT work (it goes in the paper too)
 
+- **Any position except the very top (E6, one seed, exploratory):** I tried the ring at four lower depths. Even one layer below the top, the full method failed (32% vs 36% for the small AI on its own); only the very last layer works (91% on that seed).
+
 - **Middle-layer transplants (H5):** unreliable; 9 of 12 seeds positive, not significant.
 - **A second, spelling-based skill (H8):** untestable. The big AI itself could not learn it well enough at the top layer: 0.50 against the 0.60 bar. An exploratory try still showed some transfer (0.31 vs controls 0.22–0.25).
 - **Cost (E5):** the transplant is worth 16–32 of the small AI's own training examples, but the big AI needed 64 to grow the organ. It only saves effort when the organ already exists or is reused for several small AIs.
@@ -59,6 +61,5 @@
 
 ## Not done / not verified
 
-- **E6, the depth sweep** (which layers work), was still running on the CPU when I wrote this; see the end of `results/SUMMARY.md`.
 - **The 3D viewer** (http://127.0.0.1:8790, restart with `~/np/bin/python viz/server.py`) now tells the new story: the ring sits at the top, and the live run on "goose" goes from A to the right answer B. Its seed-3 organ was checked to reproduce the paper result exactly (0.909).
 - **No one but me has reviewed the paper.** Check the related-work descriptions against the papers themselves before submitting anywhere.

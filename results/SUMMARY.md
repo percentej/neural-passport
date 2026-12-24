@@ -355,3 +355,7 @@ results/vocab_qwen/table.md. Holm-Bonferroni over H1-H4: **all four confirmed.**
   0.676 / 0.939 / 0.986 / 0.997 for N = 4 / 8 / 16 / 32 / 64; last layer 0.647 / 0.830 / 0.966 / 0.994 / 0.995. The
   last-layer transplant (0.989) is worth 16-32 receiver labels; the donor needed 64 to grow it. Not cheaper for one
   receiver; useful when the organ already exists or is reused.
+- **E6 (exploratory depth sweep, cross family, seed 3).** H4 method with the organ after Qwen layer 14 / 17 / 20 / 22
+  (receiver 19 / 23 / 27 / 30): transfer 0.139 / 0.240 / 0.250 / 0.322 vs untouched 0.356; only after the last layer
+  (H4 seed 3) does it work (0.909). At layer 22 partial variants reached 0.736 (plain read) / 0.587 (Procrustes write).
+  results/vocab_qwen_sweep*/table.md.
