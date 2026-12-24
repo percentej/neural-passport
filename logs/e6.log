@@ -66,3 +66,7 @@ transfer vs untouched -0.216 [-0.288, -0.144] p=1.0000; wrong-skill +0.068 [+0.0
 
 === layer 17 donor Thu Dec 24 05:58:39 IST 2026
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<02:53,  1.66it/s]Loading weights:  96%|█████████▌| 279/290 [00:00<00:00, 528.26it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 408.40it/s]
+[    43s]    grow step 0: loss 2.211
+[    63s]    grow step 50: loss 0.992
+[    83s]    grow step 100: loss 0.131
+[   104s]    grow step 150: loss 0.001

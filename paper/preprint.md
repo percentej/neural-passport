@@ -126,9 +126,10 @@ seed means averaged. A transfer counts as successful only if it beats all four c
 tests (H5–H7, six seeds each) adds exact one-sided sign-flip tests over seeds (all 2⁶ sign patterns; smallest
 attainable p = 1/64). Holm–Bonferroni is applied within each family (H1–H4; H5–H7) at 0.05. All rules were written
 before the corresponding runs: in script headers for experiments 1–3 and in PREREG.md, committed to git before each
-run, for H1–H8 and the descriptive analyses E5–E6. Exploratory analyses are labelled as such. Donors with ≥ 1B
-parameters ran in bfloat16 and most receivers in float32 on Apple MPS, after stability gates (identical answers to the
-CPU reference on all 208 test prompts).
+run, for H1–H8 and the descriptive analyses E5–E6. Exploratory analyses are labelled as such. Experiments 1–2 ran in
+float32 on CPU. From experiment 3 on, donors ran in bfloat16 on Apple MPS and receivers in float32 (on CPU in
+experiment 3, on MPS in H1–H8; the exploratory runs of Sections 5.11 and 5.13 on CPU), each configuration after a
+stability gate (identical answers to a CPU reference on all 208 test prompts).
 
 # 5 Results
 
@@ -361,7 +362,7 @@ to skills that need intermediate computation, multi-token answers or genuine dom
 
 **Controls that matter.** Norm-matched random organs were not enough to detect the artifact we found in H1: every
 *trained* organ, whatever rule it encoded, pushed animal words towards one letter after transport, while random organs
-did not. A wrong-rule organ moved the same way, and the difference-in-differences between the two, is the control that
+did not. A wrong-rule organ, moved the same way, together with the difference-in-differences between the two organs, is the control that
 separates rule content from such a shared push; we recommend it for transfer studies generally.
 
 **Is it cheaper than teaching the receiver?** Not for one receiver and an easy skill. The receiver reaches 0.966 from
@@ -395,7 +396,8 @@ knowledge can be moved this way, and the literature suggests that subject knowle
 
 # 8 Reproducibility
 
-All scripts, logs, pre-registration and result tables are in the project repository (git history shows that PREREG.md
+All scripts, logs, pre-registration and result tables are kept in the project's git repository (to be released with
+this preprint) (git history shows that PREREG.md
 was committed before the corresponding runs). Each experiment is one script with fixed seeds; README.md lists the exact
 commands.
 
@@ -416,7 +418,6 @@ commands.
 - Neural Incompatibility, LaTen (2025). ACL. arXiv:2505.14436.
 - Beyond Neural Incompatibility, SemAlign (2025). arXiv:2510.24208.
 - PORT: Plug-In Capability Transfer Across Model Families (2026). arXiv:2612.32946.
-- Auditing Current-Vector Selectivity in Cross-Model Residual Transfer (2026). arXiv:2611.38621.
 - Hinton, G., Vinyals, O., Dean, J. (2015). Distilling the Knowledge in a Neural Network. arXiv:1503.02531.
 - Hu, E. et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models. arXiv:2106.09685.
 - Schönemann, P. H. (1966). A generalized solution of the orthogonal Procrustes problem. Psychometrika 31(1).

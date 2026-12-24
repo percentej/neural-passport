@@ -210,9 +210,11 @@ Holm–Bonferroni is applied within each family (H1–H4; H5–H7) at 0.05.
 All rules were written before the corresponding runs: in script headers
 for experiments 1–3 and in PREREG.md, committed to git before each run,
 for H1–H8 and the descriptive analyses E5–E6. Exploratory analyses are
-labelled as such. Donors with ≥ 1B parameters ran in bfloat16 and most
-receivers in float32 on Apple MPS, after stability gates (identical
-answers to the CPU reference on all 208 test prompts).</p>
+labelled as such. Experiments 1–2 ran in float32 on CPU. From experiment
+3 on, donors ran in bfloat16 on Apple MPS and receivers in float32 (on
+CPU in experiment 3, on MPS in H1–H8; the exploratory runs of Sections
+5.11 and 5.13 on CPU), each configuration after a stability gate
+(identical answers to a CPU reference on all 208 test prompts).</p>
 <h1 id="results">5 Results</h1>
 <p>All numbers below are copied from the result files named in each
 subsection; none is estimated.</p>
@@ -763,9 +765,10 @@ open.</p>
 were not enough to detect the artifact we found in H1: every
 <em>trained</em> organ, whatever rule it encoded, pushed animal words
 towards one letter after transport, while random organs did not. A
-wrong-rule organ moved the same way, and the difference-in-differences
-between the two, is the control that separates rule content from such a
-shared push; we recommend it for transfer studies generally.</p>
+wrong-rule organ, moved the same way, together with the
+difference-in-differences between the two organs, is the control that
+separates rule content from such a shared push; we recommend it for
+transfer studies generally.</p>
 <p><strong>Is it cheaper than teaching the receiver?</strong> Not for
 one receiver and an easy skill. The receiver reaches 0.966 from 16 and
 0.994 from 32 of its own labels, the donor needed 64 to grow the organ,
@@ -813,10 +816,11 @@ receivers, after stability gates; deviations are logged in
 PREREG.md.</li>
 </ul>
 <h1 id="reproducibility">8 Reproducibility</h1>
-<p>All scripts, logs, pre-registration and result tables are in the
-project repository (git history shows that PREREG.md was committed
-before the corresponding runs). Each experiment is one script with fixed
-seeds; README.md lists the exact commands.</p>
+<p>All scripts, logs, pre-registration and result tables are kept in the
+project’s git repository (to be released with this preprint) (git
+history shows that PREREG.md was committed before the corresponding
+runs). Each experiment is one script with fixed seeds; README.md lists
+the exact commands.</p>
 <h1 id="references">References</h1>
 <ul>
 <li>Bansal, Y., Nakkiran, P., Barak, B. (2021). Revisiting Model
@@ -844,8 +848,6 @@ without Training (2026). ICML. arXiv:2602.12952.</li>
 arXiv:2510.24208.</li>
 <li>PORT: Plug-In Capability Transfer Across Model Families (2026).
 arXiv:2612.32946.</li>
-<li>Auditing Current-Vector Selectivity in Cross-Model Residual Transfer
-(2026). arXiv:2611.38621.</li>
 <li>Hinton, G., Vinyals, O., Dean, J. (2015). Distilling the Knowledge
 in a Neural Network. arXiv:1503.02531.</li>
 <li>Hu, E. et al. (2021). LoRA: Low-Rank Adaptation of Large Language
