@@ -167,3 +167,15 @@ python explore_h1.py        # exploratory checks of H1 (seed-level test, answer 
 python paper/make_figures.py
 ```
 Each phase resumes per seed if interrupted. Preprint draft: `paper/preprint.md`.
+
+## Knowledge transplant: Zorb facts (KNOWLEDGE_DESIGN.md; H9, H10)
+
+```
+source ~/np/bin/activate
+NP_DONOR=qwen NP_SMOKE=1 python knowledge_test.py pilot|donor|receiver|report     # smoke test
+NP_DONOR=qwen     python knowledge_test.py pilot                                  # donor-only pilot, seed 99
+NP_DONOR=smollm17 python knowledge_test.py pilot
+NP_DONOR=smollm17 NP_STEPS=<from pilot> python knowledge_test.py donor && NP_DONOR=smollm17 python knowledge_test.py receiver   # H9
+NP_DONOR=qwen     NP_STEPS=<from pilot> python knowledge_test.py donor && NP_DONOR=qwen     python knowledge_test.py receiver   # H10
+python knowledge_test.py report                                                   # -> results/KNOWLEDGE_RESULTS.md
+```

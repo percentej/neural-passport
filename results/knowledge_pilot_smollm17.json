@@ -1,0 +1,27 @@
+{
+ "donor": "smollm17",
+ "layer": 23,
+ "seed": 99,
+ "steps": {
+  "200": {
+   "recall": 0.7259615384615384,
+   "recall_paraphrase": 0.39903846153846156,
+   "final_batch_loss": 0.6449525952339172,
+   "ordinary_text_ratio": 0.0036949508357793093
+  },
+  "400": {
+   "recall": 1.0,
+   "recall_paraphrase": 0.34134615384615385,
+   "final_batch_loss": 0.04454980045557022,
+   "ordinary_text_ratio": 0.017534922808408737
+  },
+  "800": {
+   "recall": 1.0,
+   "recall_paraphrase": 0.28846153846153844,
+   "final_batch_loss": 0.005783779546618462,
+   "ordinary_text_ratio": 0.012083485722541809
+  }
+ },
+ "train_seconds": 1063.8387711048126,
+ "untouched": 0.2403846153846154
+}

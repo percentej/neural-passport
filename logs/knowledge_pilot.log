@@ -1,0 +1,27 @@
+=== pilot qwen Thu Dec 24 10:24:25 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 6870.90it/s]
+[    33s]    grow step 0: loss 2.568
+[    66s]    grow step 100: loss 1.442
+[   100s]    grow step 200: loss 1.034
+[   131s]    grow step 300: loss 1.130
+[   163s]    grow step 400: loss 0.885
+[   194s]    grow step 500: loss 0.661
+[   229s]    grow step 600: loss 0.524
+[   263s]    grow step 700: loss 0.495
+[   308s] PILOT qwen steps 200: recall 0.500 (paraphrase 0.274; untouched 0.250), loss 1.068, ordinary-text ratio 0.0054
+[   316s] PILOT qwen steps 400: recall 0.707 (paraphrase 0.346; untouched 0.250), loss 0.808, ordinary-text ratio 0.0170
+[   324s] PILOT qwen steps 800: recall 0.885 (paraphrase 0.418; untouched 0.250), loss 0.425, ordinary-text ratio 0.0436
+=== pilot smollm17 Thu Dec 24 10:29:51 IST 2026
+Loading weights:   0%|          | 0/218 [00:00<?, ?it/s]Loading weights: 100%|██████████| 218/218 [00:00<00:00, 4324.45it/s]
+[   117s]    grow step 0: loss 1.525
+[   265s]    grow step 100: loss 1.013
+[   390s]    grow step 200: loss 0.643
+[   516s]    grow step 300: loss 0.240
+[   640s]    grow step 400: loss 0.043
+[   760s]    grow step 500: loss 0.056
+[   888s]    grow step 600: loss 0.015
+[  1028s]    grow step 700: loss 0.007
+[  1227s] PILOT smollm17 steps 200: recall 0.726 (paraphrase 0.399; untouched 0.240), loss 0.645, ordinary-text ratio 0.0037
+[  1260s] PILOT smollm17 steps 400: recall 1.000 (paraphrase 0.341; untouched 0.240), loss 0.045, ordinary-text ratio 0.0175
+[  1295s] PILOT smollm17 steps 800: recall 1.000 (paraphrase 0.288; untouched 0.240), loss 0.006, ordinary-text ratio 0.0121
+=== pilot done Thu Dec 24 10:51:30 IST 2026

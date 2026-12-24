@@ -139,6 +139,29 @@ organ after donor layer 14, 17, 20 or 22 (receiver layer at the same relative de
 untouched, transfer, wrong-skill, random ×5, no translation, plus the two ablations (task read + Procrustes write;
 plain read + vocabulary write), α = 1 and α*. Descriptive only, no pass/fail.
 
+## H9 and H10 (added 2026-12-24 ~13:15, BEFORE any receiver run with a trained fact organ): knowledge transplant
+
+Full design, pilot and decisions: KNOWLEDGE_DESIGN.md (its log records everything seen before this entry: the smoke
+run's label-free D0 for Qwen and the donor-only pilot). Script: knowledge_test.py.
+
+Task "Zorb facts": per seed, each of the 208 test words gets its own random letter A-D, 13 per letter inside every
+category, so any constant or category-based answer scores exactly 0.25. Wrong facts: letter + 1 mod 4 for every word.
+Donor organ: rank 8, after the LAST decoder layer, grown on all 208 facts for **800 steps** (fixed from the pilot),
+otherwise as H6/H7. Maps: unchanged from H6/H7 (read map never sees a fact word). Fresh seeds 12-17.
+Arms at α = 1: untouched, transfer, wrong-facts organ, random ×5 (norm-matched), no translation (truncated/padded
+copy); reference (descriptive only): receiver-grown organ on the 208 facts, 800 steps.
+Precondition: donor recall of the true facts ≥ 0.60 on every seed, else the hypothesis is untestable.
+
+- **H9 (same family, SmolLM2-1.7B → SmolLM2-360M)** and **H10 (cross family, Qwen2.5-0.5B → SmolLM2-360M)** each pass
+  only if ALL of: (a) all four word-bootstrap 95% CIs of transfer − control > 0 (untouched, wrong-facts, random mean,
+  no translation; seeds pooled); (b) transfer − random > 0 in the exact one-sided sign-flip test over the 6 seeds,
+  p < 0.05; (c) DiD = [acc(T,true) − acc(W,true)] + [acc(W,wrong) − acc(T,wrong)] > 0 in the same test, p < 0.05.
+- H9 and H10 form a third family: Holm-Bonferroni over the two at 0.05 (hypothesis p = largest component p).
+- Descriptive, no pass/fail: D0 bridge fidelity (top-1/top-5 nearest-neighbour identity of mapped receiver states),
+  D1 paraphrase recall, D2 damage on held-out text.
+- Order of runs: H10 (donor, receiver), then H9 (donor, receiver), then `python knowledge_test.py report`.
+  Devices as H6/H7: donors bfloat16 on MPS, receiver float32 on MPS.
+
 ## What is reported no matter what
 
 Every arm, every seed, every hypothesis, pass or fail, in results/SUMMARY.md and the preprint draft. No metric,
