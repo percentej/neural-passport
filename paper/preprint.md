@@ -164,7 +164,12 @@ installation route carries only part of the skill (`results/exp1/exp1_table.md`)
 The rank-8 organ after Qwen layer 14 reached 0.966 / 0.971 / 0.971 inside the donor (untouched 0.250). Transported to
 receiver layer 22 (held-out R² 0.519), at α = 1 it scored 0.208, against 0.210 untouched, 0.234 wrong-skill, 0.233
 random and 0.229 untranslated: **not met**, every difference within ±0.03. No strength in {0.25, …, 4} separated it
-from the controls (Figure 2, left). The same organ type grown in the receiver from 64 of its own labels reached 0.986
+from the controls (Figure 2, left).
+
+![**Figure 2.** Accuracy as a function of the strength α of a mid-layer organ, for the transplanted organ, the
+wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and
+H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the
+organ pulls ahead at α ≥ 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable.](fig_dose.svg) The same organ type grown in the receiver from 64 of its own labels reached 0.986
 (`results/exp2/exp2_table.md`). Both models can host the organ; the translation between them is what fails.
 
 ## 5.5 Which side of the organ breaks? (diagnostic, 3 seeds)
@@ -280,6 +285,12 @@ and Holm correction across the family (`results/FAMILY2_RESULTS.md`).
 |---|---|---|---|---|---|---|---|
 | H6, same family, last layer | 0.216 | **0.983** (0.942–1.000) | 0.004 | 0.216 | 0.191 | 6/6 | 6/6 |
 | H7, cross family, last layer | 0.216 | **0.933** (0.846–0.981) | 0.006 | 0.198 | 0.240 | 6/6 | 6/6 |
+
+![**Figure 1.** Receiver accuracy on the 208 held-out test words (mean over seeds) for every transfer setting. Mid-layer
+organs (left three groups) do not reliably beat the controls; organs placed after the last decoder layer (right four
+groups) reach the level of an organ grown in the receiver from its own labels, within and across model families. Bars:
+untouched receiver, transplanted organ, transplanted wrong-rule organ, random organs (mean of 5), donor matrix without
+translation, organ grown in the receiver from 64 labels (not run in the six-seed confirmations). Dashed line: chance.](fig_main.svg)
 
 Both pass every component of their rule (all four word-level CIs above +0.69; both sign-flip p = 0.0156) and are
 confirmed under Holm (thresholds 0.0167 and 0.025). The difference-in-differences is close to its maximum of 2

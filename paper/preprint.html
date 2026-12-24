@@ -7,169 +7,32 @@
   <meta name="author" content="Tej Gokani" />
   <title>Can a Skill Be Transplanted Between Language Models Without Training the Receiver? Pre-registered Tests Within and Across Model Families</title>
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
-    html {
-      color: #1a1a1a;
-      background-color: #fdfdfd;
-    }
-    body {
-      margin: 0 auto;
-      max-width: 36em;
-      padding-left: 50px;
-      padding-right: 50px;
-      padding-top: 50px;
-      padding-bottom: 50px;
-      hyphens: auto;
-      overflow-wrap: break-word;
-      text-rendering: optimizeLegibility;
-      font-kerning: normal;
-    }
-    @media (max-width: 600px) {
-      body {
-        font-size: 0.9em;
-        padding: 12px;
-      }
-      h1 {
-        font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        background-color: white;
-      }
-      body {
-        background-color: transparent;
-        color: black;
-        font-size: 12pt;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
-      }
-    }
-    p {
-      margin: 1em 0;
-    }
-    a {
-      color: #1a1a1a;
-    }
-    a:visited {
-      color: #1a1a1a;
-    }
-    img {
-      max-width: 100%;
-    }
-    svg {
-      height: auto;
-      max-width: 100%;
-    }
-    h1, h2, h3, h4, h5, h6 {
-      margin-top: 1.4em;
-    }
-    h5, h6 {
-      font-size: 1em;
-      font-style: italic;
-    }
-    h6 {
-      font-weight: normal;
-    }
-    ol, ul {
-      padding-left: 1.7em;
-      margin-top: 1em;
-    }
-    li > ol, li > ul {
-      margin-top: 0;
-    }
-    blockquote {
-      margin: 1em 0 1em 1.7em;
-      padding-left: 1em;
-      border-left: 2px solid #e6e6e6;
-      color: #606060;
-    }
-    code {
-      white-space: pre-wrap;
-      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
-      font-size: 85%;
-      margin: 0;
-      hyphens: manual;
-    }
-    pre {
-      margin: 1em 0;
-      overflow: auto;
-    }
-    pre code {
-      padding: 0;
-      overflow: visible;
-      overflow-wrap: normal;
-    }
-    .sourceCode {
-     background-color: transparent;
-     overflow: visible;
-    }
-    hr {
-      border: none;
-      border-top: 1px solid #1a1a1a;
-      height: 1px;
-      margin: 1em 0;
-    }
-    table {
-      margin: 1em 0;
-      border-collapse: collapse;
-      width: 100%;
-      overflow-x: auto;
-      display: block;
-      font-variant-numeric: lining-nums tabular-nums;
-    }
-    table caption {
-      margin-bottom: 0.75em;
-    }
-    tbody {
-      margin-top: 0.5em;
-      border-top: 1px solid #1a1a1a;
-      border-bottom: 1px solid #1a1a1a;
-    }
-    th {
-      border-top: 1px solid #1a1a1a;
-      padding: 0.25em 0.5em 0.25em 0.5em;
-    }
-    td {
-      padding: 0.125em 0.5em 0.25em 0.5em;
-    }
-    header {
-      margin-bottom: 4em;
-      text-align: center;
-    }
-    #TOC li {
-      list-style: none;
-    }
-    #TOC ul {
-      padding-left: 1.3em;
-    }
-    #TOC > ul {
-      padding-left: 0;
-    }
-    #TOC a:not(:hover) {
-      text-decoration: none;
-    }
-    span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-    /* The extra [class] is a hack that increases specificity enough to
-       override a similar rule in reveal.js */
-    ul.task-list[class]{list-style: none;}
-    ul.task-list li input[type="checkbox"] {
-      font-size: inherit;
-      width: 0.8em;
-      margin: 0 0.8em 0.2em -1.6em;
-      vertical-align: middle;
-    }
-  </style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">body { max-width: 780px; margin: 2em auto; font-family: "Times New Roman", Georgia, serif; font-size: 11pt; line-height: 1.45; color: #111; padding: 0 1em; }
+h1 { font-size: 15pt; margin-top: 1.6em; } h2 { font-size: 12.5pt; margin-top: 1.3em; }
+header h1.title { font-size: 19pt; text-align: center; } .author, .date { text-align: center; }
+table { border-collapse: collapse; margin: 0.8em 0; font-size: 9pt; width: 100%; }
+th, td { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
+figure { margin: 1em 0; text-align: center; } figure img { max-width: 100%; }
+figcaption { font-size: 9pt; text-align: left; color: #333; margin-top: 0.4em; }
+code { font-size: 9pt; } p { text-align: justify; }
+@media print { body { margin: 0 auto; } h1, h2 { page-break-after: avoid; } table, figure { page-break-inside: avoid; } }
+</style>
 </head>
 <body>
 <header id="title-block-header">
@@ -194,23 +57,26 @@ network did not transfer across families (Qwen2.5-0.5B → SmolLM2-360M):
 every arm was indistinguishable from the controls, and a diagnostic
 localised the failure to the organ’s write side. Within one family
 (SmolLM2-1.7B → SmolLM2-360M) a mid-layer organ passed a pre-registered
-replication, but exploratory analysis shows that much of that gain is a
-rule-independent push shared by all trained organs. Placing the organ
-after the <strong>last</strong> decoder layer, where its output feeds
-only the language-model head, and translating its read side with a map
-fitted on unlabelled task prompts, changed the picture: the receiver
-answered by the transplanted rule on 98.3% (same family) and 93.3%
-(across families) of held-out words in six fresh, pre-registered seeds
-(untouched, random-organ and untranslated controls 19–24%; exact
-seed-level p = 1/64 each, Holm-confirmed), and a transplanted wrong-rule
-organ made the receiver follow the wrong rule just as faithfully. The
-transplant raises the receiver’s loss on held-out ordinary text by only
-0.006–0.07 nats per token (an organ grown in the receiver itself:
-0.13–0.19). A second, spelling-based skill could not be grown in the
-donor at the last layer, so it remains untested.
-COST_ABSTRACT_PLACEHOLDER All hypotheses, success rules and deviations
-were committed to version control before the corresponding runs, and
-every result, including all negative ones, is reported.</p>
+replication on three seeds, but much of that gain was a rule-independent
+push shared by all trained organs, and a second pre-registered test on
+six further seeds failed. Placing the organ after the
+<strong>last</strong> decoder layer, where its output feeds only the
+language-model head, and translating its read side with a map fitted on
+unlabelled task prompts, changed the picture: the receiver answered by
+the transplanted rule on 98.3% (same family) and 93.3% (across families)
+of held-out words in six fresh, pre-registered seeds (untouched,
+random-organ and untranslated controls 19–24%; exact seed-level p = 1/64
+each, Holm-confirmed), and a transplanted wrong-rule organ made the
+receiver follow the wrong rule just as faithfully. The transplant raises
+the receiver’s loss on held-out ordinary text by only 0.006–0.07 nats
+per token (an organ grown in the receiver itself: 0.13–0.19). A second,
+spelling-based skill could not be grown in the donor at the last layer,
+so it remains untested. The transplanted organ is worth 16–32 of the
+receiver’s own labelled examples, while the donor needed 64 to grow it;
+a transplant saves labels only when the organ already exists or is
+reused. All hypotheses, success rules and deviations were committed to
+version control before the corresponding runs, and every result,
+including all negative ones, is reported.</p>
 <h1 id="introduction">1 Introduction</h1>
 <p>Large language models acquire many capabilities at once. A practical
 question is whether one capability, for example a body of domain
@@ -235,17 +101,22 @@ give</strong>. We fix the success rule, the controls and the statistics
 before each run, and we report every outcome. Our contributions are:</p>
 <ol type="1">
 <li>A controlled benchmark for parameter-level skill transfer, with a
-skill that is provably absent in both models and four controls that
-separate <em>skill content</em> from <em>generic perturbation</em>.</li>
+skill that is provably absent in both models and controls that separate
+<em>skill content</em> from <em>generic perturbation</em>, including a
+wrong-rule organ and a difference-in-differences test that random
+controls cannot replace (Sections 3–4, 5.7).</li>
 <li>Negative results across model families for four training-free
-transfer mechanisms (Sections 5.1–5.3).</li>
-<li>A read-side / write-side diagnostic that localises the failure to
-the organ’s output (Section 5.4).</li>
-<li>A same-family comparison, a pre-registered replication on fresh
-seeds, a label-free dose rule and a vocabulary-anchored write-side
-translator (Sections 5.5–5.8).</li>
-<li>A cost comparison against simply teaching the receiver (Section
-5.9).</li>
+mechanisms acting in the middle of the network: steering vectors, soft
+prompts, switched weight edits and transported organs (Sections
+5.1–5.4), and a diagnostic that localises the failure to the organ’s
+write side (Section 5.5).</li>
+<li>A positive result: an organ placed at the output interface and
+translated with a task-anchored read map transfers the rule within and
+across model families, confirmed on six fresh pre-registered seeds
+(Sections 5.8–5.10).</li>
+<li>A cost comparison against simply teaching the receiver, and a
+documented limit: a spelling-based skill that the donor could not hold
+at the output interface (Sections 5.11–5.12).</li>
 </ol>
 <h1 id="related-work">2 Related work</h1>
 <p><strong>Locating capabilities.</strong> “Decodable but not
@@ -299,8 +170,11 @@ as the argmax over the four letter tokens; chance is 0.25. There are 208
 fixed test words (52 per category); per seed, 64 other words teach the
 donor and 160 further words form a pool that is used only for label-free
 statistics or, where stated, for label-based baselines. Neither model
-knows the rule: untouched accuracy is 0.13–0.30 for the receiver (it
-prefers A or B) and 0.25 for the donors.</p>
+knows the rule: untouched accuracy is 0.08–0.45 for the receiver
+depending on the seed’s rule (it prefers A or B, which some rules
+reward), and 0.24–0.26 for the donors. Seeds 0–2 were used in
+experiments 1–3; seeds 3–5 and 6–11 were used only for the
+pre-registered overnight tests.</p>
 <h1 id="method">4 Method</h1>
 <p><strong>Growing the organ.</strong> In the donor we train a rank-8
 residual adapter after one decoder layer, h ← h + α (h W), W = AᵀBᵀ, on
@@ -312,11 +186,12 @@ any transfer.</p>
 donor and receiver residual spaces, the organ is moved in closed form.
 For the Procrustes map y ≈ s (x − μ_d) R + μ_r, the THESEUS-style
 transported organ is W_r = Rᵀ W R and c = s μ_d W R − μ_r Rᵀ W R
-(Sections 5.5–5.6). The vocabulary-anchored variant (Section 5.8) uses a
-separate read map P (receiver → donor, from a task-anchored Procrustes
-fit without labels) and write map Q (donor → receiver, a least-squares
-fit between the two models’ unembedding matrices over shared tokens):
-W_r = P W Q, c = (μ_d − μ_r P) W Q.</p>
+(mid-layer organs, Sections 5.4 and 5.6–5.7). The output-interface
+variant (Sections 5.8–5.10) places the organ after the last decoder
+layer and uses a separate read map P (receiver → donor, from a
+task-anchored Procrustes fit without labels) and write map Q (donor →
+receiver, a least-squares fit between the two models’ unembedding
+matrices over shared tokens): W_r = P W Q, c = (μ_d − μ_r P) W Q.</p>
 <p><strong>Controls (identical treatment).</strong> (i) untouched
 receiver; (ii) wrong-skill organ: grown on the deranged rule and moved
 with the same map; (iii) random organs: five rank-8 matrices with the
@@ -327,11 +202,17 @@ receiver from its own labels.</p>
 <p><strong>Statistics.</strong> Paired bootstrap over the 208 test words
 (2000 resamples), each seed resampled with its own indices and seed
 means averaged. A transfer counts as successful only if it beats all
-four controls with 95% CIs above zero (intersection–union). For the
-overnight hypotheses H1–H4 we apply Holm–Bonferroni across hypotheses.
-All rules were written before the corresponding runs (script headers for
-experiments 1–3; PREREG.md, committed to git before the runs, for H1–H4
-and E5).</p>
+four controls with 95% CIs above zero (intersection–union). Because
+word-level bootstraps ignore variation between training runs, the second
+family of tests (H5–H7, six seeds each) adds exact one-sided sign-flip
+tests over seeds (all 2⁶ sign patterns; smallest attainable p = 1/64).
+Holm–Bonferroni is applied within each family (H1–H4; H5–H7) at 0.05.
+All rules were written before the corresponding runs: in script headers
+for experiments 1–3 and in PREREG.md, committed to git before each run,
+for H1–H8 and the descriptive analyses E5–E6. Exploratory analyses are
+labelled as such. Donors with ≥ 1B parameters ran in bfloat16 and most
+receivers in float32 on Apple MPS, after stability gates (identical
+answers to the CPU reference on all 208 test prompts).</p>
 <h1 id="results">5 Results</h1>
 <p>All numbers below are copied from the result files named in each
 subsection; none is estimated.</p>
@@ -359,8 +240,7 @@ against 0.974 for the same number of true labels and 0.038 for the
 wrong-skill donor’s answers (<code>results/step3/step3_table.md</code>).
 Output-level transfer works; parameter-level transfer of the prompt does
 not.</p>
-<h2
-id="switched-rank-one-weight-edits-across-families-experiment-1-3-seeds">5.3
+<h2 id="switched-rank-one-weight-edits-across-families-experiment-1-3-seeds">5.3
 Switched rank-one weight edits across families (experiment 1, 3
 seeds)</h2>
 <p>Following CRT, we wrote per-category switched edits into the
@@ -379,10 +259,11 @@ inside the donor (untouched 0.250). Transported to receiver layer 22
 (held-out R² 0.519), at α = 1 it scored 0.208, against 0.210 untouched,
 0.234 wrong-skill, 0.233 random and 0.229 untranslated: <strong>not
 met</strong>, every difference within ±0.03. No strength in {0.25, …, 4}
-separated it from the controls (Figure 2, left). The same organ type
-grown in the receiver from 64 of its own labels reached 0.986
-(<code>results/exp2/exp2_table.md</code>). Both models can host the
-organ; the translation between them is what fails.</p>
+separated it from the controls (Figure 2, left).</p>
+<p><img role="img" aria-label="Figure 2. Accuracy as a function of the strength α of a mid-layer organ, for the transplanted organ, the wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the organ pulls ahead at α ≥ 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3NjAiIGhlaWdodD0iMzAwIiBmb250LWZhbWlseT0iSGVsdmV0aWNhLCBBcmlhbCIgZm9udC1zaXplPSIxMSI+CjxyZWN0IHdpZHRoPSI3NjAiIGhlaWdodD0iMzAwIiBmaWxsPSJ3aGl0ZSIvPgo8dGV4dCB4PSIxOTUuMCIgeT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtd2VpZ2h0PSJib2xkIj5Dcm9zcyBmYW1pbHkgKGV4cCAyKSAoMyBzZWVkcyk8L3RleHQ+CjxsaW5lIHgxPSI1MCIgeDI9IjM0MCIgeTE9IjI1MC4wIiB5Mj0iMjUwLjAiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjQ0IiB5PSIyNTQuMCIgdGV4dC1hbmNob3I9ImVuZCI+MC4wPC90ZXh0Pgo8bGluZSB4MT0iNTAiIHgyPSIzNDAiIHkxPSIxODAuMCIgeTI9IjE4MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iMTg0LjAiIHRleHQtYW5jaG9yPSJlbmQiPjAuMjwvdGV4dD4KPGxpbmUgeDE9IjUwIiB4Mj0iMzQwIiB5MT0iMTA5Ljk5OTk5OTk5OTk5OTk5IiB5Mj0iMTA5Ljk5OTk5OTk5OTk5OTk5IiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iMTEzLjk5OTk5OTk5OTk5OTk5IiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjQ8L3RleHQ+CjxsaW5lIHgxPSI1MCIgeDI9IjM0MCIgeTE9IjQwLjAiIHkyPSI0MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0NCIgeT0iNDQuMCIgdGV4dC1hbmNob3I9ImVuZCI+MC42PC90ZXh0Pgo8dGV4dCB4PSI1MC4wIiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuMjU8L3RleHQ+Cjx0ZXh0IHg9IjEyMi41IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuNTwvdGV4dD4KPHRleHQgeD0iMTk1LjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MTwvdGV4dD4KPHRleHQgeD0iMjY3LjUiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MjwvdGV4dD4KPHRleHQgeD0iMzQwLjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9NDwvdGV4dD4KPHBvbHlsaW5lIHBvaW50cz0iNTAuMCwxNzUuNDAwNjQxMDI1NjQxMDIgMTIyLjUsMTc1Ljk2MTUzODQ2MTUzODQ1IDE5NS4wLDE3Ny4wODMzMzMzMzMzMzMzMSAyNjcuNSwxNjguMTA4OTc0MzU4OTc0MzYgMzQwLjAsMTU5LjY5NTUxMjgyMDUxMjgyIiBmaWxsPSJub25lIiBzdHJva2U9IiNkNGEwMTciIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI1MC4wIiBjeT0iMTc1LjQwMDY0MTAyNTY0MTAyIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MC4yNTogMC4yMTM8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxMjIuNSIgY3k9IjE3NS45NjE1Mzg0NjE1Mzg0NSIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTAuNTogMC4yMTI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxOTUuMCIgY3k9IjE3Ny4wODMzMzMzMzMzMzMzMSIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTE6IDAuMjA4PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNjguMTA4OTc0MzU4OTc0MzYiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT0yOiAwLjIzNDwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM0MC4wIiBjeT0iMTU5LjY5NTUxMjgyMDUxMjgyIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9NDogMC4yNTg8L3RpdGxlPjwvY2lyY2xlPgo8cG9seWxpbmUgcG9pbnRzPSI1MC4wLDE3Mi41OTYxNTM4NDYxNTM4NCAxMjIuNSwxNjguNjY5ODcxNzk0ODcxOCAxOTUuMCwxNjguMTA4OTc0MzU4OTc0MzYgMjY3LjUsMTc5Ljg4NzgyMDUxMjgyMDQ3IDM0MC4wLDE4Ni42MTg1ODk3NDM1ODk3MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzA1MDRkIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNTAuMCIgY3k9IjE3Mi41OTYxNTM4NDYxNTM4NCIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTAuMjU6IDAuMjIxPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTIyLjUiIGN5PSIxNjguNjY5ODcxNzk0ODcxOCIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTAuNTogMC4yMzI8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIxOTUuMCIgY3k9IjE2OC4xMDg5NzQzNTg5NzQzNiIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTE6IDAuMjM0PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNzkuODg3ODIwNTEyODIwNDciIHI9IjMiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbCBvcmdhbiDOsT0yOiAwLjIwMDwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjM0MC4wIiBjeT0iMTg2LjYxODU4OTc0MzU4OTcyIiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9NDogMC4xODE8L3RpdGxlPjwvY2lyY2xlPgo8cG9seWxpbmUgcG9pbnRzPSI1MC4wLDE3NC43Mjc1NjQxMDI1NjQxIDEyMi41LDE3Mi4zNzE3OTQ4NzE3OTQ4NiAxOTUuMCwxNjguMzMzMzMzMzMzMzMzMzQgMjY3LjUsMTYyLjgzNjUzODQ2MTUzODQ1IDM0MC4wLDE1OS44MDc2OTIzMDc2OTIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWI3ZmI1IiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNTAuMCIgY3k9IjE3NC43Mjc1NjQxMDI1NjQxIiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTAuMjU6IDAuMjE1PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMTIyLjUiIGN5PSIxNzIuMzcxNzk0ODcxNzk0ODYiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MC41OiAwLjIyMjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjE5NS4wIiBjeT0iMTY4LjMzMzMzMzMzMzMzMzM0IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTE6IDAuMjMzPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iMjY3LjUiIGN5PSIxNjIuODM2NTM4NDYxNTM4NDUiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MjogMC4yNDk8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSIzNDAuMCIgY3k9IjE1OS44MDc2OTIzMDc2OTIzMiIgcj0iMyIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbSDOsT00OiAwLjI1ODwvdGl0bGU+PC9jaXJjbGU+Cjx0ZXh0IHg9IjU1NS4wIiB5PSIyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPlNhbWUgZmFtaWx5IChleHAgMyArIEgxLCBzMC01KSAoNiBzZWVkcyk8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIyNTAuMCIgeTI9IjI1MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0MDQiIHk9IjI1NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjA8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIxODAuMCIgeTI9IjE4MC4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI0MDQiIHk9IjE4NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjI8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSIxMDkuOTk5OTk5OTk5OTk5OTkiIHkyPSIxMDkuOTk5OTk5OTk5OTk5OTkiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjQwNCIgeT0iMTEzLjk5OTk5OTk5OTk5OTk5IiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjQ8L3RleHQ+CjxsaW5lIHgxPSI0MTAiIHgyPSI3MDAiIHkxPSI0MC4wIiB5Mj0iNDAuMCIgc3Ryb2tlPSIjZTVlNWU1Ii8+PHRleHQgeD0iNDA0IiB5PSI0NC4wIiB0ZXh0LWFuY2hvcj0iZW5kIj4wLjY8L3RleHQ+Cjx0ZXh0IHg9IjQxMC4wIiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuMjU8L3RleHQ+Cjx0ZXh0IHg9IjQ4Mi41IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPs6xPTAuNTwvdGV4dD4KPHRleHQgeD0iNTU1LjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MTwvdGV4dD4KPHRleHQgeD0iNjI3LjUiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9MjwvdGV4dD4KPHRleHQgeD0iNzAwLjAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+zrE9NDwvdGV4dD4KPHBvbHlsaW5lIHBvaW50cz0iNDEwLjAsMTM3LjgyMDUxMjgyMDUxMjgyIDQ4Mi41LDEzNi40MTgyNjkyMzA3NjkyMyA1NTUuMCwxMjIuNjc2MjgyMDUxMjgyMDYgNjI3LjUsMTEzLjE0MTAyNTY0MTAyNTY2IDcwMC4wLDExOS4wMzA0NDg3MTc5NDg3NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRhMDE3IiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNDEwLjAiIGN5PSIxMzcuODIwNTEyODIwNTEyODIiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT0wLjI1OiAwLjMyMTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjQ4Mi41IiBjeT0iMTM2LjQxODI2OTIzMDc2OTIzIiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MC41OiAwLjMyNTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTIyLjY3NjI4MjA1MTI4MjA2IiByPSIzIiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXIgzrE9MTogMC4zNjQ8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI2MjcuNSIgY3k9IjExMy4xNDEwMjU2NDEwMjU2NiIgcj0iMyIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyIM6xPTI6IDAuMzkxPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNzAwLjAiIGN5PSIxMTkuMDMwNDQ4NzE3OTQ4NzQiIHI9IjMiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlciDOsT00OiAwLjM3NDwvdGl0bGU+PC9jaXJjbGU+Cjxwb2x5bGluZSBwb2ludHM9IjQxMC4wLDEzNy4yNTk2MTUzODQ2MTUzNiA0ODIuNSwxNDEuMTg1ODk3NDM1ODk3NDYgNTU1LjAsMTY0LjQ2MzE0MTAyNTY0MTAyIDYyNy41LDE2OC4xMDg5NzQzNTg5NzQzNiA3MDAuMCwxNTYuNjEwNTc2OTIzMDc2OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzA1MDRkIiBzdHJva2Utd2lkdGg9IjIiLz4KPGNpcmNsZSBjeD0iNDEwLjAiIGN5PSIxMzcuMjU5NjE1Mzg0NjE1MzYiIHI9IjMiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbCBvcmdhbiDOsT0wLjI1OiAwLjMyMjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjQ4Mi41IiBjeT0iMTQxLjE4NTg5NzQzNTg5NzQ2IiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9MC41OiAwLjMxMTwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTY0LjQ2MzE0MTAyNTY0MTAyIiByPSIzIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGwgb3JnYW4gzrE9MTogMC4yNDQ8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI2MjcuNSIgY3k9IjE2OC4xMDg5NzQzNTg5NzQzNiIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTI6IDAuMjM0PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNzAwLjAiIGN5PSIxNTYuNjEwNTc2OTIzMDc2OSIgcj0iMyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsIG9yZ2FuIM6xPTQ6IDAuMjY3PC90aXRsZT48L2NpcmNsZT4KPHBvbHlsaW5lIHBvaW50cz0iNDEwLjAsMTQ2Ljc5NDg3MTc5NDg3MTggNDgyLjUsMTQ3LjYzNjIxNzk0ODcxNzk2IDU1NS4wLDE0Ny42OTIzMDc2OTIzMDc2OCA2MjcuNSwxNDguNDc3NTY0MTAyNTY0MTIgNzAwLjAsMTQ2LjQ1ODMzMzMzMzMzMzMxIiBmaWxsPSJub25lIiBzdHJva2U9IiM1YjdmYjUiIHN0cm9rZS13aWR0aD0iMiIvPgo8Y2lyY2xlIGN4PSI0MTAuMCIgY3k9IjE0Ni43OTQ4NzE3OTQ4NzE4IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTAuMjU6IDAuMjk1PC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNDgyLjUiIGN5PSIxNDcuNjM2MjE3OTQ4NzE3OTYiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MC41OiAwLjI5MjwvdGl0bGU+PC9jaXJjbGU+CjxjaXJjbGUgY3g9IjU1NS4wIiBjeT0iMTQ3LjY5MjMwNzY5MjMwNzY4IiByPSIzIiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tIM6xPTE6IDAuMjkyPC90aXRsZT48L2NpcmNsZT4KPGNpcmNsZSBjeD0iNjI3LjUiIGN5PSIxNDguNDc3NTY0MTAyNTY0MTIiIHI9IjMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb20gzrE9MjogMC4yOTA8L3RpdGxlPjwvY2lyY2xlPgo8Y2lyY2xlIGN4PSI3MDAuMCIgY3k9IjE0Ni40NTgzMzMzMzMzMzMzMSIgcj0iMyIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbSDOsT00OiAwLjI5NjwvdGl0bGU+PC9jaXJjbGU+CjxyZWN0IHg9IjYwIiB5PSIyNzgiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2Q0YTAxNyIvPjx0ZXh0IHg9Ijc0IiB5PSIyODciPnRyYW5zZmVyPC90ZXh0Pgo8cmVjdCB4PSIyMTAiIHk9IjI3OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjYzA1MDRkIi8+PHRleHQgeD0iMjI0IiB5PSIyODciPndyb25nLXNraWxsIG9yZ2FuPC90ZXh0Pgo8cmVjdCB4PSIzNjAiIHk9IjI3OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjNWI3ZmI1Ii8+PHRleHQgeD0iMzc0IiB5PSIyODciPnJhbmRvbSBvcmdhbnMgKG1lYW4gb2YgNSk8L3RleHQ+Cjwvc3ZnPg==" alt="Figure 2. Accuracy as a function of the strength α of a mid-layer organ, for the transplanted organ, the wrong-rule organ and random organs. Left: across families (experiment 2). Right: within one family (experiment 3 and H1, seeds 0–5). No strength separates the transplanted organ from the controls across families; within one family the organ pulls ahead at α ≥ 1, but see Sections 5.7 and 5.10 for why this mid-layer effect is not reliable." />
+The same organ type grown in the receiver from 64 of its own labels
+reached 0.986 (<code>results/exp2/exp2_table.md</code>). Both models can
+host the organ; the translation between them is what fails.</p>
 <h2 id="which-side-of-the-organ-breaks-diagnostic-3-seeds">5.5 Which
 side of the organ breaks? (diagnostic, 3 seeds)</h2>
 <p>We tested the two halves of the organ separately by adding its output
@@ -442,7 +323,8 @@ and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107,
 +0.224]), i.e. each organ carries some of <em>its own</em> rule into the
 receiver. With three seeds the smallest attainable seed-level p is
 0.125, so we pre-registered a new test on six fresh seeds (H5, Section
-5.10) before running it.</p>
+5.10) before running it. That test failed (Section 5.10): the mid-layer
+effect does not hold up across seeds.</p>
 <p><em>Label-free dose (H2).</em> Setting each moved organ’s strength so
 that its relative output size in the receiver matches the donor’s
 (computed on unlabelled pool prompts) gave α* = 3.2–4.1 for the true
@@ -452,8 +334,7 @@ organ, 2.8–3.5 for the wrong-rule organ, 1.35–1.58 for random organs and
 (untouched); all four CIs were above zero (H2 <strong>passed</strong>, p
 = 0.012). H2 uses the same mid-layer organs as H1, so the same caveat
 about the rule-independent push applies.</p>
-<h2
-id="transplanting-at-the-output-interface-h3-same-family-seeds-35">5.8
+<h2 id="transplanting-at-the-output-interface-h3-same-family-seeds-35">5.8
 Transplanting at the output interface (H3, same family, seeds 3–5)</h2>
 <p>Motivated by the diagnostic, H3 places the organ after the
 <strong>last</strong> decoder layer of both models, where its output
@@ -543,8 +424,7 @@ write map works (0.987); a task-anchored read map adds a few points over
 a plain one (0.989 vs 0.921). Within one family the decisive factor is
 therefore <em>where</em> the organ is transplanted, not the vocabulary
 write map.</p>
-<h2
-id="across-families-at-the-output-interface-h4-qwen2.5-0.5b-smollm2-360m-seeds-35">5.9
+<h2 id="across-families-at-the-output-interface-h4-qwen2.5-0.5b-smollm2-360m-seeds-35">5.9
 Across families at the output interface (H4, Qwen2.5-0.5B →
 SmolLM2-360M, seeds 3–5)</h2>
 <p>The same method across families, with the shared vocabulary defined
@@ -704,13 +584,153 @@ splits) after seeing H1–H4, with seed-level exact sign-flip tests
 </tr>
 </tbody>
 </table>
+<figure>
+<img role="img" aria-label="Figure 1. Receiver accuracy on the 208 held-out test words (mean over seeds) for every transfer setting. Mid-layer organs (left three groups) do not reliably beat the controls; organs placed after the last decoder layer (right four groups) reach the level of an organ grown in the receiver from its own labels, within and across model families. Bars: untouched receiver, transplanted organ, transplanted wrong-rule organ, random organs (mean of 5), donor matrix without translation, organ grown in the receiver from 64 labels (not run in the six-seed confirmations). Dashed line: chance." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzgwIiBoZWlnaHQ9IjM4MCIgZm9udC1mYW1pbHk9IkhlbHZldGljYSwgQXJpYWwiIGZvbnQtc2l6ZT0iMTEiPgo8cmVjdCB3aWR0aD0iMTM4MCIgaGVpZ2h0PSIzODAiIGZpbGw9IndoaXRlIi8+CjxsaW5lIHgxPSI2MCIgeDI9IjEzNzAiIHkxPSIzMTAiIHkyPSIzMTAiIHN0cm9rZT0iI2U1ZTVlNSIvPjx0ZXh0IHg9IjU0IiB5PSIzMTQiIHRleHQtYW5jaG9yPSJlbmQiPjAuMDA8L3RleHQ+CjxsaW5lIHgxPSI2MCIgeDI9IjEzNzAiIHkxPSIyNDIuNSIgeTI9IjI0Mi41IiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI1NCIgeT0iMjQ2LjUiIHRleHQtYW5jaG9yPSJlbmQiPjAuMjU8L3RleHQ+CjxsaW5lIHgxPSI2MCIgeDI9IjEzNzAiIHkxPSIxNzUuMCIgeTI9IjE3NS4wIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI1NCIgeT0iMTc5LjAiIHRleHQtYW5jaG9yPSJlbmQiPjAuNTA8L3RleHQ+CjxsaW5lIHgxPSI2MCIgeDI9IjEzNzAiIHkxPSIxMDcuNSIgeTI9IjEwNy41IiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI1NCIgeT0iMTExLjUiIHRleHQtYW5jaG9yPSJlbmQiPjAuNzU8L3RleHQ+CjxsaW5lIHgxPSI2MCIgeDI9IjEzNzAiIHkxPSI0MCIgeTI9IjQwIiBzdHJva2U9IiNlNWU1ZTUiLz48dGV4dCB4PSI1NCIgeT0iNDQiIHRleHQtYW5jaG9yPSJlbmQiPjEuMDA8L3RleHQ+CjxsaW5lIHgxPSI2MCIgeDI9IjEzNzAiIHkxPSIyNDIuNSIgeTI9IjI0Mi41IiBzdHJva2U9IiM1NTUiIHN0cm9rZS1kYXNoYXJyYXk9IjQgMyIvPjx0ZXh0IHg9IjEzNjgiIHk9IjIzOC41IiB0ZXh0LWFuY2hvcj0iZW5kIiBmaWxsPSIjNTU1Ij5jaGFuY2U8L3RleHQ+Cjx0ZXh0IHg9IjE2IiB5PSIxNzUuMCIgdHJhbnNmb3JtPSJyb3RhdGUoLTkwIDE2IDE3NS4wKSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+dGVzdCBhY2N1cmFjeSAoMjA4IHdvcmRzKTwvdGV4dD4KPHJlY3QgeD0iOTAiIHk9IjI1My4zMTczMDc2OTIzMDc2OCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjU2LjY4MjY5MjMwNzY5MjMyIiBmaWxsPSIjOWFhNWIxIj48dGl0bGU+dW50b3VjaGVkOiAwLjIxMDwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSIxMTAiIHk9IjI1My43NSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjU2LjI1IiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXI6IDAuMjA4PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjEzMCIgeT0iMjQ2LjgyNjkyMzA3NjkyMzEiIHdpZHRoPSIxOCIgaGVpZ2h0PSI2My4xNzMwNzY5MjMwNzY5MDYiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbDogMC4yMzQ8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTUwIiB5PSIyNDcuMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjYzLjAiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb206IDAuMjMzPC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjE3MCIgeT0iMjQ4LjEyNSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjYxLjg3NSIgZmlsbD0iIzdmN2Y3ZiI+PHRpdGxlPmNvcHk6IDAuMjI5PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjE5MCIgeT0iNDMuODk0MjMwNzY5MjMwNzkiIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNjYuMTA1NzY5MjMwNzY5MiIgZmlsbD0iIzJlOWU2ZSI+PHRpdGxlPmdyb3duOiAwLjk4NjwvdGl0bGU+PC9yZWN0Pgo8dGV4dCB4PSIxNTAiIHk9IjMyOCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q3Jvc3MgZmFtaWx5LCBtaWQgbGF5ZXI8L3RleHQ+Cjx0ZXh0IHg9IjE1MCIgeT0iMzQxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4oZXhwIDIsIHMwLTIpPC90ZXh0Pgo8cmVjdCB4PSIyNzAiIHk9IjI1My4zMTczMDc2OTIzMDc2OCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjU2LjY4MjY5MjMwNzY5MjMyIiBmaWxsPSIjOWFhNWIxIj48dGl0bGU+dW50b3VjaGVkOiAwLjIxMDwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSIyOTAiIHk9IjI0Mi41IiB3aWR0aD0iMTgiIGhlaWdodD0iNjcuNSIgZmlsbD0iI2Q0YTAxNyI+PHRpdGxlPnRyYW5zZmVyOiAwLjI1MDwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSIzMTAiIHk9IjI3NC45NTE5MjMwNzY5MjMxIiB3aWR0aD0iMTgiIGhlaWdodD0iMzUuMDQ4MDc2OTIzMDc2OTA2IiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGw6IDAuMTMwPC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjMzMCIgeT0iMjUxLjkzMjY5MjMwNzY5MjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSI1OC4wNjczMDc2OTIzMDc3MSIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbTogMC4yMTU8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMzUwIiB5PSIyNTcuNjQ0MjMwNzY5MjMwOCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjUyLjM1NTc2OTIzMDc2OTIyNiIgZmlsbD0iIzdmN2Y3ZiI+PHRpdGxlPmNvcHk6IDAuMTk0PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjM3MCIgeT0iNDMuMDI4ODQ2MTUzODQ2MTc1IiB3aWR0aD0iMTgiIGhlaWdodD0iMjY2Ljk3MTE1Mzg0NjE1MzgiIGZpbGw9IiMyZTllNmUiPjx0aXRsZT5ncm93bjogMC45ODk8L3RpdGxlPjwvcmVjdD4KPHRleHQgeD0iMzMwIiB5PSIzMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNhbWUgZmFtaWx5LCBtaWQgbGF5ZXI8L3RleHQ+Cjx0ZXh0IHg9IjMzMCIgeT0iMzQxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4oZXhwIDMsIHMwLTIpPC90ZXh0Pgo8cmVjdCB4PSI0NTAiIHk9IjIwOC4zMTczMDc2OTIzMDc3IiB3aWR0aD0iMTgiIGhlaWdodD0iMTAxLjY4MjY5MjMwNzY5MjI5IiBmaWxsPSIjOWFhNWIxIj48dGl0bGU+dW50b3VjaGVkOiAwLjM3NzwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSI0NzAiIHk9IjE4MS4wNTc2OTIzMDc2OTIzIiB3aWR0aD0iMTgiIGhlaWdodD0iMTI4Ljk0MjMwNzY5MjMwNzciIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlcjogMC40Nzg8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iNDkwIiB5PSIyMTMuMDc2OTIzMDc2OTIzMDciIHdpZHRoPSIxOCIgaGVpZ2h0PSI5Ni45MjMwNzY5MjMwNzY5MyIgZmlsbD0iI2MwNTA0ZCI+PHRpdGxlPndyb25nLXNraWxsOiAwLjM1OTwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSI1MTAiIHk9IjIxMC4yMjExNTM4NDYxNTM4NCIgd2lkdGg9IjE4IiBoZWlnaHQ9Ijk5Ljc3ODg0NjE1Mzg0NjE2IiBmaWxsPSIjNWI3ZmI1Ij48dGl0bGU+cmFuZG9tOiAwLjM3MDwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSI1MzAiIHk9IjIwMi42OTIzMDc2OTIzMDc2NSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEwNy4zMDc2OTIzMDc2OTIzNSIgZmlsbD0iIzdmN2Y3ZiI+PHRpdGxlPmNvcHk6IDAuMzk3PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjU1MCIgeT0iNDAuODY1Mzg0NjE1Mzg0NjEiIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNjkuMTM0NjE1Mzg0NjE1MzYiIGZpbGw9IiMyZTllNmUiPjx0aXRsZT5ncm93bjogMC45OTc8L3RpdGxlPjwvcmVjdD4KPHRleHQgeD0iNTEwIiB5PSIzMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNhbWUgZmFtaWx5LCBtaWQgbGF5ZXI8L3RleHQ+Cjx0ZXh0IHg9IjUxMCIgeT0iMzQxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4oSDEsIHMzLTUpPC90ZXh0Pgo8cmVjdCB4PSI2MzAiIHk9IjIwOC4zMTczMDc2OTIzMDc3IiB3aWR0aD0iMTgiIGhlaWdodD0iMTAxLjY4MjY5MjMwNzY5MjI5IiBmaWxsPSIjOWFhNWIxIj48dGl0bGU+dW50b3VjaGVkOiAwLjM3NzwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSI2NTAiIHk9IjQzLjAyODg0NjE1Mzg0NjExIiB3aWR0aD0iMTgiIGhlaWdodD0iMjY2Ljk3MTE1Mzg0NjE1Mzg3IiBmaWxsPSIjZDRhMDE3Ij48dGl0bGU+dHJhbnNmZXI6IDAuOTg5PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjY3MCIgeT0iMzA2Ljk3MTE1Mzg0NjE1Mzg3IiB3aWR0aD0iMTgiIGhlaWdodD0iMy4wMjg4NDYxNTM4NDYxMzIiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbDogMC4wMTE8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iNjkwIiB5PSIyMDkuNTI4ODQ2MTUzODQ2MTYiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxMDAuNDcxMTUzODQ2MTUzODQiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb206IDAuMzcyPC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjcxMCIgeT0iMjEyLjIxMTUzODQ2MTUzODQ1IiB3aWR0aD0iMTgiIGhlaWdodD0iOTcuNzg4NDYxNTM4NDYxNTUiIGZpbGw9IiM3ZjdmN2YiPjx0aXRsZT5jb3B5OiAwLjM2MjwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSI3MzAiIHk9IjQxLjI5ODA3NjkyMzA3Njg5IiB3aWR0aD0iMTgiIGhlaWdodD0iMjY4LjcwMTkyMzA3NjkyMzEiIGZpbGw9IiMyZTllNmUiPjx0aXRsZT5ncm93bjogMC45OTU8L3RpdGxlPjwvcmVjdD4KPHRleHQgeD0iNjkwIiB5PSIzMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNhbWUgZmFtaWx5LCBsYXN0IGxheWVyPC90ZXh0Pgo8dGV4dCB4PSI2OTAiIHk9IjM0MSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KEgzLCBzMy01KTwvdGV4dD4KPHJlY3QgeD0iODEwIiB5PSIyMDguMzE3MzA3NjkyMzA3NyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEwMS42ODI2OTIzMDc2OTIyOSIgZmlsbD0iIzlhYTViMSI+PHRpdGxlPnVudG91Y2hlZDogMC4zNzc8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iODMwIiB5PSI1MS4yNDk5OTk5OTk5OTk5ODYiIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNTguNzUiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlcjogMC45NTg8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iODUwIiB5PSIyOTguMzE3MzA3NjkyMzA3NyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjExLjY4MjY5MjMwNzY5MjMyIiBmaWxsPSIjYzA1MDRkIj48dGl0bGU+d3Jvbmctc2tpbGw6IDAuMDQzPC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9Ijg3MCIgeT0iMjE5LjIyMTE1Mzg0NjE1Mzg3IiB3aWR0aD0iMTgiIGhlaWdodD0iOTAuNzc4ODQ2MTUzODQ2MTMiIGZpbGw9IiM1YjdmYjUiPjx0aXRsZT5yYW5kb206IDAuMzM2PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9Ijg5MCIgeT0iMjEzLjA3NjkyMzA3NjkyMzA3IiB3aWR0aD0iMTgiIGhlaWdodD0iOTYuOTIzMDc2OTIzMDc2OTMiIGZpbGw9IiM3ZjdmN2YiPjx0aXRsZT5jb3B5OiAwLjM1OTwvdGl0bGU+PC9yZWN0Pgo8cmVjdCB4PSI5MTAiIHk9IjQxLjI5ODA3NjkyMzA3Njg5IiB3aWR0aD0iMTgiIGhlaWdodD0iMjY4LjcwMTkyMzA3NjkyMzEiIGZpbGw9IiMyZTllNmUiPjx0aXRsZT5ncm93bjogMC45OTU8L3RpdGxlPjwvcmVjdD4KPHRleHQgeD0iODcwIiB5PSIzMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNyb3NzIGZhbWlseSwgbGFzdCBsYXllcjwvdGV4dD4KPHRleHQgeD0iODcwIiB5PSIzNDEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihINCwgczMtNSk8L3RleHQ+CjxyZWN0IHg9Ijk5MCIgeT0iMjUxLjU4NjUzODQ2MTUzODQ1IiB3aWR0aD0iMTgiIGhlaWdodD0iNTguNDEzNDYxNTM4NDYxNTUiIGZpbGw9IiM5YWE1YjEiPjx0aXRsZT51bnRvdWNoZWQ6IDAuMjE2PC90aXRsZT48L3JlY3Q+CjxyZWN0IHg9IjEwMTAiIHk9IjQ0LjU0MzI2OTIzMDc2OTIxIiB3aWR0aD0iMTgiIGhlaWdodD0iMjY1LjQ1NjczMDc2OTIzMDgiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlcjogMC45ODM8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTAzMCIgeT0iMzA4LjkxODI2OTIzMDc2OTIiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxLjA4MTczMDc2OTIzMDc3MzYiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbDogMC4wMDQ8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTA1MCIgeT0iMjUxLjc1OTYxNTM4NDYxNTQiIHdpZHRoPSIxOCIgaGVpZ2h0PSI1OC4yNDAzODQ2MTUzODQ2MSIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbTogMC4yMTY8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTA3MCIgeT0iMjU4LjUwOTYxNTM4NDYxNTM2IiB3aWR0aD0iMTgiIGhlaWdodD0iNTEuNDkwMzg0NjE1Mzg0NjQiIGZpbGw9IiM3ZjdmN2YiPjx0aXRsZT5jb3B5OiAwLjE5MTwvdGl0bGU+PC9yZWN0Pgo8dGV4dCB4PSIxMDUwIiB5PSIzMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNhbWUgZmFtaWx5LCBsYXN0IGxheWVyPC90ZXh0Pgo8dGV4dCB4PSIxMDUwIiB5PSIzNDEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihINiwgczYtMTEpPC90ZXh0Pgo8cmVjdCB4PSIxMTcwIiB5PSIyNTEuNTg2NTM4NDYxNTM4NDUiIHdpZHRoPSIxOCIgaGVpZ2h0PSI1OC40MTM0NjE1Mzg0NjE1NSIgZmlsbD0iIzlhYTViMSI+PHRpdGxlPnVudG91Y2hlZDogMC4yMTY8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTE5MCIgeT0iNTcuOTU2NzMwNzY5MjMwNzMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIyNTIuMDQzMjY5MjMwNzY5MjgiIGZpbGw9IiNkNGEwMTciPjx0aXRsZT50cmFuc2ZlcjogMC45MzM8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTIxMCIgeT0iMzA4LjI2OTIzMDc2OTIzMDgiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxLjczMDc2OTIzMDc2OTIyNjQiIGZpbGw9IiNjMDUwNGQiPjx0aXRsZT53cm9uZy1za2lsbDogMC4wMDY8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTIzMCIgeT0iMjU2LjQzMjY5MjMwNzY5MjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSI1My41NjczMDc2OTIzMDc2OCIgZmlsbD0iIzViN2ZiNSI+PHRpdGxlPnJhbmRvbTogMC4xOTg8L3RpdGxlPjwvcmVjdD4KPHJlY3QgeD0iMTI1MCIgeT0iMjQ1LjA5NjE1Mzg0NjE1Mzg0IiB3aWR0aD0iMTgiIGhlaWdodD0iNjQuOTAzODQ2MTUzODQ2MTYiIGZpbGw9IiM3ZjdmN2YiPjx0aXRsZT5jb3B5OiAwLjI0MDwvdGl0bGU+PC9yZWN0Pgo8dGV4dCB4PSIxMjMwIiB5PSIzMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNyb3NzIGZhbWlseSwgbGFzdCBsYXllcjwvdGV4dD4KPHRleHQgeD0iMTIzMCIgeT0iMzQxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4oSDcsIHM2LTExKTwvdGV4dD4KPHJlY3QgeD0iNzAiIHk9IjEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiM5YWE1YjEiLz48dGV4dCB4PSI4NCIgeT0iMTkiPnVudG91Y2hlZDwvdGV4dD4KPHJlY3QgeD0iMTkwIiB5PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjZDRhMDE3Ii8+PHRleHQgeD0iMjA0IiB5PSIxOSI+dHJhbnNmZXI8L3RleHQ+CjxyZWN0IHg9IjMxMCIgeT0iMTAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI2MwNTA0ZCIvPjx0ZXh0IHg9IjMyNCIgeT0iMTkiPndyb25nLXNraWxsPC90ZXh0Pgo8cmVjdCB4PSI0MzAiIHk9IjEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiM1YjdmYjUiLz48dGV4dCB4PSI0NDQiIHk9IjE5Ij5yYW5kb20gKDUpPC90ZXh0Pgo8cmVjdCB4PSI1NTAiIHk9IjEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiM3ZjdmN2YiLz48dGV4dCB4PSI1NjQiIHk9IjE5Ij5ubyB0cmFuc2xhdGlvbjwvdGV4dD4KPHJlY3QgeD0iNjcwIiB5PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMmU5ZTZlIi8+PHRleHQgeD0iNjg0IiB5PSIxOSI+cmVjZWl2ZXIgZ3Jvd3Mgb3duICg2NCBsYWJlbHMpPC90ZXh0Pgo8L3N2Zz4=" alt="Figure 1. Receiver accuracy on the 208 held-out test words (mean over seeds) for every transfer setting. Mid-layer organs (left three groups) do not reliably beat the controls; organs placed after the last decoder layer (right four groups) reach the level of an organ grown in the receiver from its own labels, within and across model families. Bars: untouched receiver, transplanted organ, transplanted wrong-rule organ, random organs (mean of 5), donor matrix without translation, organ grown in the receiver from 64 labels (not run in the six-seed confirmations). Dashed line: chance." />
+<figcaption aria-hidden="true"><strong>Figure 1.</strong> Receiver
+accuracy on the 208 held-out test words (mean over seeds) for every
+transfer setting. Mid-layer organs (left three groups) do not reliably
+beat the controls; organs placed after the last decoder layer (right
+four groups) reach the level of an organ grown in the receiver from its
+own labels, within and across model families. Bars: untouched receiver,
+transplanted organ, transplanted wrong-rule organ, random organs (mean
+of 5), donor matrix without translation, organ grown in the receiver
+from 64 labels (not run in the six-seed confirmations). Dashed line:
+chance.</figcaption>
+</figure>
 <p>Both pass every component of their rule (all four word-level CIs
 above +0.69; both sign-flip p = 0.0156) and are confirmed under Holm
 (thresholds 0.0167 and 0.025). The difference-in-differences is close to
 its maximum of 2 (+1.94 and +1.84): the moved true-rule organ answers by
 the true rule and the moved wrong-rule organ by the wrong rule.</p>
-<p>H5_PLACEHOLDER</p>
-<p>MORE_RESULTS_PLACEHOLDER</p>
+<p><strong>H5, the mid-layer organ on the same six seeds, was not
+met.</strong> Its pre-registered test (the difference-in-differences
+between true- and wrong-rule organs, seed-level) gave +0.143 on average,
+word-bootstrap CI [+0.095, +0.191], but was positive in only 4 of 6
+seeds (sign-flip p = 0.125); transfer beat random organs in 4 of 6 seeds
+(0.245 vs 0.222). The mid-layer replication of H1 therefore did not
+generalise to new seeds.</p>
+<p>Pooling all same-protocol seeds (exploratory,
+<code>explore_midlayer.py</code>) makes the contrast between the two
+placements explicit:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>placement (seeds pooled)</th>
+<th>transfer − random, mean (sd over seeds)</th>
+<th>seeds positive</th>
+<th>exact sign-flip p</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mid layer, same family (12 seeds: 0–11)</td>
+<td>+0.047 (0.110)</td>
+<td>9/12</td>
+<td>0.082</td>
+</tr>
+<tr>
+<td>last layer, same family (9 seeds: 3–11)</td>
+<td>+0.717 (0.101)</td>
+<td>9/9</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>last layer, cross family (9 seeds: 3–11)</td>
+<td>+0.697 (0.102)</td>
+<td>9/9</td>
+<td>0.002</td>
+</tr>
+</tbody>
+</table>
+<h2 id="a-second-spelling-based-skill-h8-untestable-as-pre-registered-plus-exploration">5.11
+A second, spelling-based skill (H8; untestable as pre-registered, plus
+exploration)</h2>
+<p>To test generality we pre-registered a second skill whose answer
+depends on a word’s <em>spelling</em>: “Glim” classes are the range of a
+word’s first letter (A–C, D–K, L–P, Q–Z), mapped to letters by each
+seed’s rule (192 test words), moved across families with the H4 method.
+The donor precondition failed: a rank-8 organ after Qwen’s last layer
+reached only 0.500 / 0.531 (layers 23 / 22, seed 3) against the 0.60
+threshold, so <strong>H8 is untestable</strong> as pre-registered.</p>
+<p><em>Exploration (not pre-registered;
+<code>results/vocab_qwen_glim_explore/table.md</code>).</em> With the
+precondition disabled, the partially trained donor organs (0.500 / 0.505
+/ 0.526 in the donor) were moved anyway. The receiver rose from 0.233 to
+0.307, while the wrong-rule organ (0.222), random organs (0.241) and the
+untranslated matrix (0.245) did not; all four differences had 95% CIs
+above zero (+0.063 to +0.085). The transplant therefore carried roughly
+30% of the donor’s own gain over chance (+0.07 of +0.26). We read this
+as a hint that output-interface transplants are not specific to the
+category rule, with the caveat that the donor itself could not represent
+the spelling rule well at that layer.</p>
+<h2 id="is-the-transplant-cheaper-than-teaching-the-receiver-e5-descriptive-seeds-35">5.12
+Is the transplant cheaper than teaching the receiver? (E5, descriptive,
+seeds 3–5)</h2>
+<p>We grew the same organ directly in the receiver from N of its own
+labels (<code>results/label_curve.md</code>):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>organ position</th>
+<th>untouched</th>
+<th>transplant (no receiver labels)</th>
+<th>N = 4</th>
+<th>8</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+<th>labels the transplant is worth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mid layer (receiver layer 19; H1)</td>
+<td>0.377</td>
+<td>0.478</td>
+<td>0.484</td>
+<td>0.676</td>
+<td>0.939</td>
+<td>0.986</td>
+<td>0.997</td>
+<td>≈ 4</td>
+</tr>
+<tr>
+<td>last layer (receiver layer 31; H3)</td>
+<td>0.377</td>
+<td>0.989</td>
+<td>0.647</td>
+<td>0.830</td>
+<td>0.966</td>
+<td>0.994</td>
+<td>0.995</td>
+<td>16–32</td>
+</tr>
+</tbody>
+</table>
+<p>The output-interface transplant gives the receiver what it would
+otherwise need 16–32 of its own labelled examples for, with no gradient
+step on the receiver. The donor, however, needed 64 labelled examples to
+grow the organ. In labels alone the transplant is therefore cheaper only
+when the donor already holds the organ, or when one organ is reused by
+several receivers; for a single receiver and a skill this easy, teaching
+the receiver directly is as cheap.</p>
 <h1 id="discussion">6 Discussion</h1>
 <p><strong>Where the organ sits decides whether it can be
 moved.</strong> The same organ design, trained the same way, failed to
@@ -746,8 +766,15 @@ towards one letter after transport, while random organs did not. A
 wrong-rule organ moved the same way, and the difference-in-differences
 between the two, is the control that separates rule content from such a
 shared push; we recommend it for transfer studies generally.</p>
-<p><strong>Is it cheaper than teaching the receiver?</strong>
-COST_DISCUSSION_PLACEHOLDER</p>
+<p><strong>Is it cheaper than teaching the receiver?</strong> Not for
+one receiver and an easy skill. The receiver reaches 0.966 from 16 and
+0.994 from 32 of its own labels, the donor needed 64 to grow the organ,
+and Section 5.2 shows that simply sending the donor’s answers also
+works. The transplant’s advantage is different: it needs no labels, no
+gradient steps and no task-specific training run on the receiver, so an
+organ that already exists can be installed into several receivers,
+including receivers from another model family, at the cost of a linear
+map fitted on unlabelled text.</p>
 <p><strong>Relation to the original goal.</strong> The motivating
 question was whether a domain such as security could be cut out of a
 large multi-domain model and pasted into a smaller one. Our results
@@ -759,25 +786,31 @@ can be moved this way, and the literature suggests that subject
 knowledge is not stored in separable units.</p>
 <h1 id="limitations">7 Limitations</h1>
 <ul>
-<li><strong>One synthetic skill.</strong> The Zorb rule is a
-category-to-letter lookup with single-token answers. It was chosen
-because it is provably absent in both models, not because it resembles
-domain knowledge such as security.</li>
-<li><strong>Small models.</strong> 0.36–1.7B parameters, run on one
-laptop (CPU and Apple MPS). Larger models may carry more linearly shared
-structure, or less.</li>
-<li><strong>Three seeds per confirmatory test.</strong> Bootstrap
-intervals resample test words; variation between training runs is
-captured only through the seeds.</li>
-<li><strong>Closed-form maps only.</strong> We did not train a
-translator per model pair (e.g. MATCHA or adapter-based interfaces),
-which recent work suggests would translate better; such a translator
-would also cost data and compute that our cost comparison would have to
-count.</li>
-<li><strong>Numerical settings.</strong> The 1.7B donor was run in
-bfloat16 on MPS, and some receivers on MPS, after a stability gate
-(identical answers on all 208 test prompts versus the CPU
-reference).</li>
+<li><strong>One working skill type.</strong> The positive results
+concern a category-to-letter rule with single-token answers. A second,
+spelling-based skill could not be held by the donor at the output
+interface (H8 untestable); the exploratory transfer of its partial organ
+is suggestive only. Skills that need multi-step computation, multi-token
+answers or knowledge the receiver lacks are untested.</li>
+<li><strong>The receiver must already compute the feature.</strong> The
+output-interface organ maps features the receiver already represents
+(word category) onto answer tokens. It cannot supply a missing
+representation, so it is not evidence that <em>knowledge</em> can be
+transplanted.</li>
+<li><strong>Small models, one receiver.</strong> 0.36–1.7B parameters, a
+single receiver (SmolLM2-360M) and two donors, on one laptop.</li>
+<li><strong>Unlabelled in-domain data for the read map.</strong> The
+best read map uses 224 unlabelled prompts built from words of the task’s
+categories. A map fitted on ordinary text alone transfers less (0.764 vs
+0.958 across families).</li>
+<li><strong>Seeds.</strong> Pre-registered tests used 3 (H1–H4) or 6
+(H5–H7) seeds. The last-layer result is consistent across all 18 of its
+seeds; the mid-layer results vary strongly between seeds.</li>
+<li><strong>Closed-form maps only.</strong> Trained translators
+(e.g. MATCHA or adapter interfaces) were not compared.</li>
+<li><strong>Numerical settings.</strong> bfloat16 donors and MPS
+receivers, after stability gates; deviations are logged in
+PREREG.md.</li>
 </ul>
 <h1 id="reproducibility">8 Reproducibility</h1>
 <p>All scripts, logs, pre-registration and result tables are in the

@@ -1,0 +1,10 @@
+body { max-width: 780px; margin: 2em auto; font-family: "Times New Roman", Georgia, serif; font-size: 11pt; line-height: 1.45; color: #111; padding: 0 1em; }
+h1 { font-size: 15pt; margin-top: 1.6em; } h2 { font-size: 12.5pt; margin-top: 1.3em; }
+header h1.title { font-size: 19pt; text-align: center; } .author, .date { text-align: center; }
+table { border-collapse: collapse; margin: 0.8em 0; font-size: 9pt; width: 100%; }
+th, td { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
+figure { margin: 1em 0; text-align: center; } figure img { max-width: 100%; }
+figcaption { font-size: 9pt; text-align: left; color: #333; margin-top: 0.4em; }
+code { font-size: 9pt; } p { text-align: justify; }
+@media print { body { margin: 0 auto; } h1, h2 { page-break-after: avoid; } table, figure { page-break-inside: avoid; } }
