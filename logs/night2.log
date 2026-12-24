@@ -564,3 +564,195 @@ H1 layer (layer 19) seed 3 N=4: test 0.260
 [    99s]    grow step 50: loss 0.002
 [   115s]    grow step 100: loss 0.000
 [   130s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 3 N=8: test 0.663
+[   148s]    grow step 0: loss 1.778
+[   163s]    grow step 50: loss 0.144
+[   178s]    grow step 100: loss 0.001
+[   193s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 3 N=16: test 0.913
+[   211s]    grow step 0: loss 1.734
+[   226s]    grow step 50: loss 0.140
+[   241s]    grow step 100: loss 0.001
+[   256s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 3 N=32: test 0.976
+[   274s]    grow step 0: loss 1.488
+[   288s]    grow step 50: loss 0.000
+[   303s]    grow step 100: loss 0.000
+[   318s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 4 N=4: test 0.510
+[   335s]    grow step 0: loss 1.670
+[   350s]    grow step 50: loss 0.000
+[   365s]    grow step 100: loss 0.000
+[   380s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 4 N=8: test 0.707
+[   397s]    grow step 0: loss 1.697
+[   412s]    grow step 50: loss 0.005
+[   426s]    grow step 100: loss 0.000
+[   441s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 4 N=16: test 0.986
+[   459s]    grow step 0: loss 1.688
+[   473s]    grow step 50: loss 0.003
+[   488s]    grow step 100: loss 0.000
+[   503s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 4 N=32: test 0.986
+[   520s]    grow step 0: loss 1.643
+[   535s]    grow step 50: loss 0.000
+[   550s]    grow step 100: loss 0.000
+[   564s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 5 N=4: test 0.683
+[   582s]    grow step 0: loss 1.654
+[   596s]    grow step 50: loss 0.000
+[   611s]    grow step 100: loss 0.000
+[   626s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 5 N=8: test 0.659
+[   643s]    grow step 0: loss 1.560
+[   658s]    grow step 50: loss 0.002
+[   672s]    grow step 100: loss 0.000
+[   687s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 5 N=16: test 0.918
+[   705s]    grow step 0: loss 1.651
+[   720s]    grow step 50: loss 0.037
+[   736s]    grow step 100: loss 0.003
+[   751s]    grow step 150: loss 0.000
+H1 layer (layer 19) seed 5 N=32: test 0.995
+[   788s]    grow step 0: loss 1.631
+[   799s]    grow step 50: loss 0.005
+[   809s]    grow step 100: loss 0.001
+[   820s]    grow step 150: loss 0.001
+H3 layer (layer 31) seed 3 N=4: test 0.452
+[   833s]    grow step 0: loss 1.742
+[   844s]    grow step 50: loss 0.028
+[   855s]    grow step 100: loss 0.003
+[   865s]    grow step 150: loss 0.003
+H3 layer (layer 31) seed 3 N=8: test 0.716
+[   878s]    grow step 0: loss 1.778
+[   889s]    grow step 50: loss 0.333
+[   900s]    grow step 100: loss 0.006
+[   911s]    grow step 150: loss 0.004
+H3 layer (layer 31) seed 3 N=16: test 0.981
+[   925s]    grow step 0: loss 1.734
+[   936s]    grow step 50: loss 0.202
+[   946s]    grow step 100: loss 0.008
+[   957s]    grow step 150: loss 0.004
+H3 layer (layer 31) seed 3 N=32: test 0.995
+[   972s]    grow step 0: loss 1.488
+[   982s]    grow step 50: loss 0.004
+[   993s]    grow step 100: loss 0.001
+[  1004s]    grow step 150: loss 0.001
+H3 layer (layer 31) seed 4 N=4: test 0.750
+[  1017s]    grow step 0: loss 1.670
+[  1027s]    grow step 50: loss 0.048
+[  1038s]    grow step 100: loss 0.002
+[  1048s]    grow step 150: loss 0.002
+H3 layer (layer 31) seed 4 N=8: test 0.909
+[  1061s]    grow step 0: loss 1.697
+[  1072s]    grow step 50: loss 0.161
+[  1083s]    grow step 100: loss 0.007
+[  1093s]    grow step 150: loss 0.004
+H3 layer (layer 31) seed 4 N=16: test 0.986
+[  1107s]    grow step 0: loss 1.688
+[  1118s]    grow step 50: loss 0.113
+[  1128s]    grow step 100: loss 0.006
+[  1139s]    grow step 150: loss 0.005
+H3 layer (layer 31) seed 4 N=32: test 1.000
+[  1153s]    grow step 0: loss 1.643
+[  1163s]    grow step 50: loss 0.008
+[  1174s]    grow step 100: loss 0.002
+[  1185s]    grow step 150: loss 0.001
+H3 layer (layer 31) seed 5 N=4: test 0.740
+[  1198s]    grow step 0: loss 1.654
+[  1209s]    grow step 50: loss 0.023
+[  1219s]    grow step 100: loss 0.001
+[  1230s]    grow step 150: loss 0.001
+H3 layer (layer 31) seed 5 N=8: test 0.865
+[  1243s]    grow step 0: loss 1.560
+[  1254s]    grow step 50: loss 0.018
+[  1265s]    grow step 100: loss 0.006
+[  1275s]    grow step 150: loss 0.003
+H3 layer (layer 31) seed 5 N=16: test 0.933
+[  1289s]    grow step 0: loss 1.651
+[  1300s]    grow step 50: loss 0.119
+[  1310s]    grow step 100: loss 0.008
+[  1321s]    grow step 150: loss 0.006
+H3 layer (layer 31) seed 5 N=32: test 0.986
+# E5: label-equivalence (descriptive)
+
+Mean test accuracy over seeds 3-5 of an organ grown in the receiver from N of its own labels.
+
+| setup | untouched | transfer (α=1) | N=4 | N=8 | N=16 | N=32 | N=64 | N* |
+|---|---|---|---|---|---|---|---|---|
+| H1 layer (layer 19) | 0.377 | 0.478 | 0.484 | 0.676 | 0.939 | 0.986 | 0.997 | 4 |
+| H3 layer (layer 31) | 0.377 | 0.989 | 0.647 | 0.830 | 0.966 | 0.994 | 0.995 | 32 |
+=== E5 label curve OK Thu Dec 24 05:54:23 IST 2026
+=== night analysis try 1 Thu Dec 24 05:54:23 IST 2026
+# Overnight results (pre-registered in PREREG.md)
+
+Auto-generated by `python analyze_night.py`. Confirmatory seeds 3, 4, 5; 208 test words; chance 0.25.
+Each hypothesis passes its own rule only if transfer beats ALL FOUR controls (95% CI > 0); its p is the largest
+of the four one-sided bootstrap p-values; Holm-Bonferroni over H1-H4 at family-wise 0.05.
+
+## H1: replication of the same-family transplant (experiment 3 protocol, α = 1)
+
+| arm | s3 | s4 | s5 | mean |
+|---|---|---|---|---|
+| receiver untouched | 0.356 | 0.327 | 0.447 | 0.377 |
+| transfer | 0.255 | 0.596 | 0.582 | 0.478 |
+| wrong-skill organ | 0.024 | 0.519 | 0.534 | 0.359 |
+| random organ (mean of 5) | 0.321 | 0.335 | 0.453 | 0.370 |
+| no translation (copy) | 0.337 | 0.327 | 0.529 | 0.397 |
+| receiver-grown organ, 64 own labels | 0.995 | 0.995 | 1.000 | 0.997 |
+
+transfer vs untouched +0.101 [+0.064, +0.138] p=0.0000; wrong-skill +0.118 [+0.082, +0.157] p=0.0000; random +0.108 [+0.073, +0.144] p=0.0000; no translation +0.080 [+0.046, +0.115] p=0.0000
+→ own rule **PASSED**, p = 0.0000
+
+### H1b (secondary): does the moved WRONG-skill organ carry its own rule?
+
+Accuracy against the wrong rule: moved wrong organ 0.245, random organs 0.223, untouched 0.205.
+wrong organ vs random organs (same wrong rule) +0.022 [-0.014, +0.059] p=0.1095; untouched (same wrong rule) +0.040 [+0.002, +0.079] p=0.0210
+
+### Descriptive: seeds 0-5 pooled (not confirmatory: seeds 0-2 were seen before the hypotheses were written)
+
+transfer vs untouched +0.071 [+0.042, +0.097] p=0.0000; wrong-skill +0.120 [+0.093, +0.147] p=0.0000; random +0.072 [+0.046, +0.097] p=0.0000; no translation +0.068 [+0.042, +0.094] p=0.0000 → all four above 0
+
+## H2: label-free dose α* (same-family arms of H1)
+
+| arm | α* (s3, s4, s5) | test accuracy mean |
+|---|---|---|
+| transfer | 4.14, 3.15, 3.35 | 0.438 |
+| wrong-skill organ | 3.45, 2.80, 2.78 | 0.351 |
+| no translation (truncated copy) | 17.81, 11.38, 12.87 | 0.258 |
+| transfer, trimmed (5% channels) | 4.19, 3.19, 3.39 | 0.377 |
+| random organs (mean of 5) | 1.43, 1.58, 1.35 | 0.362 |
+
+transfer vs untouched +0.062 [+0.010, +0.114] p=0.0120; wrong-skill +0.086 [+0.026, +0.144] p=0.0035; random +0.075 [+0.028, +0.123] p=0.0015; no translation +0.180 [+0.125, +0.234] p=0.0000
+→ own rule **PASSED**, p = 0.0120
+
+Descriptive, seeds 0-2: transfer at α* 0.290; vs untouched +0.080 [+0.029, +0.128] p=0.0005; wrong-skill +0.101 [+0.058, +0.146] p=0.0000; random +0.074 [+0.025, +0.120] p=0.0000; no translation -0.003 [-0.048, +0.045] p=0.5820
+
+## H3: vocabulary-anchored transplant, same family
+
+Full table: results/vocab_smollm17/table.md
+
+transfer vs untouched +0.612 [+0.575, +0.651]; wrong-skill +0.977 [+0.963, +0.989]; random +0.617 [+0.585, +0.648]; no translation +0.627 [+0.591, +0.664]
+→ own rule **PASSED**, p = 0.0000
+
+## H4: vocabulary-anchored transplant, cross family
+
+Full table: results/vocab_qwen/table.md
+
+transfer vs untouched +0.582 [+0.540, +0.623]; wrong-skill +0.915 [+0.891, +0.938]; random +0.622 [+0.589, +0.654]; no translation +0.599 [+0.556, +0.643]
+→ own rule **PASSED**, p = 0.0000
+
+## Holm-Bonferroni over H1-H4 (family-wise 0.05; a missing hypothesis counts as not rejected)
+
+| hypothesis | own rule | p | Holm threshold | confirmed |
+|---|---|---|---|---|
+| H1 | PASSED | 0.0000 | 0.0125 | **YES** |
+| H3 | PASSED | 0.0000 | 0.0167 | **YES** |
+| H4 | PASSED | 0.0000 | 0.0250 | **YES** |
+| H2 | PASSED | 0.0120 | 0.0500 | **YES** |
+=== night analysis OK Thu Dec 24 05:54:25 IST 2026
+=== figures try 1 Thu Dec 24 05:54:25 IST 2026
+figures written
+=== figures OK Thu Dec 24 05:54:26 IST 2026
+=== queue2 done Thu Dec 24 05:54:26 IST 2026

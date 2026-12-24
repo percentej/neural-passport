@@ -22,7 +22,8 @@ families) of held-out words in six fresh, pre-registered seeds (untouched, rando
 Holm-confirmed), and a transplanted wrong-rule organ made the receiver follow the wrong rule just as faithfully. The
 transplant raises the receiver's loss on held-out ordinary text by only 0.006–0.07 nats per token (an organ grown
 in the receiver itself: 0.13–0.19). A second, spelling-based skill could not be grown in
-the donor at the last layer, so it remains untested. COST_ABSTRACT_PLACEHOLDER All hypotheses, success rules and
+the donor at the last layer, so it remains untested. The transplanted organ is worth 16–32 of the receiver's own labelled examples, while the donor needed 64 to grow
+it; a transplant saves labels only when the organ already exists or is reused. All hypotheses, success rules and
 deviations were committed to version control before the corresponding runs, and every result, including all negative
 ones, is reported.
 
@@ -312,7 +313,20 @@ differences had 95% CIs above zero (+0.063 to +0.085). The transplant therefore 
 own gain over chance (+0.07 of +0.26). We read this as a hint that output-interface transplants are not specific to
 the category rule, with the caveat that the donor itself could not represent the spelling rule well at that layer.
 
-MORE_RESULTS_PLACEHOLDER
+## 5.12 Is the transplant cheaper than teaching the receiver? (E5, descriptive, seeds 3–5)
+
+We grew the same organ directly in the receiver from N of its own labels (`results/label_curve.md`):
+
+| organ position | untouched | transplant (no receiver labels) | N = 4 | 8 | 16 | 32 | 64 | labels the transplant is worth |
+|---|---|---|---|---|---|---|---|---|
+| mid layer (receiver layer 19; H1) | 0.377 | 0.478 | 0.484 | 0.676 | 0.939 | 0.986 | 0.997 | ≈ 4 |
+| last layer (receiver layer 31; H3) | 0.377 | 0.989 | 0.647 | 0.830 | 0.966 | 0.994 | 0.995 | 16–32 |
+
+The output-interface transplant gives the receiver what it would otherwise need 16–32 of its own labelled examples
+for, with no gradient step on the receiver. The donor, however, needed 64 labelled examples to grow the organ. In
+labels alone the transplant is therefore cheaper only when the donor already holds the organ, or when one organ is
+reused by several receivers; for a single receiver and a skill this easy, teaching the receiver directly is as cheap.
+
 
 # 6 Discussion
 
@@ -339,7 +353,11 @@ to skills that need intermediate computation, multi-token answers or genuine dom
 did not. A wrong-rule organ moved the same way, and the difference-in-differences between the two, is the control that
 separates rule content from such a shared push; we recommend it for transfer studies generally.
 
-**Is it cheaper than teaching the receiver?** COST_DISCUSSION_PLACEHOLDER
+**Is it cheaper than teaching the receiver?** Not for one receiver and an easy skill. The receiver reaches 0.966 from
+16 and 0.994 from 32 of its own labels, the donor needed 64 to grow the organ, and Section 5.2 shows that simply
+sending the donor's answers also works. The transplant's advantage is different: it needs no labels, no gradient steps
+and no task-specific training run on the receiver, so an organ that already exists can be installed into several
+receivers, including receivers from another model family, at the cost of a linear map fitted on unlabelled text.
 
 **Relation to the original goal.** The motivating question was whether a domain such as security could be cut out of a
 large multi-domain model and pasted into a smaller one. Our results support a much narrower statement: a

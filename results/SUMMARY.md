@@ -351,3 +351,7 @@ results/vocab_qwen/table.md. Holm-Bonferroni over H1-H4: **all four confirmed.**
   level but positive in only 4/6 seeds (sign-flip p = 0.125); transfer 0.245 vs random 0.222. The mid-layer H1 pass
   does not generalise. Exploratory pooling (explore_midlayer.py): mid layer, same family, 12 seeds: transfer − random
   +0.047, 9/12 positive, p = 0.082; last layer, 9 seeds: +0.717 (same family) and +0.697 (cross family), 9/9, p = 0.002.
+- **E5 (descriptive): label-equivalence.** Organ grown in the receiver from N own labels (seeds 3-5): mid layer 0.484 /
+  0.676 / 0.939 / 0.986 / 0.997 for N = 4 / 8 / 16 / 32 / 64; last layer 0.647 / 0.830 / 0.966 / 0.994 / 0.995. The
+  last-layer transplant (0.989) is worth 16-32 receiver labels; the donor needed 64 to grow it. Not cheaper for one
+  receiver; useful when the organ already exists or is reused.

@@ -4,3 +4,16 @@
 [   300s]    grow step 50: loss 1.353
 [   414s]    grow step 100: loss 0.439
 [   508s]    grow step 150: loss 0.028
+[   662s] layer 14 seed 3 donor true organ: test acc 0.947 (untouched 0.250), ordinary-text ratio 0.0054
+[   664s]    grow step 0: loss 2.456
+[   787s]    grow step 50: loss 1.197
+[   911s]    grow step 100: loss 0.040
+[  1034s]    grow step 150: loss 0.000
+[  1177s] layer 14 seed 3 donor wrong organ: test acc 0.938 (untouched 0.250), ordinary-text ratio 0.0048
+[  1274s] donor done: layer 14 of 24
+=== layer 14 receiver Thu Dec 24 05:45:33 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<00:59,  4.90it/s]Loading weights:  38%|███▊      | 111/290 [00:00<00:00, 442.84it/s]Loading weights:  59%|█████▉    | 172/290 [00:00<00:00, 450.04it/s]Loading weights:  78%|███████▊  | 226/290 [00:00<00:00, 473.85it/s]Loading weights:  97%|█████████▋| 280/290 [00:00<00:00, 483.00it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 431.38it/s]
+[   219s] maps: {'shared_vocab': 39234, 'vocab_map_R2': 0.3995107412338257, 'k': 30.634792360288035, 'receiver_layer': 19, 'donor_layer': 14, 'R2_plain_heldout': 0.5078912973403931, 'R2_task_heldout': 0.4594746729956639}
+[   286s] seed 3: untouched 0.356
+[   423s] seed 3 transfer: α=1 test 0.139 (damage +0.290); α*=1.02 test 0.139
+[   533s] seed 3 wrong-skill organ: α=1 test 0.101 (damage +0.159); α*=1.03 test 0.072
