@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the preprint."
+title: "The Last Layer Is All You Need? Transplanting Skills and Facts Between Language Models Without Training the Receiver"
+authors:
+  - family-names: Gokani
+    given-names: Tej
+date-released: 2026-12-24
+license: MIT
+repository-code: "https://github.com/percentej/neural-passport"
+type: software
+preferred-citation:
+  type: article
+  title: "The Last Layer Is All You Need? Transplanting Skills and Facts Between Language Models Without Training the Receiver"
+  authors:
+    - family-names: Gokani
+      given-names: Tej
+  year: 2026
+  notes: "Preprint"

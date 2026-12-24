@@ -1,181 +1,146 @@
-# Project Neural Passport
+# The Last Layer Is All You Need?
 
-Question: can a skill or behaviour learned by one LLM be moved to a different LLM in a compact
-form, with no weight copying, more cheaply than just training the receiver?
+**Transplanting skills and facts between language models without training the receiver**
 
-- donor: `./qwen` (Qwen2.5-0.5B-Instruct, hidden 896, 24 layers)
-- receiver: `./smollm` (SmolLM2-360M-Instruct, Llama-type, hidden 960, 32 layers)
+[Paper (PDF)](paper/preprint.pdf) · [Pre-registration](PREREG.md) · [Results index](results/README.md) · [Run notes](docs/RUN_NOTES.md)
 
-All models run in float32. Only one LLM is in memory at a time: every phase is its own process.
-Results are in `./results/`, logs are in `./logs/`, and the write-up is `results/SUMMARY.md`.
+Can a skill that one language model has learned be cut out as a small block of numbers and pasted into a *different*
+model, with no training of the receiving model? This repository contains every script, pre-registered success rule,
+log and result table behind the paper.
 
-## Environment
+<p align="center"><img src="paper/fig_method.svg" width="820" alt="Method overview: an organ grown in the donor is translated by a read map P and a write map Q and inserted into the receiver"></p>
+
+## In plain words
+
+We invent a skill that neither model knows and grow it as a small add-on (an **organ**) inside a **donor** model
+while the donor itself stays frozen. We then translate the organ into a **receiver** model, using maps fitted on text
+that both models read and no answers. Each transplant is compared with fake transplants that get exactly the same
+treatment: an organ trained on a wrong answer key, random organs of the same size, and the organ copied without
+translation. Every success rule was committed to git before the run it governs, and all failures are reported.
+
+## Main results
+
+Receiver: SmolLM2-360M-Instruct. Accuracy on 208 held-out test words, where chance is 0.25. "6/6" means the
+transplant beat the random-organ control in all six fresh seeds, the best possible score (exact sign-flip test,
+p = 1/64), and passed the Holm correction.
+
+| where the organ sits | donor → receiver | untouched | **transplant** | wrong-rule organ | random organs | verdict |
+|---|---|---|---|---|---|---|
+| middle of the network | Qwen2.5-0.5B → SmolLM2-360M | 0.210 | 0.208 | 0.234 | 0.233 | no transfer |
+| middle of the network | SmolLM2-1.7B → SmolLM2-360M (H5) | – | 0.245 | – | 0.222 | not reliable (4/6 seeds) |
+| **after the last layer** | SmolLM2-1.7B → SmolLM2-360M (H6) | 0.216 | **0.983** | 0.004 | 0.216 | **confirmed, 6/6** |
+| **after the last layer** | Qwen2.5-0.5B → SmolLM2-360M (H7) | 0.216 | **0.933** | 0.006 | 0.198 | **confirmed, 6/6** |
+
+**Facts the receiver cannot infer (H9, H10).** Each test word gets its own random letter, so the answers can only be
+remembered, never worked out.
+
+| donor → receiver | untouched | **transplant** | wrong-facts organ | random organs | organ trained in the receiver | verdict |
+|---|---|---|---|---|---|---|
+| SmolLM2-1.7B → SmolLM2-360M (H9) | 0.246 | **0.395** | 0.191 | 0.250 | 0.924 | confirmed, 6/6, partial |
+| Qwen2.5-0.5B → SmolLM2-360M (H10) | 0.246 | **0.353** | 0.216 | 0.247 | 0.925 | confirmed, 6/6, partial |
+
+<p align="center"><img src="paper/fig_main.svg" width="820" alt="Receiver accuracy for every transfer setting"></p>
+
+**What this shows.**
+- A rule moves almost completely, within and across model families, but only when the organ sits after the
+  **last** decoder layer, where its output feeds only the unembedding.
+- Arbitrary facts move as well, but only about a fifth of them arrive.
+- Wrong-rule and wrong-facts organs install their *own* wrong content, so the transplant carries content rather than
+  a generic push.
+
+**What it does not show.**
+- That knowledge a model acquired in pre-training can be moved this way. The facts here were taught to the donor's
+  organ for this test.
+- Anything beyond small models (0.36–1.7B parameters), one receiver and single-token answers.
+- That a transplant is cheaper than teaching the receiver directly. For one receiver and an easy skill, it is not
+  (paper, Section 5.12).
+
+## Repository layout
+
+```
+.
+├── PREREG.md               pre-registered hypotheses H1–H10 and success rules (each committed before its run)
+├── paper/                  preprint (Markdown source, HTML, PDF), figures, build script
+├── experiments/            one script per experiment; every phase loads a single model
+│   ├── vocab_test.py         output-interface (last-layer) transplant: H3, H4, H6, H7, E6
+│   ├── knowledge_test.py     knowledge (facts) transplant: H9, H10
+│   ├── family_test.py        mid-layer organ: experiment 3, H1, H2, H5
+│   ├── recipe_a_test.py      mid-layer organ across families: experiment 2
+│   ├── diag_test.py          which side of the organ breaks: diagnostic
+│   ├── transplant_test.py    switched rank-one weight edits: experiment 1
+│   ├── skill_test.py         the Zorb task, soft prompts, answer distillation (shared helpers)
+│   ├── glim_test.py          second, spelling-based skill: H8
+│   ├── label_curve.py        label-equivalence curve: E5
+│   ├── analyze_*.py, explore_*.py   pre-registered analyses and labelled exploratory checks
+│   └── toy/                  toy-network re-implementation (not in the paper)
+├── scripts/                the exact run queues used for the paper (resumable, retry on failure)
+├── results/                every table and per-seed JSON behind the paper; see results/README.md
+├── logs/                   run logs
+├── docs/                   design notes, literature survey, chronological run notes
+└── viz/                    optional local viewer (3D walkthrough; needs three.js copied into viz/vendor/)
+```
+
+## Setup
+
+Tested on macOS (Apple silicon, 16 GB memory) with Python 3.14.
 
 ```bash
-source ~/np/bin/activate      # python 3.14, torch 2.16, transformers 5.27, numpy 2.5
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# models: public Hugging Face checkpoints, downloaded into the repository root
+hf download Qwen/Qwen2.5-0.5B-Instruct          --local-dir qwen
+hf download HuggingFaceTB/SmolLM2-360M-Instruct --local-dir smollm
+hf download HuggingFaceTB/SmolLM2-1.7B-Instruct --local-dir smollm17
 ```
 
-No extra packages are needed. `peft` and `matplotlib` are NOT installed:
-- LoRA is implemented by hand in `skill_test.py` (class `LoRA`, rank 8 on q_proj/v_proj).
-- The toy plot is drawn as SVG and converted to PNG with macOS `qlmanage`. If matplotlib is
-  installed later, the script uses it automatically.
+Only one model is held in memory at a time: each phase (`donor`, `receiver`, `report`) runs as its own process.
+Donors run in bfloat16 and receivers in float32 on Apple MPS. For CPU, set `NP_DEVICE_D=cpu NP_DEVICE_R=cpu
+NP_DONOR_DTYPE=float32` (slower). Other accelerators are untested.
 
-## Step 1: steering-direction transfer (`run_test.py`)
+## Reproducing the main results
 
-```bash
-python run_test.py 2>&1 | tee out.txt          # ~4 min on CPU
+Run every command from the repository root. Each phase resumes per seed, so an interrupted run can simply be
+started again.
+
+| result | command | output |
+|---|---|---|
+| H3, H4 (last layer, seeds 3–5) | `NP_DONOR=smollm17` or `NP_DONOR=qwen`, plus `NP_DONOR_DTYPE=bfloat16 NP_DEVICE_D=mps NP_DEVICE_R=mps NP_SEEDS=3,4,5`, then `python experiments/vocab_test.py donor`, then `receiver`, then `report` | `results/vocab_*/table.md` |
+| H6, H7 (last layer, seeds 6–11) | as above with `NP_SEEDS=6,7,8,9,10,11 NP_LIGHT=1 NP_TAG=_h6` (or `_h7` with `NP_DONOR=qwen`), then `python experiments/analyze_family2.py` | `results/FAMILY2_RESULTS.md` |
+| H9, H10 (facts, seeds 12–17) | `zsh scripts/run_knowledge.sh` | `results/KNOWLEDGE_RESULTS.md` |
+| H1–H4 in one queue | `zsh scripts/night_queue.sh`, then `python experiments/analyze_night.py` | `results/NIGHT_RESULTS.md` |
+| H5–H7, E5 in one queue | `zsh scripts/night_queue2b.sh` | `results/FAMILY2_RESULTS.md`, `results/label_curve.md` |
+| figures | `python paper/make_figures.py` | `paper/fig_*.svg` |
+| paper | `zsh paper/build.sh` (needs pandoc and Google Chrome) | `paper/preprint.pdf` |
+
+Commands for every other experiment (steps 1–3, experiments 1–3, the diagnostic, H8, E6) are in
+[docs/RUN_NOTES.md](docs/RUN_NOTES.md). Measured runtimes on the laptop above: 20–50 minutes per last-layer hypothesis (from
+`logs/night*.log`), and about 5 hours for H9 and H10 together.
+
+## Pre-registration
+
+[PREREG.md](PREREG.md) fixes, before each run, the hypotheses, seeds, controls, success rules and multiple-testing
+correction. Its git history shows when each part was committed relative to the run it governs. Deviations are logged
+in the same file. Results marked *exploratory* in the paper were not pre-registered.
+
+*Note on paths.* After all runs had finished, the files were moved into the `experiments/`, `scripts/` and `docs/`
+folders. Historical records (PREREG.md, result files, logs) keep the original flat file names, for example
+`vocab_test.py` for `experiments/vocab_test.py`.
+
+## Citation
+
+```bibtex
+@misc{gokani2026lastlayer,
+  title  = {The Last Layer Is All You Need? Transplanting Skills and Facts Between Language Models Without Training the Receiver},
+  author = {Gokani, Tej},
+  year   = {2026},
+  note   = {Preprint},
+  url    = {https://github.com/percentej/neural-passport}
+}
 ```
 
-Outputs: `results.csv` (the original location), `results/step1/results.csv`, and
-`results/step1/random_draws.csv` (every random-direction draw).
+## License and acknowledgements
 
-The original script ran without errors. Changes made, all of which leave every existing row
-reproducing to the last digit:
-- `torch_dtype=` changed to `dtype=` (deprecation in transformers 5).
-- `gc.collect()` after deleting the donor.
-- Stricter control added: a `random direction (max |effect|, 10 draws)` row, using the same
-  10 draws as the mean row, plus per-draw values saved to `random_draws.csv`.
-
-The unmodified script is kept at `results/step1/run_test_original.py`. The user's own
-run at 18:35 is preserved as `results/step1/out_userrun_1835.txt` and
-`results/step1/results_userrun_1835.csv`.
-
-Known quirk, left in to keep the design unchanged: `NOUNS` lists "show" twice, so 8 of the
-120+120 sentiment sentences are duplicates.
-
-## Step 2: toy networks (`toy/toy_transfer.py`)
-
-```bash
-python toy/toy_transfer.py                      # ~4 min, CPU, 3 seeds
-python toy/toy_transfer.py --plot-only          # rebuild table + plot from saved JSON
-```
-
-Outputs: `results/toy/toy_results.json`, `results/toy/toy_table.md`, and
-`results/toy/answers_sweep.png` (plus `.svg`).
-
-This is a re-implementation from the written description, because the original toy code is not
-on this machine. Choices not fixed by the description are marked `CHOICE` in the file's
-docstring.
-
-## Step 3: new-skill transfer (`skill_test.py`)
-
-Run the phases in order. Each phase loads one model:
-
-```bash
-python skill_test.py check      > logs/step3_check.log    2>&1   # base acc of both models (must be ~chance)
-python skill_test.py pilot      > logs/step3_pilot.log    2>&1   # learnability on dev items only (gate)
-python skill_test.py donor      > logs/step3_donor.log    2>&1   # donor learns true + wrong skill, labels pool
-python skill_test.py receiver   > logs/step3_receiver.log 2>&1   # all receiver arms, seeds 0,1,2
-python skill_test.py report     > logs/step3_report.log   2>&1   # tables, bootstrap CIs, TE, NTE
-```
-
-Outputs are in `results/step3/`: `check.json`, `pilot.json`, `donor_seed*.npz`,
-`receiver_seed*.npz` (per-item correctness for every arm), `receiver_seed*_info.json`
-(item counts, bytes, final losses), and `step3_table.md`.
-
-All settings (seeds, byte caps, hyper-parameters, hard-stop thresholds, arm definitions) are
-constants at the top of `skill_test.py`, and were fixed before any Step 3 result was seen.
-The pilot uses a separate seed (100) and a separate rule, and is evaluated on dev items, not
-the test set.
-
-## Notes
-
-- MPS is used when its logits match CPU to within 1e-2. Measured differences were 3e-5 to 9e-5.
-- **Memory watchdog.** `~/Library/LaunchAgents/com.acl3d.memwatch.plist` runs
-  `~/Library/Application Support/acl3d-guard/memwatch.sh` every 10 s. It SIGTERMs the largest
-  Python process over 0.5 GB whenever swap use exceeds 2048 MB, and any Python over 6 GB. Kills are
-  logged in `~/Library/Logs/acl3d-memwatch.log`. Every "exit 143" in `logs/` comes from this watchdog.
-  `run_step3.sh` waits for swap < 1900 MB before each attempt, and resumes from checkpoints.
-
-- **Low priority / Low Power Mode.** zsh's `BG_NICE` renices background jobs by +5 per level, and
-  macOS then starves them of CPU/GPU time. Both scripts set `NO_BG_NICE`. Low Power Mode slows the
-  receiver phase about 5×.
-
-How the final Step 3 run was launched (receiver on CPU; watchdog swap rule paused with the user's
-OK, other watchdog rules kept, agent reloaded on exit):
-
-```bash
-bash -c 'nohup caffeinate -i ./with_watchdog_paused.sh env SKIP_SWAP_WAIT=1 NP_DEVICE=cpu ./run_step3.sh > logs/step3_wrapper.log 2>&1 &'
-tail -f logs/step3_main.log logs/step3_receiver.log
-```
-
-Without pausing the watchdog, drop the wrapper and `SKIP_SWAP_WAIT=1`: the runner then waits for
-swap < 1900 MB before each attempt.
-
-Code-path smoke test (2 training steps, seed 0, writes to `results/step3_smoke/`; needs
-`donor_seed0.npz` and `anchors_donor.npz` copied there first):
-
-```bash
-NP_SMOKE=1 NP_DEVICE=cpu python skill_test.py receiver && NP_SMOKE=1 python skill_test.py report
-```
-
-Timing at normal power: donor phase ~25 min (MPS); receiver phase ~70 min (CPU, ~80 s per LoRA arm).
-
-## Experiment 1: switched weight-edit transplant (research/IDEAS.md, Recipe B)
-
-```
-zsh ./run_exp1.sh            # donor -> receiver -> report, about 85 min on CPU; log: logs/exp1_main.log
-NP_SMOKE=1 python transplant_test.py donor   # (then receiver, report) code-path test, results/exp1_smoke, meaningless numbers
-```
-Needs Step 3 results (results/step3/donor_seed*.npz, receiver_seed*.npz). Output: results/exp1/exp1_table.md.
-
-## Experiment 2: grow an organ, transport it closed-form (research/IDEAS.md, Recipe A)
-
-```
-zsh ./run_exp2.sh            # donor -> receiver -> report, about 1.5 h on CPU; resumable (skips finished seeds); log: logs/exp2_main.log
-NP_SMOKE=1 python recipe_a_test.py donor     # (then receiver, report) code-path test, results/exp2_smoke, meaningless numbers
-```
-Needs results/exp1 (corpus and donor states) and Step 3 results. Output: results/exp2/exp2_table.md.
-
-## Viewer: see inside the models (localhost)
-
-```
-~/np/bin/python viz/server.py        # then open http://localhost:8790  (3D story)  or  /lab  (detailed charts)
-```
-`/` is a 3D, step-by-step story of both models and the transplant (Three.js 0.187, copied locally into viz/vendor from
-another project on this Mac, MIT licence in viz/vendor/THREE-LICENSE; no network needed). Click any layer, the organ, the
-translator bridge or the answer bars for details. Scoreboard numbers are read from results/exp2 and results/diag.
-Standard-library server only, binds to 127.0.0.1, one model in memory at a time. Shows, for any prompt: the A–D answer
-forming layer by layer, a logit lens grid, residual-stream norms, attention maps, MLP neuron activity at the answer
-position, and weight matrices, with or without the experiment-2 organ (donor) or the transplanted organ (receiver).
-
-## Experiment 3: same-family transplant (SmolLM2-1.7B → SmolLM2-360M)
-
-```
-# needs ./smollm17 (HuggingFaceTB/SmolLM2-1.7B-Instruct: config, model.safetensors, tokenizer files)
-python stability_check.py smollm17 bfloat16 bfloat16   # MPS gate (pass = >=0.97 answer agreement + finite gradients)
-zsh ./run_exp3.sh                                       # donor (bf16, MPS) -> receiver (fp32, CPU) -> report; log logs/exp3_main.log
-zsh ./run_exp3_rest.sh                                  # receiver + report only; waits for swap < 1900 MB (memory watchdog)
-```
-Table: results/exp3_smollm17/exp3_table.md (same family next to experiment 2).
-
-## Overnight run (2026-12-24): pre-registered hypotheses H1-H8 and E5
-
-Hypotheses, success rules and every deviation: `PREREG.md` (git history shows each rule committed before its run).
-All runs on Apple MPS unless noted (stability gates: `python stability_check.py <model> <ref dtype> <mps dtype>`).
-The memory watchdog's swap rule was paused for the night with `./watchdog_night.sh pause` (restore: `./watchdog_night.sh restore`;
-it also restores itself after 9 h); its 6 GB-per-Python and free-memory rules stayed active.
-
-```
-./night_queue.sh        # H1 (family_test.py, seeds 3-5, NP_TAG=_repl) -> H3 (vocab_test.py, smollm17) -> H4 (vocab_test.py, qwen) -> H2 (family_test.py dose)
-./night_queue2b.sh      # H6, H7 (vocab_test.py, seeds 6-11, light) -> H5 (family_test.py, seeds 6-11, light) -> E5 (label_curve.py) -> analyses -> figures
-./run_h8.sh             # H8: second skill "Glim" (spelling), glim_test.py, CPU float32
-./run_h8x.sh            # exploratory H8 follow-up with the donor precondition disabled
-python analyze_night.py     # H1-H4 + Holm  -> results/NIGHT_RESULTS.md
-python analyze_family2.py   # H5-H7 + Holm  -> results/FAMILY2_RESULTS.md
-python explore_h1.py        # exploratory checks of H1 (seed-level test, answer patterns, difference-in-differences)
-python paper/make_figures.py
-```
-Each phase resumes per seed if interrupted. Preprint draft: `paper/preprint.md`.
-
-## Knowledge transplant: Zorb facts (KNOWLEDGE_DESIGN.md; H9, H10)
-
-```
-source ~/np/bin/activate
-NP_DONOR=qwen NP_SMOKE=1 python knowledge_test.py pilot|donor|receiver|report     # smoke test
-NP_DONOR=qwen     python knowledge_test.py pilot                                  # donor-only pilot, seed 99
-NP_DONOR=smollm17 python knowledge_test.py pilot
-NP_DONOR=smollm17 NP_STEPS=<from pilot> python knowledge_test.py donor && NP_DONOR=smollm17 python knowledge_test.py receiver   # H9
-NP_DONOR=qwen     NP_STEPS=<from pilot> python knowledge_test.py donor && NP_DONOR=qwen     python knowledge_test.py receiver   # H10
-python knowledge_test.py report                                                   # -> results/KNOWLEDGE_RESULTS.md
-```
+Code: [MIT](LICENSE). The models are used under their own licences (Qwen2.5 and SmolLM2: Apache 2.0). The experiment
+code and the first draft of the paper were written with the help of an AI assistant (Claude, by Anthropic) under the
+author's direction; see the paper's acknowledgements.

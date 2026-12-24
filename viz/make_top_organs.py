@@ -1,8 +1,8 @@
 """Export the H4 (cross-family, last-layer) organs of seed 3 for the 3D viewer, recomputing the maps exactly as
 vocab_test.py's receiver phase does, and checking the moved organ reproduces H4's seed-3 test accuracy.
-    NP_DONOR=qwen ~/np/bin/python viz/make_top_organs.py  -> results/viz_top_organs_seed3.npz"""
+    NP_DONOR=qwen python viz/make_top_organs.py  -> results/viz_top_organs_seed3.npz"""
 import os, sys, json
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "experiments"))
 os.environ.setdefault("NP_DONOR", "qwen")
 import numpy as np, torch
 import skill_test as ST, family_test as FT, vocab_test as VT

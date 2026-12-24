@@ -1,8 +1,0 @@
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 15172.11it/s]
-[     2s] donor qwen: 24 layers, hidden 896, dtype torch.bfloat16, device mps; organ layer 14
-[    25s] donor corpus states (12000, 896)
-[    28s]    grow step 0: loss 2.167
-[    33s] seed 0 donor true-skill organ: test acc 0.250 (donor untouched 0.250), loss 2.622, ordinary-text ratio 0.0001
-[    33s]    grow step 0: loss 2.185
-[    40s] seed 0 donor wrong-skill organ: test acc 0.250 (donor untouched 0.250), loss 2.170, ordinary-text ratio 0.0000
-[    48s] seed 0 trimmed organ: donor test acc 0.250

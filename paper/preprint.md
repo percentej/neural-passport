@@ -711,7 +711,7 @@ the organ writes must reach the unembedding without passing through further mode
 The Zorb rule maps a feature the receiver already computes onto letters, so a successful transplant could in
 principle be little more than a re-labelling of existing knowledge. To test whether the method can carry
 *information the receiver does not have*, we pre-registered a knowledge task (H9 same family, H10 cross family;
-`KNOWLEDGE_DESIGN.md`, PREREG.md, committed before any receiver run). Each of the 208 test words gets its own random
+`docs/KNOWLEDGE_DESIGN.md`, `PREREG.md`, committed before any receiver run). Each of the 208 test words gets its own random
 letter, balanced so that every letter occurs 13 times within each category. Any constant answer and any answer
 computed from the category therefore scores exactly 0.25. The wrong-facts control uses letter + 1 (mod 4) for every
 word. A rank-8 organ after the donor's last layer memorises all 208 facts (800 steps, fixed from a donor-only pilot

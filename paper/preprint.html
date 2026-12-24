@@ -1506,18 +1506,18 @@ letters, so a successful transplant could in principle be little more
 than a re-labelling of existing knowledge. To test whether the method
 can carry <em>information the receiver does not have</em>, we
 pre-registered a knowledge task (H9 same family, H10 cross family;
-<code>KNOWLEDGE_DESIGN.md</code>, PREREG.md, committed before any
-receiver run). Each of the 208 test words gets its own random letter,
-balanced so that every letter occurs 13 times within each category. Any
-constant answer and any answer computed from the category therefore
-scores exactly 0.25. The wrong-facts control uses letter + 1 (mod 4) for
-every word. A rank-8 organ after the donor’s last layer memorises all
-208 facts (800 steps, fixed from a donor-only pilot on a separate seed
-before any receiver run; the pilot rule had not foreseen Qwen landing
-between 0.60 and 0.95, and this deviation is logged). The organ is then
-moved with the H4/H7 method (Section 5.9) and tested on the same 208
-words with the training prompt. The success rule, controls and
-statistics are those of H6/H7. H9 and H10 form their own Holm
+<code>docs/KNOWLEDGE_DESIGN.md</code>, <code>PREREG.md</code>, committed
+before any receiver run). Each of the 208 test words gets its own random
+letter, balanced so that every letter occurs 13 times within each
+category. Any constant answer and any answer computed from the category
+therefore scores exactly 0.25. The wrong-facts control uses letter + 1
+(mod 4) for every word. A rank-8 organ after the donor’s last layer
+memorises all 208 facts (800 steps, fixed from a donor-only pilot on a
+separate seed before any receiver run; the pilot rule had not foreseen
+Qwen landing between 0.60 and 0.95, and this deviation is logged). The
+organ is then moved with the H4/H7 method (Section 5.9) and tested on
+the same 208 words with the training prompt. The success rule, controls
+and statistics are those of H6/H7. H9 and H10 form their own Holm
 family.</p>
 <table style="width:100%;">
 <colgroup>

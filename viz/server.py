@@ -1,6 +1,6 @@
 """Neural Passport viewer: runs one of the two local models and returns what happens inside it.
 
-    ~/np/bin/python viz/server.py            ->  http://127.0.0.1:8790
+    python viz/server.py            ->  http://127.0.0.1:8790
 
 Python standard-library HTTP server only (no extra packages). One model in memory at a time, CPU, float32.
 Listens on 127.0.0.1 only.
@@ -162,7 +162,7 @@ def weights(q):
 def meta(q):
     """Facts for the 3D story, read from saved experiment results (nothing is recomputed). The story shows the
     overnight top-layer transplant (H4, Qwen -> SmolLM, seed 3); the earlier mid-layer result is kept for comparison."""
-    import sys; sys.path.insert(0, ROOT)
+    import sys; sys.path.insert(0, os.path.join(ROOT, "experiments"))
     import skill_test as ST
     cats = ["animals", "foods", "countries", "jobs"]
     quick = []

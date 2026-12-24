@@ -1,27 +1,0 @@
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 7806.21it/s]
-[     1s] donor qwen: 24 layers, hidden 896, dtype torch.bfloat16; organ layer 14
-[   266s] donor corpus states (12000, 896)
-/Users/tejgokani/neural-passport/family_test.py:113: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
-Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:821.)
-  if t % 50 == 0: log(f"   grow step {t}: loss {float(loss):.3f}")
-[   393s]    grow step 0: loss 2.152
-[   599s] seed 0 donor true-skill organ: test acc 0.250 (donor untouched 0.250), loss 2.613, ordinary-text ratio 0.0001
-Thread 0x000000016b48b000 (most recent call first):
-  <no Python frame>
-
-Thread 0x00000001704c7000 [tqdm_monitor] (most recent call first):
-  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 373 in wait
-  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 670 in wait
-  File "/Users/tejgokani/np/lib/python3.14/site-packages/tqdm/_monitor.py", line 69 in run
-  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
-  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/threading.py", line 1044 in _bootstrap
-
-Current thread 0x00000001fee7ff80 (most recent call first):
-  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/autograd/graph.py", line 1113 in _engine_run_backward
-  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/autograd/__init__.py", line 406 in backward
-  File "/Users/tejgokani/np/lib/python3.14/site-packages/torch/_tensor.py", line 647 in backward
-  File "/Users/tejgokani/neural-passport/family_test.py", line 112 in grow
-  File "/Users/tejgokani/neural-passport/family_test.py", line 147 in phase_donor
-  File "/Users/tejgokani/neural-passport/family_test.py", line 260 in <module>
-/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown: {'/mp-04kwqa1x'}
-  warnings.warn(

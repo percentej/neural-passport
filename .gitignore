@@ -8,3 +8,12 @@ viz/vendor/
 .cache/
 .DS_Store
 out.txt
+# personal / machine-specific (kept locally, not part of the study)
+MORNING.md
+results.csv
+watchdog_night.sh
+with_watchdog_paused.sh
+logs/watchdog_*
+# code-path smoke tests (meaningless numbers)
+results/*smoke*
+logs/*smoke*
