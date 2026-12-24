@@ -561,3 +561,6 @@ seed-level: transfer > random in 6/6 (sign-flip p 0.0156); DiD > 0 in 6/6 (sign-
 [    65s]    grow step 150: loss 0.000
 H1 layer (layer 19) seed 3 N=4: test 0.260
 [    84s]    grow step 0: loss 1.742
+[    99s]    grow step 50: loss 0.002
+[   115s]    grow step 100: loss 0.000
+[   130s]    grow step 150: loss 0.000

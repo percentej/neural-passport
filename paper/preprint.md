@@ -95,8 +95,9 @@ determined by its category (animal, food, country, occupation) through a permuta
 different for each seed; a "wrong" rule is a derangement of it. The answer is read as the argmax over the four letter
 tokens; chance is 0.25. There are 208 fixed test words (52 per category); per seed, 64 other words teach the donor and
 160 further words form a pool that is used only for label-free statistics or, where stated, for label-based baselines.
-Neither model knows the rule: untouched accuracy is 0.13–0.30 for the receiver (it prefers A or B) and 0.25 for the
-donors.
+Neither model knows the rule: untouched accuracy is 0.08–0.45 for the receiver depending on the seed's rule (it
+prefers A or B, which some rules reward), and 0.24–0.26 for the donors. Seeds 0–2 were used in experiments 1–3;
+seeds 3–5 and 6–11 were used only for the pre-registered overnight tests.
 
 # 4 Method
 
@@ -107,7 +108,8 @@ before any transfer.
 
 **Transporting it.** With an affine map between the donor and receiver residual spaces, the organ is moved in closed
 form. For the Procrustes map y ≈ s (x − μ_d) R + μ_r, the THESEUS-style transported organ is
-W_r = Rᵀ W R and c = s μ_d W R − μ_r Rᵀ W R (Sections 5.5–5.6). The vocabulary-anchored variant (Section 5.8) uses a
+W_r = Rᵀ W R and c = s μ_d W R − μ_r Rᵀ W R (mid-layer organs, Sections 5.4 and 5.6–5.7). The output-interface variant
+(Sections 5.8–5.10) places the organ after the last decoder layer and uses a
 separate read map P (receiver → donor, from a task-anchored Procrustes fit without labels) and write map Q
 (donor → receiver, a least-squares fit between the two models' unembedding matrices over shared tokens):
 W_r = P W Q, c = (μ_d − μ_r P) W Q.
@@ -119,9 +121,13 @@ organ of the same form grown directly in the receiver from its own labels.
 
 **Statistics.** Paired bootstrap over the 208 test words (2000 resamples), each seed resampled with its own indices and
 seed means averaged. A transfer counts as successful only if it beats all four controls with 95% CIs above zero
-(intersection–union). For the overnight hypotheses H1–H4 we apply Holm–Bonferroni across hypotheses. All rules were
-written before the corresponding runs (script headers for experiments 1–3; PREREG.md, committed to git before the runs,
-for H1–H4 and E5).
+(intersection–union). Because word-level bootstraps ignore variation between training runs, the second family of
+tests (H5–H7, six seeds each) adds exact one-sided sign-flip tests over seeds (all 2⁶ sign patterns; smallest
+attainable p = 1/64). Holm–Bonferroni is applied within each family (H1–H4; H5–H7) at 0.05. All rules were written
+before the corresponding runs: in script headers for experiments 1–3 and in PREREG.md, committed to git before each
+run, for H1–H8 and the descriptive analyses E5–E6. Exploratory analyses are labelled as such. Donors with ≥ 1B
+parameters ran in bfloat16 and most receivers in float32 on Apple MPS, after stability gates (identical answers to the
+CPU reference on all 208 test prompts).
 
 # 5 Results
 
@@ -343,17 +349,20 @@ knowledge can be moved this way, and the literature suggests that subject knowle
 
 # 7 Limitations
 
-- **One synthetic skill.** The Zorb rule is a category-to-letter lookup with single-token answers. It was chosen
-  because it is provably absent in both models, not because it resembles domain knowledge such as security.
-- **Small models.** 0.36–1.7B parameters, run on one laptop (CPU and Apple MPS). Larger models may carry more
-  linearly shared structure, or less.
-- **Three seeds per confirmatory test.** Bootstrap intervals resample test words; variation between training runs is
-  captured only through the seeds.
-- **Closed-form maps only.** We did not train a translator per model pair (e.g. MATCHA or adapter-based interfaces),
-  which recent work suggests would translate better; such a translator would also cost data and compute that our cost
-  comparison would have to count.
-- **Numerical settings.** The 1.7B donor was run in bfloat16 on MPS, and some receivers on MPS, after a stability
-  gate (identical answers on all 208 test prompts versus the CPU reference).
+- **One working skill type.** The positive results concern a category-to-letter rule with single-token answers. A second,
+  spelling-based skill could not be held by the donor at the output interface (H8 untestable); the exploratory
+  transfer of its partial organ is suggestive only. Skills that need multi-step computation, multi-token answers or
+  knowledge the receiver lacks are untested.
+- **The receiver must already compute the feature.** The output-interface organ maps features the receiver already
+  represents (word category) onto answer tokens. It cannot supply a missing representation, so it is not evidence that
+  *knowledge* can be transplanted.
+- **Small models, one receiver.** 0.36–1.7B parameters, a single receiver (SmolLM2-360M) and two donors, on one laptop.
+- **Unlabelled in-domain data for the read map.** The best read map uses 224 unlabelled prompts built from words of the
+  task's categories. A map fitted on ordinary text alone transfers less (0.764 vs 0.958 across families).
+- **Seeds.** Pre-registered tests used 3 (H1–H4) or 6 (H5–H7) seeds. The last-layer result is consistent across all 18
+  of its seeds; the mid-layer results vary strongly between seeds.
+- **Closed-form maps only.** Trained translators (e.g. MATCHA or adapter interfaces) were not compared.
+- **Numerical settings.** bfloat16 donors and MPS receivers, after stability gates; deviations are logged in PREREG.md.
 
 # 8 Reproducibility
 
