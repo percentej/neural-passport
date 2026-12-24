@@ -17,3 +17,4 @@ logs/watchdog_*
 # code-path smoke tests (meaningless numbers)
 results/*smoke*
 logs/*smoke*
+ARXIV_SUBMISSION.md

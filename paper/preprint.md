@@ -6,30 +6,22 @@ date: "December 2026"
 
 # Abstract
 
-We ask whether a skill that one language model has acquired can be moved into another model as a compact block of numbers
-(an "organ"), with no training of the receiver. The skill is a made-up rule that maps a word's semantic category to one
-of four letters, so neither model knows it in advance. A rank-8 residual adapter is grown in a donor (95–99% accuracy
-inside the donor) and transported in closed form into SmolLM2-360M; every transfer is compared with four controls
-fixed in advance (no organ, an organ trained on a wrong rule, norm-matched random organs, the untranslated donor
-matrix). Organs, steering vectors, soft prompts and switched weight edits placed in the **middle** of the network did
-not transfer across families (Qwen2.5-0.5B → SmolLM2-360M): every arm was indistinguishable from the controls, and a
-diagnostic localised the failure to the organ's write side. Within one family (SmolLM2-1.7B → SmolLM2-360M) a
-mid-layer organ passed a pre-registered replication on three seeds, but much of that gain was a rule-independent
-push shared by all trained organs, and a second pre-registered test on six further seeds failed. Placing the organ after the **last** decoder layer, where its
-output feeds only the language-model head, and translating its read side with a map fitted on unlabelled task prompts,
-changed the picture: the receiver answered by the transplanted rule on 98.3% (same family) and 93.3% (across
-families) of held-out words in six fresh, pre-registered seeds (untouched, random-organ and untranslated controls 19–24%; exact seed-level p = 1/64 each,
-Holm-confirmed), and a transplanted wrong-rule organ made the receiver follow the wrong rule just as faithfully. The
-transplant raises the receiver's loss on held-out ordinary text by only 0.006–0.07 nats per token (an organ grown
-in the receiver itself: 0.13–0.19). A further pre-registered test moved knowledge the receiver cannot infer: 208
-arbitrary word–letter facts memorised by a donor organ. The receiver recalled 39.5% (same family) and 35.3% (across
-families) of them, against 24.6% untouched and 19–25% for every control, in all six fresh seeds (p = 1/64 each,
-Holm-confirmed). This is a real but partial transfer, closing about one fifth of the gap to an organ grown in the
-receiver from the same facts. A second, spelling-based skill could not be grown in
-the donor at the last layer, so it remains untested. The transplanted organ is worth 16–32 of the receiver's own labelled examples, while the donor needed 64 to grow
-it; a transplant saves labels only when the organ already exists or is reused. All hypotheses, success rules and
-deviations were committed to version control before the corresponding runs, and every result, including all negative
-ones, is reported.
+We ask whether a skill learned by one language model can be moved into another model as a compact block of parameters
+(an "organ") without training the receiver. The skill is a made-up rule that maps a word's category to one of four
+letters, so neither model knows it in advance. A rank-8 residual adapter is grown in a frozen donor and transported in
+closed form into SmolLM2-360M, and every transfer is compared with four controls fixed in advance: no organ, an organ
+trained on a wrong rule, norm-matched random organs, and the untranslated donor matrix. Organs, steering vectors, soft
+prompts and weight edits placed in the middle of the network did not transfer across model families, and a mid-layer
+effect within one family did not replicate on fresh seeds. Placing the organ after the last decoder layer, with a read
+map fitted on unlabelled task prompts, changed the picture. On six fresh pre-registered seeds the receiver followed
+the transplanted rule on 98.3% (same family, SmolLM2-1.7B donor) and 93.3% (across families, Qwen2.5-0.5B donor) of
+held-out words, against 19–24% for the controls (exact seed-level p = 1/64, Holm-confirmed), and a transplanted
+wrong-rule organ installed the wrong rule just as faithfully. In a second pre-registered test the organ memorised 208
+arbitrary word–letter facts that the receiver cannot infer. The receiver recalled 39.5% and 35.3% of them against
+24.6% untouched, again in all six seeds, but this is only about a fifth of what training the receiver on the facts
+achieves. The transplants raise the loss on ordinary text, at the trained strength, by at most 0.21 nats per token,
+much less than growing the organ in the receiver itself. All hypotheses and success rules were committed to version
+control before the runs, and all negative results are reported.
 
 **In plain words.** Large AI language models learn many skills at once. We asked whether one skill can be cut out of
 one model and pasted into a different model, like an organ transplant, without retraining the model that receives it.
