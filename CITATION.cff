@@ -6,6 +6,14 @@ authors:
     given-names: Tej
 date-released: 2026-12-24
 license: MIT
+doi: 10.5281/zenodo.25604795
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25604795
+    description: "Preprint on Zenodo (version 1)"
+  - type: doi
+    value: 10.5281/zenodo.25604794
+    description: "Zenodo concept DOI (all versions)"
 repository-code: "https://github.com/percentej/neural-passport"
 type: software
 preferred-citation:
@@ -15,4 +23,7 @@ preferred-citation:
     - family-names: Gokani
       given-names: Tej
   year: 2026
+  doi: 10.5281/zenodo.25604795
+  publisher:
+    name: Zenodo
   notes: "Preprint"

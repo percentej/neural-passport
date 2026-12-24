@@ -2,7 +2,9 @@
 
 **Transplanting skills and facts between language models without training the receiver**
 
-[Paper (PDF)](paper/preprint.pdf) · [Pre-registration](PREREG.md) · [Results index](results/README.md) · [Run notes](docs/RUN_NOTES.md)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25604795.svg)](https://doi.org/10.5281/zenodo.25604795)
+
+[Paper (PDF)](paper/preprint.pdf) · [Zenodo record](https://doi.org/10.5281/zenodo.25604795) · [Pre-registration](PREREG.md) · [Results index](results/README.md) · [Run notes](docs/RUN_NOTES.md)
 
 Can a skill that one language model has learned be cut out as a small block of numbers and pasted into a *different*
 model, with no training of the receiving model? This repository contains every script, pre-registered success rule,
@@ -134,8 +136,10 @@ folders. Historical records (PREREG.md, result files, logs) keep the original fl
   title  = {The Last Layer Is All You Need? Transplanting Skills and Facts Between Language Models Without Training the Receiver},
   author = {Gokani, Tej},
   year   = {2026},
+  publisher = {Zenodo},
+  doi    = {10.5281/zenodo.25604795},
   note   = {Preprint},
-  url    = {https://github.com/percentej/neural-passport}
+  url    = {https://doi.org/10.5281/zenodo.25604795}
 }
 ```
 
