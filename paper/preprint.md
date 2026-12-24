@@ -811,7 +811,7 @@ knowledge is not stored in separable units, whereas our facts were placed in a s
 # 8 Reproducibility
 
 Code, pre-registration, logs and result tables are available at
-**<https://github.com/tejgokani/neural-passport>**. The git history shows that each part of PREREG.md was committed
+**<https://github.com/percentej/neural-passport>**. The git history shows that each part of PREREG.md was committed
 before the run it governs. Each experiment is one script with fixed seeds, and `README.md` lists the exact command for
 every result in this paper. The models are the public Hugging Face checkpoints Qwen2.5-0.5B-Instruct,
 SmolLM2-360M-Instruct and SmolLM2-1.7B-Instruct. Everything ran on one Apple-silicon laptop with 16 GB of memory.
