@@ -1,6 +1,20 @@
 # Second hypothesis family: H5, H6, H7 (pre-registered in PREREG.md), fresh seeds 6-11
 
-## H5: mid-layer organ (layer 14), same family; DiD only: MISSING (0/6 seeds)
+## H5: mid-layer organ (layer 14), same family; DiD only
+
+| seed | rule | untouched | transfer | wrong-skill | random (5) | no translation | DiD |
+|---|---|---|---|---|---|---|---|
+| 6 | DBCA | 0.370 | 0.212 | 0.264 | 0.366 | 0.365 | +0.288 |
+| 7 | BCDA | 0.356 | 0.288 | 0.038 | 0.340 | 0.341 | +0.558 |
+| 8 | ADCB | 0.120 | 0.168 | 0.183 | 0.138 | 0.135 | -0.048 |
+| 9 | CDBA | 0.221 | 0.284 | 0.312 | 0.223 | 0.236 | -0.130 |
+| 10 | CADB | 0.154 | 0.341 | 0.173 | 0.186 | 0.173 | +0.010 |
+| 11 | DABC | 0.077 | 0.178 | 0.082 | 0.080 | 0.216 | +0.178 |
+| mean | | 0.216 | 0.245 | 0.175 | 0.222 | 0.244 | +0.143 |
+
+transfer vs untouched +0.029 [-0.006, +0.064]; wrong-skill +0.070 [+0.041, +0.100]; random +0.023 [-0.009, +0.056]; no translation +0.001 [-0.034, +0.037]
+seed-level: transfer > random in 4/6 (sign-flip p 0.2969); DiD > 0 in 4/6 (sign-flip p 0.1250), DiD word-bootstrap CI [+0.095, +0.191]
+→ own rule **NOT MET**, hypothesis p = 0.1250
 
 ## H6: last-layer organ, same family
 
@@ -40,3 +54,4 @@ seed-level: transfer > random in 6/6 (sign-flip p 0.0156); DiD > 0 in 6/6 (sign-
 |---|---|---|---|---|
 | H6 | PASSED | 0.0156 | 0.0167 | **YES** |
 | H7 | PASSED | 0.0156 | 0.0250 | **YES** |
+| H5 | NOT MET | 0.1250 | 0.0500 | no |

@@ -201,7 +201,7 @@ costs accuracy. Random organs cannot control for such a push because they were n
 rules cancels anything the two trained organs share: DiD = [acc(T, true) − acc(W, true)] + [acc(W, wrong) −
 acc(T, wrong)]. DiD was +0.346, +0.048 and +0.111 in seeds 3–5 (mean +0.168, word-bootstrap 95% CI [+0.107, +0.224]),
 i.e. each organ carries some of *its own* rule into the receiver. With three seeds the smallest attainable seed-level
-p is 0.125, so we pre-registered a new test on six fresh seeds (H5, Section 5.10) before running it.
+p is 0.125, so we pre-registered a new test on six fresh seeds (H5, Section 5.10) before running it. That test failed (Section 5.10): the mid-layer effect does not hold up across seeds.
 
 *Label-free dose (H2).* Setting each moved organ's strength so that its relative output size in the receiver matches
 the donor's (computed on unlabelled pool prompts) gave α* = 3.2–4.1 for the true organ, 2.8–3.5 for the wrong-rule
@@ -278,7 +278,19 @@ Both pass every component of their rule (all four word-level CIs above +0.69; bo
 confirmed under Holm (thresholds 0.0167 and 0.025). The difference-in-differences is close to its maximum of 2
 (+1.94 and +1.84): the moved true-rule organ answers by the true rule and the moved wrong-rule organ by the wrong rule.
 
-H5_PLACEHOLDER
+**H5, the mid-layer organ on the same six seeds, was not met.** Its pre-registered test (the difference-in-differences
+between true- and wrong-rule organs, seed-level) gave +0.143 on average, word-bootstrap CI [+0.095, +0.191], but was
+positive in only 4 of 6 seeds (sign-flip p = 0.125); transfer beat random organs in 4 of 6 seeds (0.245 vs 0.222).
+The mid-layer replication of H1 therefore did not generalise to new seeds.
+
+Pooling all same-protocol seeds (exploratory, `explore_midlayer.py`) makes the contrast between the two placements
+explicit:
+
+| placement (seeds pooled) | transfer − random, mean (sd over seeds) | seeds positive | exact sign-flip p |
+|---|---|---|---|
+| mid layer, same family (12 seeds: 0–11) | +0.047 (0.110) | 9/12 | 0.082 |
+| last layer, same family (9 seeds: 3–11) | +0.717 (0.101) | 9/9 | 0.002 |
+| last layer, cross family (9 seeds: 3–11) | +0.697 (0.102) | 9/9 | 0.002 |
 
 ## 5.11 A second, spelling-based skill (H8; untestable as pre-registered, plus exploration)
 

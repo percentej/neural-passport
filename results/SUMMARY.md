@@ -347,3 +347,7 @@ results/vocab_qwen/table.md. Holm-Bonferroni over H1-H4: **all four confirmed.**
 - **H8 (second skill, "Glim", spelling-based): UNTESTABLE** - the donor organ reached only 0.500 (layer 23) / 0.531
   (layer 22) < 0.60. Exploratory follow-up with the precondition off: receiver 0.307 vs untouched 0.233, wrong 0.222,
   random 0.241, copy 0.245 (all CIs > 0) - about 30% of the donor's partial gain carried over.
+- **H5 (mid-layer organ, same family, rule content on seeds 6-11): NOT MET.** DiD +0.143 [+0.095, +0.191] at the word
+  level but positive in only 4/6 seeds (sign-flip p = 0.125); transfer 0.245 vs random 0.222. The mid-layer H1 pass
+  does not generalise. Exploratory pooling (explore_midlayer.py): mid layer, same family, 12 seeds: transfer − random
+  +0.047, 9/12 positive, p = 0.082; last layer, 9 seeds: +0.717 (same family) and +0.697 (cross family), 9/9, p = 0.002.

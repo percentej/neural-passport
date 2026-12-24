@@ -1,0 +1,6 @@
+=== layer 14 donor Thu Dec 24 05:24:17 IST 2026
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:   0%|          | 1/290 [00:00<04:09,  1.16it/s]Loading weights:  88%|████████▊ | 256/290 [00:00<00:00, 357.95it/s]Loading weights: 100%|██████████| 290/290 [00:01<00:00, 271.05it/s]
+[   189s]    grow step 0: loss 2.211
+[   300s]    grow step 50: loss 1.353
+[   414s]    grow step 100: loss 0.439
+[   508s]    grow step 150: loss 0.028
